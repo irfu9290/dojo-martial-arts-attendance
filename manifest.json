@@ -1,0 +1,25 @@
+{
+  "name": "DOJO \u2014 Martial Arts Attendance & Academy",
+  "short_name": "DOJO",
+  "description": "Martial arts attendance, belt progression, online tests, training library, and AI coaching for Senseis and Students.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0a0e",
+  "theme_color": "#0b0a0e",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
