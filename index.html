@@ -3179,6 +3179,23 @@ html[data-theme="light"] .chat-composer { background:#fffaf2; border-top-color:r
 html[data-theme="light"] .glogo-card { background:#fffaf2; border-color:rgba(130,92,62,0.2); }
 html[data-theme="light"] .glogo-card.active { background:#fef3c7; border-color:#d97706; }
 
+
+/* === AI ROUNDED EMBLEM STUDIO (CROP, CUT BG, FILL & SHAPE) === */
+.emblem-studio { margin-top:12px; padding:14px; border-radius:16px; border:1px solid rgba(224,179,84,0.38); background:rgba(16,13,22,0.92); display:grid; grid-template-columns:156px 1fr; gap:16px; align-items:start; }
+html[data-theme="light"] .emblem-studio { background:rgba(255,250,242,0.96); border-color:rgba(180,83,9,0.32); }
+.emblem-preview-col { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.emblem-live-ring { width:136px; height:136px; border-radius:50%; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,0.45), 0 0 0 2px rgba(224,179,84,0.55); background:#100e14; cursor:grab; }
+.emblem-live-ring img { width:100%; height:100%; object-fit:cover; display:block; border-radius:50%; }
+.emblem-ctrl-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px 12px; margin:8px 0 10px; }
+.emblem-slider-row { display:flex; flex-direction:column; gap:3px; font-size:11.5px; color:var(--muted); }
+.emblem-slider-row strong { color:var(--text); font-size:11.5px; display:flex; justify-content:space-between; }
+.emblem-slider-row input[type="range"] { width:100%; accent-color:#e0b354; cursor:pointer; }
+.glogo-insert-tag { position:absolute; bottom:42px; right:10px; background:rgba(220,38,38,0.92); color:#fff; font-size:9.5px; font-weight:800; padding:2px 7px; border-radius:999px; box-shadow:0 2px 6px rgba(0,0,0,0.35); }
+@media (max-width: 640px) {
+  .emblem-studio { grid-template-columns:1fr; }
+  .emblem-preview-col { flex-direction:row; justify-content:center; }
+}
+
 </style>
 </head>
 <body>
@@ -3862,13 +3879,13 @@ function beltColor(b) {
 }
 function emb(g, a, sz, customLogo) {
   const L = customLogo || LOGOS[a];
-  const isRound = ROUND.indexOf(a) > -1;
+  const isRound = Boolean(customLogo) || ROUND.indexOf(a) > -1;
   if (L) {
-    const bg = DK[a] || '#ffffff';
+    const bg = customLogo ? '#0e0c13' : (DK[a] || '#ffffff');
     const pad = isRound ? 0 : Math.round(sz * 0.06);
     const fit = isRound ? 'cover' : 'contain';
     const rad = isRound ? '50%' : '8px';
-    return '<div class="emb" style="width:' + sz + 'px;height:' + sz + 'px;background:' + bg + ';padding:' + pad + 'px">' +
+    return '<div class="emb" style="width:' + sz + 'px;height:' + sz + 'px;background:' + bg + ';padding:' + pad + 'px;overflow:hidden">' +
       '<img alt="' + esc(a) + '" src="' + L + '" style="width:100%;height:100%;object-fit:' + fit + ';display:block;border-radius:' + rad + '">' +
       '</div>';
   }
@@ -4103,47 +4120,67 @@ function renderArtPicker() {
   '</div>' +
   '<div class="card card-compact">' +
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">' +
-      '<div style="font-weight:700;font-size:14.5px">✨ Google-Connected AI Martial Art &amp; Official Logo Finder</div>' +
-      '<span class="v-badge">Google Knowledge + AI Crest</span>' +
+      '<div style="font-weight:700;font-size:14.5px">✨ AI Image Search &amp; Rounded Emblem Studio</div>' +
+      '<span class="v-badge">Search Any Image → Auto-Shape Emblem</span>' +
     '</div>' +
-    '<div class="small muted mb-12">Search any world martial art (e.g. Hapkido, Krav Maga, Pencak Silat, Sambo, Lethwei, Vovinam, Tang Soo Do, Silambam). Searches Google Knowledge Graph, Wikidata official emblems, Wikimedia logos &amp; AI to build an accurate dojo crest automatically.</div>' +
+    '<div class="small muted mb-12">Search any martial art or keyword (e.g. Dragon Kung Fu, Tiger, Samurai, Hapkido, Kalaripayattu, Phoenix). Pick any image from the results, and AI will crop, cut background, fill, and shape it accurately inside your rounded dojo emblem border.</div>' +
     '<div class="inline-row">' +
-      '<input class="input" id="customArt" style="flex:1;min-width:180px" placeholder="Enter any world martial art (e.g. Hapkido, Pencak Silat)" value="' + esc(artFilter) + '" onkeydown="if(event.key===\'Enter\')aiDiscoverFromInput()">' +
+      '<input class="input" id="customArt" style="flex:1;min-width:180px" placeholder="Search any martial art or symbol (e.g. Dragon Kung Fu, Tiger, Hapkido)" value="' + esc(artFilter) + '" onkeydown="if(event.key===\'Enter\')aiDiscoverFromInput()">' +
       '<button type="button" class="btn primary" ' + (aiArtState.loading ? 'disabled' : '') + ' onclick="aiDiscoverFromInput()">' +
-        (aiArtState.loading ? 'Searching Google &amp; Building Logo...' : '✨ Search Google &amp; Build Logo') +
+        (aiArtState.loading ? 'Searching Images...' : '🔍 Search Images') +
       '</button>' +
     '</div>' +
     (aiArtState.err ? '<div class="alert err mt-12" style="margin-bottom:0">' + esc(aiArtState.err) + '</div>' : '') +
     (aiArtState.result ? (
       '<div class="otp-panel mt-12">' +
-        '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
-          '<div class="emb" style="width:78px;height:78px;background:#100e14;border-radius:50%;border:2px solid rgba(224,179,84,.7);flex-shrink:0">' +
-            '<img src="' + aiArtState.result.logo + '" alt="' + esc(aiArtState.result.name) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">' +
-          '</div>' +
-          '<div style="flex:1;min-width:210px">' +
-            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">' +
-              '<strong style="font-size:16px">' + esc(aiArtState.result.name) + '</strong>' +
-              '<span class="v-badge">' + esc(aiArtState.result.sourceLabel) + '</span>' +
+        (aiArtState.result.inserted ? (
+          '<div class="emblem-studio">' +
+            '<div class="emblem-preview-col">' +
+              '<div class="emblem-live-ring">' +
+                '<img src="' + aiArtState.result.logo + '" alt="' + esc(aiArtState.result.name) + '">' +
+              '</div>' +
+              '<span class="v-badge" style="text-align:center">' + esc(aiArtState.result.sourceLabel) + '</span>' +
+              '<button type="button" class="btn ghost xs" onclick="resetAiEmblemEdits()">↺ Reset Edits</button>' +
             '</div>' +
-            '<div class="small muted" style="margin-bottom:8px">' + esc(aiArtState.result.desc) + '</div>' +
-            '<div class="inline-row" style="gap:6px;margin-top:8px">' +
-              '<button type="button" class="btn success sm" onclick="useAiDiscoveredArt()">Use This Logo &amp; Continue →</button>' +
-              '<button type="button" class="btn secondary xs" onclick="updateAiLogoEdit(0.12, false)" title="Crop Zoom In">Zoom +</button>' +
-              '<button type="button" class="btn secondary xs" onclick="updateAiLogoEdit(-0.12, false)" title="Crop Zoom Out">Zoom −</button>' +
-              '<button type="button" class="btn secondary xs" onclick="toggleAiLogoBg()" title="Switch Light or Dark Crest Background">' + (aiArtState.result.bgMode === 'dark' ? '☀ Light Ring' : '🌙 Dark Ring') + '</button>' +
-              '<button type="button" class="btn ghost xs" onclick="aiDiscoverArt(\'' + esc(aiArtState.result.name).replace(/'/g, "\\'") + '\', true)">AI Vector Crest</button>' +
+            '<div style="min-width:0">' +
+              '<div class="flex-between" style="gap:8px;flex-wrap:wrap;margin-bottom:4px">' +
+                '<strong style="font-size:15.5px">AI Rounded Emblem Studio · ' + esc(aiArtState.result.name) + '</strong>' +
+                '<button type="button" class="btn ghost xs" onclick="aiArtState.result.inserted=false;R()">← Pick Another Image</button>' +
+              '</div>' +
+              '<div class="inline-row" style="gap:6px;margin:6px 0;flex-wrap:wrap">' +
+                '<button type="button" class="pill-btn' + (aiArtState.result.fitMode === 'cover' ? ' active' : '') + '" onclick="setAiEmblemOpt(\'fitMode\',\'cover\')">⬤ Fill Circle</button>' +
+                '<button type="button" class="pill-btn' + (aiArtState.result.fitMode !== 'cover' ? ' active' : '') + '" onclick="setAiEmblemOpt(\'fitMode\',\'contain\')">◎ Fit Emblem</button>' +
+                '<button type="button" class="pill-btn' + (aiArtState.result.cutBg ? ' active' : '') + '" onclick="setAiEmblemOpt(\'cutBg\',' + (!aiArtState.result.cutBg) + ')">✂ Cut Background</button>' +
+                '<button type="button" class="pill-btn' + (aiArtState.result.bgMode === 'light' ? ' active' : '') + '" onclick="setAiEmblemOpt(\'bgMode\',\'light\')">☀ Ivory Fill</button>' +
+                '<button type="button" class="pill-btn' + (aiArtState.result.bgMode === 'dark' ? ' active' : '') + '" onclick="setAiEmblemOpt(\'bgMode\',\'dark\')">🌙 Dark Fill</button>' +
+                '<button type="button" class="pill-btn' + (aiArtState.result.bgMode === 'crimson' ? ' active' : '') + '" onclick="setAiEmblemOpt(\'bgMode\',\'crimson\')">🔥 Crimson</button>' +
+                '<button type="button" class="pill-btn' + (aiArtState.result.borderStyle === 'imperial' ? ' active' : '') + '" onclick="setAiEmblemOpt(\'borderStyle\',\'' + (aiArtState.result.borderStyle === 'imperial' ? 'gold' : 'imperial') + '\')">⭕ Border Style</button>' +
+              '</div>' +
+              '<div class="emblem-ctrl-grid">' +
+                '<label class="emblem-slider-row"><strong><span>Crop Zoom</span><span>' + Math.round((aiArtState.result.zoom || 1) * 100) + '%</span></strong><input type="range" min="60" max="240" step="5" value="' + Math.round((aiArtState.result.zoom || 1) * 100) + '" oninput="setAiEmblemOpt(\'zoom\',this.value/100)"></label>' +
+                '<label class="emblem-slider-row"><strong><span>Move Left / Right</span><span>' + Math.round((aiArtState.result.panX || 0) * 100) + '%</span></strong><input type="range" min="-50" max="50" step="2" value="' + Math.round((aiArtState.result.panX || 0) * 100) + '" oninput="setAiEmblemOpt(\'panX\',this.value/100)"></label>' +
+                '<label class="emblem-slider-row"><strong><span>Move Up / Down</span><span>' + Math.round((aiArtState.result.panY || 0) * 100) + '%</span></strong><input type="range" min="-50" max="50" step="2" value="' + Math.round((aiArtState.result.panY || 0) * 100) + '" oninput="setAiEmblemOpt(\'panY\',this.value/100)"></label>' +
+                (aiArtState.result.cutBg ? '<label class="emblem-slider-row"><strong><span>Cut Background Tolerance</span><span>' + (aiArtState.result.cutTol || 38) + '</span></strong><input type="range" min="15" max="90" step="3" value="' + (aiArtState.result.cutTol || 38) + '" oninput="setAiEmblemOpt(\'cutTol\',Number(this.value))"></label>' : '') +
+              '</div>' +
+              '<div class="inline-row" style="gap:8px;margin-top:6px;flex-wrap:wrap">' +
+                '<button type="button" class="btn success sm" onclick="useAiDiscoveredArt()">✓ Use This Emblem &amp; Continue →</button>' +
+                '<button type="button" class="btn primary sm" ' + (aiArtState.result.aiRedesigning ? 'disabled' : '') + ' onclick="aiRedesignInsertedEmblem()">' + (aiArtState.result.aiRedesigning ? '✨ AI Designing Emblem...' : '✨ AI Create Emblem from Image') + '</button>' +
+                '<button type="button" class="btn ghost xs" onclick="aiDiscoverArt(\'' + esc(aiArtState.result.name).replace(/'/g, "\\'") + '\', true)">AI Vector Crest</button>' +
+              '</div>' +
             '</div>' +
-          '</div>' +
-        '</div>' +
+          '</div>'
+        ) : '') +
         ((aiArtState.result.candidates && aiArtState.result.candidates.length > 0) ? (
           '<div style="margin-top:12px">' +
-            '<div class="flex-between" style="margin-bottom:4px">' +
-              '<div class="small" style="font-weight:700;color:var(--gold)">🔍 Visual Logo Results for "' + esc(aiArtState.result.name) + '" (' + aiArtState.result.candidates.length + ' logos found · tap any logo)</div>' +
+            '<div class="flex-between" style="margin-bottom:4px;gap:8px;flex-wrap:wrap">' +
+              '<div class="small" style="font-weight:700;color:var(--gold)">🖼 Related Images for "' + esc(aiArtState.result.name) + '" (' + aiArtState.result.candidates.length + ' found · tap any image to insert &amp; shape emblem)</div>' +
+              (aiArtState.result.inserting ? '<span class="small" style="color:var(--green)">✨ Shaping emblem...</span>' : '') +
             '</div>' +
             '<div class="google-logo-grid">' +
               aiArtState.result.candidates.map((c, idx) =>
-                '<button type="button" class="glogo-card' + (aiArtState.result.selectedIdx === idx ? ' active' : '') + '" onclick="selectAiLogoCandidate(' + idx + ')" title="' + esc(c.title || c.label) + '">' +
-                  (idx === 0 ? '<span class="glogo-best">★ Best Match</span>' : '') +
+                '<button type="button" class="glogo-card' + (aiArtState.result.selectedIdx === idx && aiArtState.result.inserted ? ' active' : '') + '" onclick="insertSearchedImageAsEmblem(' + idx + ')" title="Insert &amp; shape: ' + esc(c.title || c.label) + '">' +
+                  (idx === 0 ? '<span class="glogo-best">★ Top Match</span>' : '') +
+                  '<span class="glogo-insert-tag">' + (aiArtState.result.selectedIdx === idx && aiArtState.result.inserted ? '✓ Inserted' : '+ Insert') + '</span>' +
                   '<div class="glogo-thumb' + (c.isSynth ? ' dark-bg' : '') + '"><img src="' + (c.previewUrl || c.logo) + '" alt="' + esc(c.title || c.label) + '" loading="lazy"></div>' +
                   '<div class="glogo-meta">' + esc((c.title || c.label).slice(0, 26)) + '</div>' +
                   '<div class="glogo-src">' + esc(c.source || c.label) + '</div>' +
@@ -4153,10 +4190,10 @@ function renderArtPicker() {
           '</div>'
         ) : '') +
         '<div class="google-logo-bridge">' +
-          '<a class="btn secondary xs" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&amp;q=' + encodeURIComponent(aiArtState.result.name + ' official logo emblem png') + '">🔍 Open Google Images</a>' +
-          '<label class="btn ghost xs" style="cursor:pointer;margin:0">📁 Upload Logo from Google<input type="file" accept="image/*" style="display:none" onchange="applyCustomGoogleLogoFile(this.files[0])"></label>' +
-          '<input class="input" id="googleLogoUrlInp" style="flex:1;min-width:170px;padding:5px 10px;font-size:12px" placeholder="Or paste Google image URL here..." onkeydown="if(event.key===\'Enter\')applyGoogleLogoUrl()">' +
-          '<button type="button" class="btn secondary xs" onclick="applyGoogleLogoUrl()">Apply URL</button>' +
+          '<a class="btn secondary xs" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&amp;q=' + encodeURIComponent(aiArtState.result.name + ' logo emblem') + '">🔍 Search on Google Images</a>' +
+          '<label class="btn ghost xs" style="cursor:pointer;margin:0">📁 Insert Image from Device<input type="file" accept="image/*" style="display:none" onchange="applyCustomGoogleLogoFile(this.files[0])"></label>' +
+          '<input class="input" id="googleLogoUrlInp" style="flex:1;min-width:170px;padding:5px 10px;font-size:12px" placeholder="Paste image URL (or press Ctrl+V after copying any Google Image)..." onkeydown="if(event.key===\'Enter\')applyGoogleLogoUrl()">' +
+          '<button type="button" class="btn secondary xs" onclick="applyGoogleLogoUrl()">Insert URL</button>' +
         '</div>' +
       '</div>'
     ) : '') +
@@ -6883,6 +6920,73 @@ function autoCropImgToCanvas(imgEl) {
   return tmp;
 }
 
+
+function cutEdgeBackgroundToCanvas(imgEl, tolerance) {
+  const w = Math.min(360, imgEl.naturalWidth || imgEl.width || 300);
+  const h = Math.min(360, imgEl.naturalHeight || imgEl.height || 300);
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(imgEl, 0, 0, w, h);
+  try {
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+    const tol = Math.max(12, Number(tolerance) || 38);
+    // Sample 4 corners to detect solid backdrop color
+    const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
+    let br = 0, bg = 0, bb = 0, cnt = 0;
+    corners.forEach(idx => {
+      if (d[idx + 3] > 20) { br += d[idx]; bg += d[idx + 1]; bb += d[idx + 2]; cnt++; }
+    });
+    if (!cnt) return c;
+    br /= cnt; bg /= cnt; bb /= cnt;
+    const visited = new Uint8Array(w * h);
+    const stack = [];
+    for (let x = 0; x < w; x++) { stack.push(x, (h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { stack.push(y * w, y * w + (w - 1)); }
+    while (stack.length) {
+      const pos = stack.pop();
+      if (visited[pos]) continue;
+      visited[pos] = 1;
+      const i = pos * 4;
+      const a = d[i + 3];
+      const dist = Math.abs(d[i] - br) + Math.abs(d[i + 1] - bg) + Math.abs(d[i + 2] - bb);
+      if (a < 20 || dist <= tol * 2.4) {
+        d[i + 3] = 0;
+        const x = pos % w, y = (pos - x) / w;
+        if (x > 0 && !visited[pos - 1]) stack.push(pos - 1);
+        if (x < w - 1 && !visited[pos + 1]) stack.push(pos + 1);
+        if (y > 0 && !visited[pos - w]) stack.push(pos - w);
+        if (y < h - 1 && !visited[pos + w]) stack.push(pos + w);
+      } else if (dist <= tol * 3.1) {
+        // Soft anti-aliased edge feathering
+        d[i + 3] = Math.round(d[i + 3] * 0.45);
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  } catch (e) {}
+  return c;
+}
+
+async function loadCorsImgReliable(url) {
+  let img = await loadCorsImg(url);
+  if (img) return img;
+  // 1. Try DOJO's own Vercel CORS-safe image proxy (/api/google-images?proxy=...) when hosted on HTTPS
+  if (location.protocol === 'https:' && /^https?:\/\//i.test(String(url || ''))) {
+    try {
+      img = await loadCorsImg('/api/google-images?proxy=' + encodeURIComponent(url));
+      if (img) return img;
+    } catch (e) {}
+  }
+  // 2. Fallback to wsrv.nl CORS-safe image proxy
+  try {
+    const clean = String(url || '').replace(/^https?:\/\//i, '');
+    img = await loadCorsImg('https://wsrv.nl/?url=' + encodeURIComponent(clean) + '&w=420&output=png');
+    if (img) return img;
+  } catch (e) {}
+  return null;
+}
+
 function drawAiCrestCanvas(artName, glyph, styleHint, imgEl, opts) {
   const o = opts || {};
   const zoom = Number(o.zoom) || 1.0;
@@ -6898,22 +7002,78 @@ function drawAiCrestCanvas(artName, glyph, styleHint, imgEl, opts) {
   ctx.fillRect(0, 0, S, S);
 
   if (imgEl) {
-    // Official cropped & sharpened emblem on clean circular medallion
-    const cropped = autoCropImgToCanvas(imgEl);
+    // 100% Full-Bleed Circular Emblem Shaping (fills entire 384x384 rounded border edge-to-edge!)
+    const cutBg = Boolean(o.cutBg);
+    const cutTol = Number(o.cutTol) || 40;
+    const fitMode = o.fitMode || 'cover';
+    const panX = Number(o.panX) || 0;
+    const panY = Number(o.panY) || 0;
+    const baseCanvas = cutBg ? cutEdgeBackgroundToCanvas(imgEl, cutTol) : autoCropImgToCanvas(imgEl);
+    const cropped = cutBg ? autoCropImgToCanvas(baseCanvas) : baseCanvas;
+
+    ctx.clearRect(0, 0, S, S);
     ctx.save();
-    ctx.beginPath(); ctx.arc(half, half, 160, 0, Math.PI * 2); ctx.clip();
-    // Clean high-contrast radial parchment or obsidian backdrop
-    ctx.fillStyle = (o.bgMode === 'dark') ? '#0e0c13' : '#fbf7ef';
-    ctx.fillRect(0, 0, S, S);
-    const pad = 42;
-    const avail = (160 - pad) * 2 * zoom;
-    const sc = Math.min(avail / cropped.width, avail / cropped.height);
+    ctx.beginPath(); ctx.arc(half, half, 190, 0, Math.PI * 2); ctx.clip();
+    if (o.bgMode === 'dark') {
+      const dg = ctx.createRadialGradient(half, half, 20, half, half, 192);
+      dg.addColorStop(0, '#1e1928');
+      dg.addColorStop(1, '#09070d');
+      ctx.fillStyle = dg;
+      ctx.fillRect(0, 0, S, S);
+    } else if (o.bgMode === 'crimson') {
+      const cg = ctx.createRadialGradient(half, half, 16, half, half, 192);
+      cg.addColorStop(0, '#b91c1c');
+      cg.addColorStop(0.68, '#5b0e14');
+      cg.addColorStop(1, '#16070c');
+      ctx.fillStyle = cg;
+      ctx.fillRect(0, 0, S, S);
+    } else {
+      const lg = ctx.createRadialGradient(half, half, 30, half, half, 192);
+      lg.addColorStop(0, '#ffffff');
+      lg.addColorStop(1, '#f3eadb');
+      ctx.fillStyle = lg;
+      ctx.fillRect(0, 0, S, S);
+    }
+    const fullDia = 380;
+    const pad = (fitMode === 'cover') ? 0 : 28;
+    const avail = (fullDia - pad * 2) * zoom;
+    const sc = (fitMode === 'cover')
+      ? Math.max(avail / cropped.width, avail / cropped.height)
+      : Math.min(avail / cropped.width, avail / cropped.height);
     const dw = cropped.width * sc, dh = cropped.height * sc;
+    const ox = half - dw / 2 + panX * 150;
+    const oy = half - dh / 2 + panY * 150;
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(cropped, half - dw / 2, half - dh / 2, dw, dh);
-    if (sharp) sharpenCanvas(ctx, S, S, 0.32);
+    ctx.drawImage(cropped, ox, oy, dw, dh);
+    if (sharp) sharpenCanvas(ctx, S, S, 0.28);
+
+    // Subtle inner rim vignette so edges blend cleanly into the rounded border
+    const vig = ctx.createRadialGradient(half, half, 152, half, half, 190);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.22)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, S, S);
     ctx.restore();
+
+    // Crisp outer circular border directly on the 188px rim (zero black gap!)
+    if (o.borderStyle === 'imperial') {
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.arc(half, half, 183, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#f3d285';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(half, half, 189, 0, Math.PI * 2); ctx.stroke();
+    } else {
+      const bgRim = ctx.createLinearGradient(0, 0, S, S);
+      bgRim.addColorStop(0, '#f7df9c');
+      bgRim.addColorStop(0.5, '#c8922b');
+      bgRim.addColorStop(1, '#f3d285');
+      ctx.strokeStyle = bgRim;
+      ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(half, half, 188, 0, Math.PI * 2); ctx.stroke();
+    }
+    return c.toDataURL('image/png');
   } else {
     // Crisp high-resolution original martial arts vector emblem
     const rg = ctx.createRadialGradient(half, half, 24, half, half, 172);
@@ -7043,36 +7203,61 @@ async function fetchWikidataOfficialLogos(artName) {
 async function fetchGoogleAndOfficialEmblems(artName, wikiTitle) {
   const found = [];
   const seen = new Set();
-  const tokens = String(artName || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !/^(the|and|of|art|arts|martial|style|school|dojo)$/.test(w));
+  // Clean subject query (strip redundant words like "logo", "emblem", "crest" so search stays focused on the real martial art/symbol!)
+  const cleanSubject = String(artName || '').replace(/\b(logo|emblem|crest|symbol|icon|badge|vector|png)\b/gi, ' ').replace(/\s+/g, ' ').trim() || String(artName || '').trim();
+  const subjectTokens = cleanSubject.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !/^(the|and|of|art|arts|martial|style|school|dojo|in|for)$/.test(w));
+
+  const countSubjectHits = title => {
+    const low = String(title || '').toLowerCase();
+    let hits = 0;
+    subjectTokens.forEach(t => { if (low.indexOf(t) > -1) hits++; });
+    return hits;
+  };
 
   const scoreTitle = (title, base) => {
     const low = String(title || '').toLowerCase();
-    let sc = base;
-    let hits = 0;
-    tokens.forEach(t => { if (low.indexOf(t) > -1) { sc += 22; hits++; } });
-    if (tokens.length > 1 && hits === tokens.length) sc += 30;
-    if (/(logo|emblem|crest|insignia|badge|mon)/i.test(low)) sc += 18;
-    if (/(yin.?yang|dragon|tiger|phoenix|crane|kanji|seal|symbol|calligraphy)/i.test(low)) sc += 10;
-    if (/\.svg$/i.test(low)) sc += 10;
-    if (/\.png$/i.test(low)) sc += 8;
+    const hits = countSubjectHits(low);
+    let sc = base + hits * 28;
+    if (subjectTokens.length > 1 && hits === subjectTokens.length) sc += 36;
+    if (/(logo|emblem|crest|insignia|badge|mon|yin.?yang)/i.test(low)) sc += 14;
+    if (/\.svg$/i.test(low)) sc += 8;
+    if (/\.png$/i.test(low)) sc += 6;
     return sc;
   };
 
   const pushUrl = (u, title, source, score) => {
     if (!u || seen.has(u)) return;
     seen.add(u);
-    found.push({ url: u, title: title || artName + ' Logo', source: source || 'Official Emblem', score: score || 10 });
+    found.push({ url: u, title: title || cleanSubject + ' Logo', source: source || 'Google Images', score: score || 10 });
   };
 
+  // 1. PRIMARY: Real Google Images Backend (/api/google-images on Vercel — returns exact Google Images results!)
+  if (location.protocol === 'https:') {
+    try {
+      const apiRes = await fetch('/api/google-images?q=' + encodeURIComponent(cleanSubject + ' logo emblem'));
+      if (apiRes.ok) {
+        const apiData = await apiRes.json();
+        (apiData.images || []).forEach((it, idx) => {
+          if (it && it.url) pushUrl(it.url, it.title || (cleanSubject + ' Logo'), it.source || 'Google Images', 200 - idx * 2);
+        });
+      }
+    } catch (e) {}
+  }
+
+  // If real Google Images already returned a rich set (>= 12), return them right away!
+  if (found.length >= 12) {
+    return found.slice(0, 24);
+  }
+
+  // 2. FALLBACK (for offline/local preview): Strict subject-matched Wikimedia + Openverse + Wikidata
+  //    (NEVER uses ungrouped OR, and strictly requires at least one real subject keyword match so random city logos NEVER appear!)
   const tasks = [];
 
-  // 1. Wikidata / Google Knowledge Graph official logo properties (P154, P94, P158)
   tasks.push((async () => {
-    const wdHits = await fetchWikidataOfficialLogos(artName);
-    wdHits.forEach(h => pushUrl(h.url, artName + ' Official Logo', 'Google KG / Wikidata', 120));
+    const wdHits = await fetchWikidataOfficialLogos(cleanSubject);
+    wdHits.forEach(h => pushUrl(h.url, cleanSubject + ' Official Logo', 'Google KG / Wikidata', 130));
   })());
 
-  // 2. Wikipedia Page Media List
   if (wikiTitle) {
     tasks.push((async () => {
       try {
@@ -7084,72 +7269,72 @@ async function fetchGoogleAndOfficialEmblems(artName, wikiTitle) {
           const srcUrl = it.srcset && it.srcset[0] ? ('https:' + it.srcset[0].src.replace(/^https?:/, '')) : '';
           if (!srcUrl) return;
           const isVec = /\.(svg|png)/i.test(t) || /\.(svg|png)/i.test(srcUrl);
-          const isLogo = /(logo|emblem|symbol|crest|seal|kanji|calligraphy|mon|badge|insignia|federation|association|pictogr)/i.test(t);
-          const isBad = /(fight|match|bout|arena|ring|cage|photo|flag_of|map|stub|commons-logo|wiki|ambox|question_book)/i.test(t);
-          if (isVec && isLogo && !isBad) pushUrl(srcUrl, t.replace(/^File:/i, '').replace(/\.[^.]+$/, ''), 'Wikipedia Emblem', scoreTitle(t, 85));
+          const isBad = /(commons-logo|wiki|ambox|question_book|flag_of|map_of|stub)/i.test(t);
+          if (isVec && !isBad && countSubjectHits(t) > 0) {
+            pushUrl(srcUrl, t.replace(/^File:/i, '').replace(/\.[^.]+$/, ''), 'Wikipedia', scoreTitle(t, 95));
+          }
         });
       } catch (e) {}
     })());
   }
 
-  // 3. Multi-query Wikimedia Commons Visual Logo Search (full phrase + logo + emblem + split keywords)
-  const wmQueries = [
-    artName + ' logo',
-    artName + ' emblem OR crest OR symbol',
-    artName + ' kanji OR calligraphy OR seal OR federation'
-  ];
-  if (tokens.length >= 2) {
-    wmQueries.push(tokens.join(' ') + ' logo');
-    wmQueries.push(tokens[0] + ' ' + tokens[tokens.length - 1] + ' emblem OR logo OR symbol');
+  // Strict Wikimedia Commons queries (NO ungrouped OR!)
+  const wmQueries = [cleanSubject + ' logo', cleanSubject];
+  if (subjectTokens.length >= 2) {
+    wmQueries.push(subjectTokens.slice(-2).join(' ') + ' logo');
+    wmQueries.push(subjectTokens[0] + ' ' + subjectTokens[1]);
   }
   wmQueries.forEach((qStr, qi) => {
     tasks.push((async () => {
       try {
-        const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=' + encodeURIComponent(qStr) + '&gsrlimit=10&prop=imageinfo&iiprop=url|mime&iiurlwidth=360&origin=*&format=json';
+        const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=' + encodeURIComponent(qStr) + '&gsrlimit=12&prop=imageinfo&iiprop=url|mime&iiurlwidth=360&origin=*&format=json';
         const res = await fetch(url);
         if (!res.ok) return;
         const data = await res.json();
         const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
         pages.forEach(p => {
           const rawT = String(p.title || '');
-          const low = rawT.toLowerCase();
+          const cleanT = rawT.replace(/^File:/i, '').replace(/\.[^.]+$/, '').replace(/_/g, ' ');
+          const low = cleanT.toLowerCase();
           const info = p.imageinfo && p.imageinfo[0];
           if (!info) return;
           const mime = String(info.mime || '').toLowerCase();
-          const isVectorOrPng = mime.indexOf('svg') > -1 || mime.indexOf('png') > -1;
-          const isBad = /(fight|match|bout|championship|arena|ring|cage|ufc|sparring|portrait|person|map_of|flag_of|commons-logo|wiki|ambox|screenshot|movie|poster|film)/i.test(low);
-          const looksLikeLogo = /(logo|emblem|symbol|crest|seal|kanji|calligraphy|mon|badge|insignia|federation|association|pictogram|dragon|tiger|yin|yang|kung|karate|judo|martial|dojo|wushu|silat|kendo|taekwondo|aikido)/i.test(low);
-          if (isVectorOrPng && looksLikeLogo && !isBad) {
-            const cleanT = rawT.replace(/^File:/i, '').replace(/\.[^.]+$/, '').replace(/_/g, ' ');
-            pushUrl(info.thumburl || info.url || '', cleanT, 'Wikimedia Commons', scoreTitle(cleanT, 72 - qi * 4));
+          const isImage = mime.indexOf('image/') === 0;
+          const isBad = /(commons-logo|wiki|ambox|question_book|stub_icon|disambig|city of|county|municipality|port of|federation of labor|coat of arms of)/i.test(low);
+          // STRICT relevance gate: title MUST match at least 1 real subject keyword (e.g. dragon, kung, fu)!
+          if (isImage && !isBad && (subjectTokens.length === 0 || countSubjectHits(cleanT) > 0)) {
+            const bonus = (mime.indexOf('svg') > -1 || mime.indexOf('png') > -1) ? 14 : 0;
+            pushUrl(info.thumburl || info.url || '', cleanT, 'Wikimedia Commons', scoreTitle(cleanT, 72 + bonus - qi * 4));
           }
         });
       } catch (e) {}
     })());
   });
 
-  // 4. Openverse Open Web Visual Logo & Illustration Search (CORS-enabled visual search)
-  tasks.push((async () => {
-    try {
-      const ovUrl = 'https://api.openverse.org/v1/images/?q=' + encodeURIComponent(artName + ' logo emblem') + '&page_size=10&mature=false';
-      const res = await fetch(ovUrl);
-      if (!res.ok) return;
-      const data = await res.json();
-      (data.results || []).forEach(it => {
-        const u = it.thumbnail || it.url || '';
-        const t = String(it.title || artName + ' Logo');
-        const low = t.toLowerCase();
-        const isBad = /(photo|sparring|tournament|arena|ring|portrait|selfie|street|building)/i.test(low);
-        if (u && !isBad) {
-          pushUrl(u, t, 'Web Visual Search', scoreTitle(t, 64));
-        }
-      });
-    } catch (e) {}
-  })());
+  // Strict Openverse visual search
+  const ovQueries = [cleanSubject + ' logo', cleanSubject];
+  if (subjectTokens.length >= 2) ovQueries.push(subjectTokens.slice(-2).join(' '));
+  ovQueries.forEach((ovQ, oi) => {
+    tasks.push((async () => {
+      try {
+        const ovUrl = 'https://api.openverse.org/v1/images/?q=' + encodeURIComponent(ovQ) + '&page_size=12&mature=false';
+        const res = await fetch(ovUrl);
+        if (!res.ok) return;
+        const data = await res.json();
+        (data.results || []).forEach(it => {
+          const u = it.thumbnail || it.url || '';
+          const t = String(it.title || '');
+          if (u && (subjectTokens.length === 0 || countSubjectHits(t) > 0)) {
+            pushUrl(u, t || cleanSubject, 'Web Images', scoreTitle(t, 68 - oi * 6));
+          }
+        });
+      } catch (e) {}
+    })());
+  });
 
   await Promise.all(tasks);
   found.sort((a, b) => b.score - a.score);
-  return found.slice(0, 11);
+  return found.slice(0, 24);
 }
 
 async function queryGeminiGoogleMartialArt(artQuery) {
@@ -7183,34 +7368,178 @@ function aiDiscoverFromInput() {
   aiDiscoverArt(val, false);
 }
 
-function updateAiLogoEdit(zoomDelta, toggleSharp) {
+
+function detectImageCornerTone(imgEl) {
+  try {
+    const c = document.createElement('canvas');
+    c.width = 48; c.height = 48;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(imgEl, 0, 0, 48, 48);
+    const d = ctx.getImageData(0, 0, 48, 48).data;
+    const pts = [0, 47 * 4, (47 * 48) * 4, (47 * 48 + 47) * 4];
+    let lum = 0, cnt = 0;
+    pts.forEach(i => {
+      if (d[i + 3] > 30) {
+        lum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        cnt++;
+      }
+    });
+    if (!cnt) return 'dark';
+    return (lum / cnt) < 120 ? 'dark' : 'light';
+  } catch (e) { return 'dark'; }
+}
+
+async function aiRedesignInsertedEmblem() {
   if (!aiArtState.result) return;
   const r = aiArtState.result;
-  r.zoom = Math.max(0.75, Math.min(1.45, (r.zoom || 1) + (zoomDelta || 0)));
-  if (toggleSharp) r.sharp = !r.sharp;
-  r.logo = drawAiCrestCanvas(r.name, r.glyph, r.styleHint, r._imgEl || null, { zoom: r.zoom, sharp: r.sharp, bgMode: r.bgMode || 'light' });
+  const key = safeGet('dojo_gemini_key') || (S() && S().aiKey) || '';
+  if (!key) {
+    // Instant Studio AI Polish (high-impact circular vector frame + crimson/gold martial styling) even without API key
+    r.fitMode = 'cover';
+    r.cutBg = true;
+    r.cutTol = 46;
+    r.zoom = 1.08;
+    r.borderStyle = 'imperial';
+    r.bgMode = r._imgEl ? detectImageCornerTone(r._imgEl) : 'crimson';
+    r.sourceLabel = '✨ AI Studio Polished Emblem';
+    rebuildAiEmblemCanvas();
+    toast('✨ AI Studio polished & shaped your emblem edge-to-edge!');
+    R();
+    return;
+  }
+  r.aiRedesigning = true;
+  R();
+  try {
+    const parts = [{
+      text: 'You are a master martial arts emblem designer. Design a clean, bold, symmetrical circular martial arts dojo emblem SVG (viewBox="0 0 384 384") for "' + r.name + '". ' +
+        'Requirements: 1) Full-bleed circular crest centered at (192,192) radius 186 so it fills a round border completely with zero square corners. ' +
+        '2) Rich martial arts colors (obsidian black, imperial gold #e0b354, crimson #dc2626, ivory #fbf7ef). ' +
+        '3) Bold iconic central martial arts artwork inspired by the attached reference image (if provided) and "' + r.name + '" (e.g. dragon, tiger, yin-yang, fist, blade, lotus, kanji). ' +
+        '4) Crisp geometric vector paths only, NO external images, NO <foreignObject>. Return ONLY the raw <svg>...</svg> markup.'
+    }];
+    if (r.logo && r.logo.indexOf('data:image/') === 0) {
+      parts.push({ inlineData: { mimeType: 'image/png', data: r.logo.split(',')[1] } });
+    }
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key);
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.4, maxOutputTokens: 4096 } })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const txt = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
+        ? data.candidates[0].content.parts.map(p => p.text || '').join('') : '';
+      const m = txt.match(/<svg[\s\S]*?<\/svg>/i);
+      if (m) {
+        const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(m[0]);
+        const svgImg = await loadCorsImg(svgDataUrl);
+        if (svgImg) {
+          r._imgEl = svgImg;
+          r.fitMode = 'cover';
+          r.cutBg = false;
+          r.zoom = 1.0;
+          r.panX = 0; r.panY = 0;
+          r.borderStyle = 'gold';
+          r.sourceLabel = '✨ Gemini AI Custom Emblem';
+          rebuildAiEmblemCanvas();
+          r.aiRedesigning = false;
+          toast('✨ Gemini AI created your custom rounded dojo emblem!');
+          R();
+          return;
+        }
+      }
+    }
+  } catch (e) {}
+  r.aiRedesigning = false;
+  r.fitMode = 'cover'; r.cutBg = true; r.zoom = 1.08; r.borderStyle = 'imperial';
+  rebuildAiEmblemCanvas();
+  toast('✨ AI Studio shaped & polished your rounded emblem!');
   R();
 }
 
-function toggleAiLogoBg() {
+// Instant Ctrl+V clipboard image paste right into the Emblem Studio (copy any image from Google Images -> Ctrl+V!)
+window.addEventListener('paste', e => {
+  if (mode !== 'ta' || !aiArtState || !aiArtState.result) return;
+  const items = e.clipboardData && e.clipboardData.items ? Array.from(e.clipboardData.items) : [];
+  const imgItem = items.find(it => it.type && it.type.indexOf('image/') === 0);
+  if (imgItem) {
+    const file = imgItem.getAsFile();
+    if (file) {
+      e.preventDefault();
+      applyCustomGoogleLogoFile(file);
+    }
+  }
+});
+
+function rebuildAiEmblemCanvas() {
   if (!aiArtState.result) return;
   const r = aiArtState.result;
-  r.bgMode = (r.bgMode === 'dark') ? 'light' : 'dark';
-  r.logo = drawAiCrestCanvas(r.name, r.glyph, r.styleHint, r._imgEl || null, { zoom: r.zoom || 1, sharp: r.sharp !== false, bgMode: r.bgMode });
+  r.logo = drawAiCrestCanvas(r.name, r.glyph, r.styleHint, r._imgEl || null, {
+    zoom: r.zoom || 1.0,
+    sharp: r.sharp !== false,
+    bgMode: r.bgMode || 'light',
+    fitMode: r.fitMode || 'cover',
+    cutBg: Boolean(r.cutBg),
+    cutTol: r.cutTol || 38,
+    panX: r.panX || 0,
+    panY: r.panY || 0,
+    borderStyle: r.borderStyle || 'gold'
+  });
+}
+
+function setAiEmblemOpt(key, val) {
+  if (!aiArtState.result) return;
+  aiArtState.result[key] = val;
+  rebuildAiEmblemCanvas();
   R();
 }
 
-function selectAiLogoCandidate(idx) {
+function resetAiEmblemEdits() {
+  if (!aiArtState.result) return;
+  const r = aiArtState.result;
+  r.zoom = 1.0; r.panX = 0; r.panY = 0; r.fitMode = 'cover'; r.cutBg = false; r.cutTol = 38; r.bgMode = 'light'; r.borderStyle = 'gold';
+  rebuildAiEmblemCanvas();
+  R();
+}
+
+async function insertSearchedImageAsEmblem(idx) {
   if (!aiArtState.result || !aiArtState.result.candidates || !aiArtState.result.candidates[idx]) return;
   const r = aiArtState.result;
   const c = r.candidates[idx];
   r.selectedIdx = idx;
-  r._imgEl = c._imgEl || null;
-  r.zoom = 1.0;
-  r.logo = c._imgEl
-    ? drawAiCrestCanvas(r.name, r.glyph, r.styleHint, c._imgEl, { zoom: 1.0, sharp: true, bgMode: r.bgMode || 'light' })
-    : c.logo;
-  r.sourceLabel = c.source || c.label;
+  if (c.isSynth) {
+    r._imgEl = null;
+    r.inserted = true;
+    r.zoom = 1.0; r.panX = 0; r.panY = 0;
+    r.logo = c.logo;
+    r.sourceLabel = 'DOJO AI Vector Crest';
+    R();
+    return;
+  }
+  r.inserting = true;
+  R();
+  const img = c._imgEl || await loadCorsImgReliable(c.previewUrl || c.url);
+  r.inserting = false;
+  if (!img) {
+    toast('That image host blocked direct import — try another image or upload it from your device.');
+    R();
+    return;
+  }
+  c._imgEl = img;
+  r._imgEl = img;
+  r.inserted = true;
+  r.zoom = 1.0; r.panX = 0; r.panY = 0;
+  // Auto-detect whether inserted image is dark-backed or light-backed and ALWAYS fill the rounded border edge-to-edge cleanly!
+  r.fitMode = 'cover';
+  r.cutBg = true;
+  r.cutTol = 40;
+  r.zoom = 1.04;
+  r.bgMode = detectImageCornerTone(img);
+  r.borderStyle = 'gold';
+  r.sourceLabel = 'AI Shaped · ' + (c.source || 'Web Image');
+  rebuildAiEmblemCanvas();
+  toast('Image inserted & shaped cleanly to fill your rounded emblem!');
   R();
 }
 
@@ -7221,15 +7550,15 @@ function applyCustomGoogleLogoFile(file) {
     const img = await loadCorsImg(reader.result);
     if (!img) { toast('Could not read that image'); return; }
     const r = aiArtState.result;
-    const logo = drawAiCrestCanvas(r.name, r.glyph, r.styleHint, img, { zoom: 1.0, sharp: true });
     r.candidates = r.candidates || [];
-    r.candidates.unshift({ logo, label: 'Custom Logo from Google', _imgEl: img });
+    r.candidates.unshift({ previewUrl: reader.result, title: file.name, source: 'Uploaded Image', label: 'Uploaded Image', _imgEl: img, isSynth: false });
     r.selectedIdx = 0;
-    r.logo = logo;
-    r.sourceLabel = 'Custom Logo from Google';
     r._imgEl = img;
-    r.zoom = 1.0;
-    toast('Logo applied into DOJO crest!');
+    r.inserted = true;
+    r.zoom = 1.0; r.panX = 0; r.panY = 0; r.fitMode = 'cover'; r.cutBg = false; r.bgMode = 'light'; r.borderStyle = 'gold';
+    r.sourceLabel = 'AI Shaped · Uploaded Image';
+    rebuildAiEmblemCanvas();
+    toast('Image inserted & shaped into rounded DOJO emblem!');
     R();
   };
   reader.readAsDataURL(file);
@@ -7239,18 +7568,20 @@ async function applyGoogleLogoUrl() {
   const inp = document.getElementById('googleLogoUrlInp');
   const u = (inp ? inp.value : '').trim();
   if (!u || !aiArtState.result) { toast('Paste a direct image URL first'); return; }
-  const img = await loadCorsImg(u);
-  if (!img) { toast('That site blocks direct loading — download the image from Google and tap "Upload Logo from Google".'); return; }
   const r = aiArtState.result;
-  const logo = drawAiCrestCanvas(r.name, r.glyph, r.styleHint, img, { zoom: 1.0, sharp: true });
+  r.inserting = true; R();
+  const img = await loadCorsImgReliable(u);
+  r.inserting = false;
+  if (!img) { toast('Could not load that image URL — save the image and tap "Insert Image from Device".'); R(); return; }
   r.candidates = r.candidates || [];
-  r.candidates.unshift({ logo, label: 'Google Image Logo', _imgEl: img });
+  r.candidates.unshift({ previewUrl: u, title: r.name + ' Custom', source: 'Inserted URL', label: 'Inserted URL', _imgEl: img, isSynth: false });
   r.selectedIdx = 0;
-  r.logo = logo;
-  r.sourceLabel = 'Google Image Logo';
   r._imgEl = img;
-  r.zoom = 1.0;
-  toast('Google logo applied!');
+  r.inserted = true;
+  r.zoom = 1.0; r.panX = 0; r.panY = 0; r.fitMode = 'cover'; r.cutBg = false; r.bgMode = 'light'; r.borderStyle = 'gold';
+  r.sourceLabel = 'AI Shaped · Web Image';
+  rebuildAiEmblemCanvas();
+  toast('Image inserted & shaped into rounded DOJO emblem!');
   R();
 }
 
@@ -7348,31 +7679,28 @@ async function aiDiscoverArt(rawQuery, forceSynth) {
     desc = 'Custom martial art discipline — use the AI Crest below or pick an official logo directly from Google Images.';
   }
 
-  // 3. Gather multi-source visual logos (Wikidata/Google KG + Wikipedia + Wikimedia Commons + Openverse)
+  // 3. Gather ALL related images immediately for visual gallery picking (no slow upfront CORS blocking!)
   const candidates = [];
   if (!forceSynth) {
     const emblemItems = await fetchGoogleAndOfficialEmblems(finalName, wikiTitle);
-    const loadedArr = await Promise.all(emblemItems.map(async item => {
-      const img = await loadCorsImg(item.url);
-      if (!img) return null;
-      return {
-        logo: drawAiCrestCanvas(finalName, glyph, styleHint, img, { zoom: 1.0, sharp: true, bgMode: 'light' }),
+    emblemItems.forEach(item => {
+      candidates.push({
+        logo: item.url,
         previewUrl: item.url,
+        url: item.url,
         title: item.title || finalName,
-        source: item.source || 'Official Emblem',
-        label: item.source || 'Official Emblem',
-        _imgEl: img,
+        source: item.source || 'Web Image',
+        label: item.source || 'Web Image',
+        _imgEl: null,
         isSynth: false
-      };
-    }));
-    loadedArr.filter(Boolean).forEach(c => candidates.push(c));
+      });
+    });
   }
 
-  // Always include the clean AI Vector Martial Crest as a candidate option
+  // Always include the clean AI Vector Martial Crest option
   const synthLogo = drawAiCrestCanvas(finalName, glyph, styleHint, null, { zoom: 1.0, sharp: true });
   candidates.push({ logo: synthLogo, previewUrl: synthLogo, title: finalName + ' AI Crest', source: 'DOJO AI Vector', label: 'AI Martial Vector Crest', _imgEl: null, isSynth: true });
 
-  const best = candidates[0];
   aiArtState = {
     loading: false,
     err: '',
@@ -7380,15 +7708,23 @@ async function aiDiscoverArt(rawQuery, forceSynth) {
       name: finalName,
       glyph,
       styleHint,
-      desc: desc || 'Verified world martial art.',
-      logo: best.logo,
-      sourceLabel: best.source || best.label,
+      desc: desc || 'Tap any image below to insert and shape it into your rounded DOJO emblem.',
+      logo: synthLogo,
+      sourceLabel: 'AI Vector Crest',
       zoom: 1.0,
+      panX: 0,
+      panY: 0,
+      fitMode: 'cover',
+      cutBg: false,
+      cutTol: 38,
       sharp: true,
       bgMode: 'light',
-      _imgEl: best._imgEl,
+      borderStyle: 'gold',
+      _imgEl: null,
       candidates,
-      selectedIdx: 0
+      selectedIdx: candidates.length - 1,
+      inserted: Boolean(forceSynth),
+      inserting: false
     }
   };
   R();
