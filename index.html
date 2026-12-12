@@ -2637,6 +2637,548 @@ body.light-mode .hero {
   -webkit-backdrop-filter: blur(18px) saturate(135%);
 }
 
+
+/* === TABLET (iPad / Android Tab: 721px–1024px) RESPONSIVE DESIGN === */
+@media (min-width: 721px) and (max-width: 1024px) {
+  #app { max-width: 880px; padding: 14px 20px 96px; }
+  .topbar { padding: 10px 14px; gap: 10px; flex-wrap: wrap; }
+  .nav-tabs { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab { flex: 0 0 auto; white-space: nowrap; min-height: 42px; padding: 9px 14px; }
+  .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .art-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 11px; }
+  .lang-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .btn, .st-btn, .day-btn, .date-chip { min-height: 42px; }
+  .ai-drawer { width: min(460px, calc(100vw - 28px)); }
+}
+
+/* === MOBILE (ANDROID & iOS: <= 720px) NATIVE-APP RESPONSIVE DESIGN === */
+@media (max-width: 720px) {
+  body {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  #app { padding: 8px 10px calc(92px + env(safe-area-inset-bottom, 0px)); }
+
+  /* Clean 2-row responsive topbar — zero squishing or horizontal overflow */
+  .topbar {
+    position: sticky;
+    top: max(6px, env(safe-area-inset-top, 6px));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    margin-bottom: 14px;
+  }
+  .brand { width: 100%; }
+  .brand-title { font-size: 16.5px; }
+  .brand-sub { font-size: 10.5px; }
+  .topbar-actions {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .topbar-actions .btn.sm { padding: 7px 10px; font-size: 12px; }
+  .cloud-pill { padding: 5px 9px; font-size: 11px; }
+  .locale-pill { padding: 5px 9px; font-size: 11px; }
+
+  /* Smooth horizontal swipeable app tab bar */
+  .nav-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    gap: 6px;
+    padding: 6px;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    scroll-snap-align: start;
+    padding: 9px 13px;
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  /* Prevent iOS Safari auto-zoom on form inputs */
+  .input, select.input, textarea.input {
+    font-size: 16px !important;
+    min-height: 44px;
+  }
+  .btn { min-height: 40px; }
+  .btn.xs { min-height: 32px; }
+
+  /* Touch-friendly cards, grids & date strip */
+  .card { padding: 14px 13px; border-radius: 16px; margin-bottom: 14px; }
+  .card-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .section-title { font-size: 18px; }
+  .hero { padding: 24px 16px 22px; border-radius: 20px; }
+  .hero-crest { width: 78px; height: 78px; }
+  .hero h1 { font-size: 25px; }
+  .hero p { font-size: 13.5px; }
+  .portal-card { padding: 18px 16px; }
+  .portal-actions { flex-direction: column; }
+  .portal-actions .btn { width: 100%; }
+
+  .date-strip { gap: 7px; padding-bottom: 6px; }
+  .date-chip { min-width: 72px; padding: 8px 6px; }
+  .att-top { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .st-group { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .st-btn { padding: 9px 4px; font-size: 12px; min-height: 40px; }
+  .lib-grid { grid-template-columns: 1fr; }
+  .lang-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ring-hero { flex-direction: column; text-align: center; }
+
+  /* Full-screen mobile sheets for AI Drawer, Notifications, Modals & Clock Picker */
+  .ai-drawer, .ai-drawer.expanded {
+    top: env(safe-area-inset-top, 0px);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    border-radius: 0;
+    border: none;
+  }
+  .ai-input-bar { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .notif-panel {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100vw;
+    max-height: 82vh;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .vault-modal, .vault-modal.daily-big, .theater-modal {
+    width: 96vw;
+    padding: 18px 15px;
+    border-radius: 18px;
+  }
+  .clock-modal { width: 94vw; padding: 16px 14px; }
+  .clock-digit { font-size: 34px; min-width: 56px; }
+  .chat-box { max-height: 52vh; }
+  .msg { max-width: 92%; }
+  .ai-fab-wrap {
+    right: 16px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+  .ai-orb-btn { width: 58px; height: 58px; }
+}
+
+/* === MULTI-PLATFORM DOWNLOAD & INSTALL CENTER MODAL === */
+.dl-plat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 8px;
+  margin: 12px 0 14px;
+}
+.dl-plat-btn {
+  padding: 10px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  cursor: pointer;
+  text-align: center;
+  font-weight: 700;
+  font-size: 12.5px;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+.dl-plat-btn:hover { border-color: rgba(224, 179, 84, 0.5); transform: translateY(-1px); }
+.dl-plat-btn.on {
+  background: linear-gradient(135deg, rgba(217, 38, 38, 0.25), rgba(224, 179, 84, 0.16));
+  border-color: rgba(224, 179, 84, 0.72);
+}
+body.light-mode .dl-plat-btn { background: #f8f4ec; color: #1a1622; }
+body.light-mode .dl-plat-btn.on { background: linear-gradient(135deg, rgba(198, 31, 31, 0.14), rgba(140, 94, 8, 0.16)); border-color: #b91c1c; }
+.dl-step-list {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+  line-height: 1.65;
+  margin-bottom: 12px;
+}
+body.light-mode .dl-step-list { background: #faf7f1; }
+
+
+.dl-plat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  object-fit: cover;
+  margin: 0 auto 6px;
+  display: block;
+  border: 1px solid rgba(224, 179, 84, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+.home-plat-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.home-plat-mini {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid rgba(224, 179, 84, 0.35);
+  cursor: pointer;
+  transition: transform .15s ease;
+}
+.home-plat-mini:hover { transform: scale(1.14); }
+
+
+/* === HYBRID RESPONSIVE SHELL: ORIGINAL TOP-NAV ON DESKTOP/TABLET + SLIDE-OUT SIDEBAR ON ANDROID/iOS PHONES === */
+#app.shell-active {
+  max-width: 1020px;
+}
+.desktop-only-chrome { display: block; }
+.mobile-appbar { display: none; }
+.dojo-sidebar { display: none; }
+.side-drawer-bg { display: none; }
+
+/* Tablet Landscape (769px–1024px): Original top layout comfortably tuned for tablet width */
+@media (min-width: 769px) and (max-width: 1024px) {
+  #app.shell-active { max-width: 920px; padding: 14px 18px 88px; }
+  .desktop-only-chrome .topbar { padding: 10px 14px; gap: 10px; }
+  .desktop-only-chrome .nav-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .desktop-only-chrome .nav-tabs::-webkit-scrollbar { display: none; }
+  .desktop-only-chrome .nav-tab { flex: 0 0 auto; white-space: nowrap; }
+}
+
+/* Android & iOS Phones (<= 768px): Slim Mobile App Bar + Slide-Out Left Sidebar Drawer */
+@media (max-width: 768px) {
+  #app.shell-active {
+    padding: 8px 10px calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+  .desktop-only-chrome { display: none !important; }
+  .mobile-appbar {
+    position: sticky;
+    top: max(6px, env(safe-area-inset-top, 6px));
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    background: rgba(19, 16, 26, 0.90);
+    border: 1px solid rgba(224, 179, 84, 0.24);
+    box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  body.light-mode .mobile-appbar {
+    background: rgba(255, 253, 248, 0.94);
+    border-color: rgba(140, 94, 8, 0.24);
+    box-shadow: 0 8px 22px -10px rgba(32, 24, 14, 0.16);
+  }
+  .mob-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .mob-menu-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    border: 1px solid rgba(224, 179, 84, 0.35);
+    background: rgba(217, 38, 38, 0.16);
+    color: var(--text);
+    font-size: 18px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  body.light-mode .mob-menu-btn {
+    background: rgba(198, 31, 31, 0.10);
+    color: #1a1622;
+  }
+  .mob-title-wrap { min-width: 0; }
+  .mob-page-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+  }
+  .mob-dojo-sub {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--gold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mob-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  /* Slide-out Left Sidebar Drawer for Android & iOS */
+  .dojo-sidebar {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(286px, 84vw);
+    max-height: 100vh;
+    z-index: 94;
+    border-radius: 0 22px 22px 0;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    background: rgba(19, 16, 26, 0.95);
+    border-right: 1px solid rgba(224, 179, 84, 0.30);
+    box-shadow: 16px 0 46px rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    overflow-y: auto;
+    transform: translateX(-106%);
+    transition: transform .26s cubic-bezier(.22, 1, .36, 1);
+  }
+  body.light-mode .dojo-sidebar {
+    background: rgba(255, 253, 248, 0.96);
+    border-right-color: rgba(140, 94, 8, 0.28);
+    box-shadow: 16px 0 42px rgba(32, 24, 14, 0.22);
+  }
+  [dir="rtl"] .dojo-sidebar {
+    left: auto;
+    right: 0;
+    border-radius: 22px 0 0 22px;
+    transform: translateX(106%);
+  }
+  .dojo-sidebar.open { transform: translateX(0) !important; }
+  .side-drawer-bg.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 92;
+    background: rgba(6, 5, 10, 0.62);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .side-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 6px 14px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .side-nav-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 13px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: background .16s ease, color .16s ease;
+  }
+  .side-nav-btn.active {
+    background: linear-gradient(135deg, #d92626 0%, #991616 100%);
+    border-color: rgba(224, 179, 84, 0.45);
+    color: #fffaf2 !important;
+    box-shadow: 0 8px 20px -6px rgba(217, 38, 38, 0.6);
+  }
+  .side-nav-btn.active .badge-count {
+    background: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+  }
+  .side-foot {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .side-tools-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+}
+
+
+/* === GOOGLE AI LOGO CANDIDATE PICKER === */
+.logo-cand-strip { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 6px; }
+.logo-cand-btn { width:52px; height:52px; border-radius:50%; padding:3px; background:rgba(16,14,20,0.85); border:2px solid rgba(255,255,255,0.14); cursor:pointer; transition:all .16s ease; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.logo-cand-btn:hover { transform:scale(1.07); border-color:rgba(224,179,84,0.75); }
+.logo-cand-btn.active { border-color:var(--gold); box-shadow:0 0 0 3px rgba(224,179,84,0.28); }
+.logo-cand-btn img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+.google-logo-bridge { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; padding-top:10px; border-top:1px dashed rgba(255,255,255,0.12); }
+html[data-theme="light"] .google-logo-bridge { border-top-color:rgba(90,64,45,0.18); }
+
+/* === SENSEI ATTENDANCE ANALYTICS DASHBOARD === */
+.ana-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:16px; }
+.ana-kpi { background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:14px; padding:13px 14px; display:flex; flex-direction:column; gap:4px; }
+.ana-kpi-val { font-family:var(--font-display); font-size:24px; font-weight:800; line-height:1.1; }
+.ana-kpi-lbl { font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+.ana-kpi-sub { font-size:11.5px; color:var(--muted); }
+.ana-status-pill { display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:999px; font-size:11.5px; font-weight:700; letter-spacing:.03em; }
+.ana-status-pill.prog { background:rgba(245,158,11,0.14); color:#fbbf24; border:1px solid rgba(245,158,11,0.35); }
+.ana-status-pill.done { background:rgba(34,197,94,0.14); color:#4ade80; border:1px solid rgba(34,197,94,0.35); }
+html[data-theme="light"] .ana-kpi { background:rgba(255,252,246,0.92); border-color:rgba(130,92,62,0.18); }
+html[data-theme="light"] .ana-status-pill.prog { background:#fef3c7; color:#b45309; border-color:#f59e0b; }
+html[data-theme="light"] .ana-status-pill.done { background:#dcfce7; color:#15803d; border-color:#22c55e; }
+.ana-bars { display:flex; align-items:flex-end; gap:8px; height:158px; padding:12px 6px 4px; overflow-x:auto; border-bottom:1px solid var(--border); }
+.ana-bar-col { flex:1; min-width:44px; display:flex; flex-direction:column; align-items:center; gap:5px; height:100%; justify-content:flex-end; }
+.ana-bar-pct { font-size:10.5px; font-weight:700; color:var(--gold); }
+.ana-bar-track { width:100%; max-width:34px; height:104px; background:rgba(255,255,255,0.05); border-radius:8px 8px 4px 4px; display:flex; align-items:flex-end; overflow:hidden; border:1px solid rgba(255,255,255,0.06); }
+html[data-theme="light"] .ana-bar-track { background:rgba(130,92,62,0.09); border-color:rgba(130,92,62,0.14); }
+.ana-bar-fill { width:100%; border-radius:6px 6px 2px 2px; transition:height .3s ease; background:linear-gradient(180deg, #ef4444, #e0b354); }
+.ana-bar-lbl { font-size:11px; font-weight:700; color:var(--muted); white-space:nowrap; }
+.ana-dist-bar { display:flex; height:14px; border-radius:999px; overflow:hidden; background:rgba(255,255,255,0.06); margin:10px 0 8px; }
+.ana-dist-legend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
+.ana-dist-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+.ana-table-wrap { overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+.ana-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+.ana-table th, .ana-table td { padding:10px 10px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; }
+.ana-table th { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); background:rgba(255,255,255,0.03); font-weight:800; }
+html[data-theme="light"] .ana-table th { background:rgba(130,92,62,0.07); color:#5a3f2d; }
+.ana-table tr:last-child td { border-bottom:none; }
+
+/* === KNOWLEDGE VAULT HEADER LANGUAGE SELECTOR === */
+.vault-lang-select { appearance:none; -webkit-appearance:none; background:rgba(224,179,84,0.14); color:var(--gold); border:1px solid rgba(224,179,84,0.45); border-radius:999px; padding:5px 26px 5px 11px; font-size:12px; font-weight:700; cursor:pointer; outline:none; background-image:linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%); background-position:calc(100% - 13px) 52%, calc(100% - 8px) 52%; background-size:5px 5px, 5px 5px; background-repeat:no-repeat; max-width:170px; }
+.vault-lang-select option { background:#18141f; color:#f6efe4; }
+html[data-theme="light"] .vault-lang-select { background-color:rgba(217,119,6,0.12); color:#92400e; border-color:rgba(180,83,9,0.4); }
+html[data-theme="light"] .vault-lang-select option { background:#fffaf0; color:#2b1d14; }
+
+/* === MODERN 2-PANE CHAT PLATFORM & LIVE PRESENCE === */
+.chat-platform { display:grid; grid-template-columns:286px 1fr; min-height:590px; max-height:76vh; border-radius:18px; overflow:hidden; border:1px solid var(--border); background:rgba(13,11,18,0.88); box-shadow:0 16px 40px rgba(0,0,0,0.38); }
+html[data-theme="light"] .chat-platform { background:rgba(255,251,245,0.96); border-color:rgba(130,92,62,0.22); box-shadow:0 12px 30px rgba(74,47,28,0.12); }
+.chat-sidebar { display:flex; flex-direction:column; border-right:1px solid var(--border); background:rgba(18,15,24,0.92); overflow:hidden; }
+html[data-theme="light"] .chat-sidebar { background:rgba(250,244,234,0.96); border-right-color:rgba(130,92,62,0.16); }
+.chat-sb-head { padding:14px 14px 10px; border-bottom:1px solid var(--border); }
+.chat-sb-title-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.chat-online-pill { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(34,197,94,0.15); color:#4ade80; border:1px solid rgba(34,197,94,0.35); }
+html[data-theme="light"] .chat-online-pill { background:#dcfce7; color:#15803d; border-color:#22c55e; }
+.presence-dot { width:9px; height:9px; border-radius:50%; display:inline-block; flex-shrink:0; }
+.presence-dot.on { background:#22c55e; box-shadow:0 0 0 2px rgba(18,15,24,0.9), 0 0 8px rgba(34,197,94,0.75); }
+.presence-dot.off { background:#6b7280; box-shadow:0 0 0 2px rgba(18,15,24,0.9); }
+html[data-theme="light"] .presence-dot.on { box-shadow:0 0 0 2px #faf4ea, 0 0 6px rgba(34,197,94,0.5); }
+html[data-theme="light"] .presence-dot.off { background:#a8a29e; box-shadow:0 0 0 2px #faf4ea; }
+.chat-online-strip { display:flex; gap:10px; overflow-x:auto; padding:10px 14px; border-bottom:1px solid var(--border); scrollbar-width:none; }
+.chat-online-strip::-webkit-scrollbar { display:none; }
+.chat-online-chip { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:48px; cursor:pointer; background:none; border:none; padding:0; color:var(--text); }
+.chat-avatar { position:relative; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13.5px; color:#fff; background:linear-gradient(135deg, #b91c1c, #7f1d1d); flex-shrink:0; border:1.5px solid rgba(224,179,84,0.45); }
+.chat-avatar.sensei { background:linear-gradient(135deg, #d97706, #92400e); }
+.chat-avatar.group { background:linear-gradient(135deg, #1f1a29, #100e14); padding:2px; overflow:visible; }
+.chat-avatar .presence-dot { position:absolute; bottom:-1px; right:-1px; width:11px; height:11px; }
+.chat-sb-list { flex:1; overflow-y:auto; padding:6px; display:flex; flex-direction:column; gap:3px; }
+.chat-sb-sec { font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); padding:10px 10px 4px; }
+.chat-conv-item { width:100%; display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:12px; border:1px solid transparent; background:transparent; color:var(--text); cursor:pointer; text-align:left; transition:all .15s ease; }
+.chat-conv-item:hover { background:rgba(255,255,255,0.05); }
+.chat-conv-item.active { background:rgba(220,38,38,0.14); border-color:rgba(220,38,38,0.35); }
+html[data-theme="light"] .chat-conv-item:hover { background:rgba(130,92,62,0.08); }
+html[data-theme="light"] .chat-conv-item.active { background:rgba(185,28,28,0.1); border-color:rgba(185,28,28,0.3); }
+.chat-conv-meta { flex:1; min-width:0; }
+.chat-conv-top { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.chat-conv-name { font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.chat-conv-time { font-size:10.5px; color:var(--muted); flex-shrink:0; }
+.chat-conv-sub { font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+.chat-conv-sub.online-txt { color:#4ade80; font-weight:600; }
+html[data-theme="light"] .chat-conv-sub.online-txt { color:#15803d; }
+
+.chat-stage { display:flex; flex-direction:column; min-width:0; min-height:0; background:radial-gradient(circle at 20% 20%, rgba(224,179,84,0.045), transparent 45%), radial-gradient(circle at 80% 80%, rgba(220,38,38,0.045), transparent 45%), rgba(11,9,16,0.92); }
+html[data-theme="light"] .chat-stage { background:radial-gradient(circle at 20% 20%, rgba(224,179,84,0.08), transparent 45%), #fcf8f1; }
+.chat-stage-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 15px; border-bottom:1px solid var(--border); background:rgba(20,16,27,0.92); flex-wrap:wrap; }
+html[data-theme="light"] .chat-stage-head { background:rgba(255,250,242,0.98); border-bottom-color:rgba(130,92,62,0.16); }
+.chat-stage-peer { display:flex; align-items:center; gap:11px; min-width:0; }
+.chat-mob-back { display:none; width:34px; height:34px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,0.05); color:var(--text); font-size:16px; cursor:pointer; align-items:center; justify-content:center; flex-shrink:0; }
+.chat-stage-status { font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:5px; margin-top:1px; }
+.chat-stage-status.is-on { color:#4ade80; font-weight:600; }
+html[data-theme="light"] .chat-stage-status.is-on { color:#15803d; }
+.chat-presence-drawer { padding:10px 14px; border-bottom:1px solid var(--border); background:rgba(224,179,84,0.06); max-height:190px; overflow-y:auto; }
+.chat-presence-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 4px; border-bottom:1px dashed rgba(255,255,255,0.07); font-size:12.5px; }
+.chat-presence-row:last-child { border-bottom:none; }
+html[data-theme="light"] .chat-presence-row { border-bottom-color:rgba(130,92,62,0.14); }
+.chat-stream { flex:1; overflow-y:auto; padding:16px 16px 12px; display:flex; flex-direction:column; gap:8px; min-height:320px; }
+.chat-date-div { align-self:center; font-size:11px; font-weight:700; color:var(--muted); background:rgba(255,255,255,0.06); border:1px solid var(--border); padding:3px 12px; border-radius:999px; margin:6px 0; }
+html[data-theme="light"] .chat-date-div { background:rgba(130,92,62,0.09); color:#6b4f3a; }
+.chat-bubble-row { display:flex; align-items:flex-end; gap:8px; max-width:82%; }
+.chat-bubble-row.mine { align-self:flex-end; flex-direction:row-reverse; }
+.chat-bubble-row.theirs { align-self:flex-start; }
+.chat-bubble { padding:10px 13px 8px; border-radius:16px; position:relative; word-break:break-word; box-shadow:0 3px 12px rgba(0,0,0,0.18); }
+.chat-bubble-row.mine .chat-bubble { background:linear-gradient(135deg, #b91c1c, #881313); color:#fff; border-bottom-right-radius:4px; border:1px solid rgba(255,255,255,0.12); }
+.chat-bubble-row.theirs .chat-bubble { background:rgba(32,27,42,0.95); color:var(--text); border-bottom-left-radius:4px; border:1px solid rgba(255,255,255,0.09); }
+html[data-theme="light"] .chat-bubble-row.theirs .chat-bubble { background:#ffffff; color:#2b1d14; border-color:rgba(130,92,62,0.2); box-shadow:0 2px 8px rgba(74,47,28,0.08); }
+.chat-bubble-sender { font-size:11.5px; font-weight:800; color:var(--gold); margin-bottom:3px; display:flex; align-items:center; gap:6px; }
+html[data-theme="light"] .chat-bubble-row.theirs .chat-bubble-sender { color:#b45309; }
+.chat-bubble-foot { display:flex; align-items:center; justify-content:flex-end; gap:5px; font-size:10px; opacity:0.78; margin-top:4px; }
+.chat-composer { padding:10px 14px; border-top:1px solid var(--border); background:rgba(20,16,27,0.95); display:flex; align-items:center; gap:7px; }
+html[data-theme="light"] .chat-composer { background:#fffaf2; border-top-color:rgba(130,92,62,0.16); }
+.chat-composer .input { border-radius:999px; padding:10px 16px; }
+.chat-send-btn { width:40px; height:40px; border-radius:50%; border:none; background:linear-gradient(135deg, #dc2626, #991b1b); color:#fff; font-size:16px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 4px 12px rgba(220,38,38,0.38); transition:transform .15s ease; }
+.chat-send-btn:hover { transform:scale(1.06); }
+
+@media (max-width: 768px) {
+  .chat-platform { grid-template-columns:1fr; max-height:none; min-height:calc(100vh - 150px); }
+  .chat-platform.mob-thread .chat-sidebar { display:none; }
+  .chat-platform.mob-list .chat-stage { display:none; }
+  .chat-mob-back { display:inline-flex; }
+  .chat-bubble-row { max-width:92%; }
+}
+
+
+/* === GOOGLE-IMAGES-STYLE LOGO RESULTS GRID === */
+.google-logo-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:10px; margin:12px 0 6px; max-height:310px; overflow-y:auto; padding:4px 2px; }
+.glogo-card { display:flex; flex-direction:column; gap:5px; padding:7px; border-radius:12px; border:1.5px solid rgba(255,255,255,0.12); background:rgba(20,17,27,0.85); cursor:pointer; text-align:left; transition:all .16s ease; position:relative; }
+.glogo-card:hover { transform:translateY(-2px); border-color:rgba(224,179,84,0.75); }
+.glogo-card.active { border-color:var(--gold); box-shadow:0 0 0 2px rgba(224,179,84,0.35); background:rgba(224,179,84,0.1); }
+.glogo-thumb { width:100%; aspect-ratio:1/1; border-radius:9px; background:#fbf7ef; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:6px; border:1px solid rgba(0,0,0,0.08); }
+.glogo-thumb.dark-bg { background:#110f17; }
+.glogo-thumb img { max-width:100%; max-height:100%; object-fit:contain; display:block; }
+.glogo-meta { font-size:10.5px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.glogo-src { font-size:9.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.glogo-best { position:absolute; top:10px; left:10px; background:linear-gradient(135deg,#d97706,#b45309); color:#fff; font-size:9px; font-weight:800; padding:2px 6px; border-radius:999px; letter-spacing:.03em; box-shadow:0 2px 6px rgba(0,0,0,0.35); }
+html[data-theme="light"] .glogo-card { background:#fffaf2; border-color:rgba(130,92,62,0.2); }
+html[data-theme="light"] .glogo-card.active { background:#fef3c7; border-color:#d97706; }
+
 </style>
 </head>
 <body>
@@ -3461,19 +4003,18 @@ function renderHome() {
     '<div class="flex-between">' +
       '<div>' +
         '<div style="font-weight:800;font-size:15px">Download &amp; Install DOJO App</div>' +
-        '<div class="small muted">Works as a native app on <strong>Android · iOS · Windows · Linux · macOS</strong></div>' +
-      '</div>' +
-      '<button class="btn primary sm" onclick="installApp()">' + (deferredPrompt ? '⬇ Install App Now' : '⬇ Install Guide') + '</button>' +
-    '</div>' +
-    (showInstallHelp ? (
-      '<div class="otp-panel mt-12" style="margin-bottom:0">' +
-        '<div class="small" style="line-height:1.6">' +
-          '<strong>• Android (Chrome/Edge):</strong> Tap <strong>⋮ Menu → Install App</strong> (or Add to Home screen).<br>' +
-          '<strong>• iPhone / iPad (Safari):</strong> Tap <strong>Share ↑ → Add to Home Screen</strong>.<br>' +
-          '<strong>• Windows / Linux / macOS (Chrome/Edge):</strong> Click the <strong>Install ⊕</strong> icon on the right side of the address bar.' +
+        '<div class="small muted">Install natively on Android, iOS, Windows, Linux &amp; macOS</div>' +
+        '<div class="home-plat-strip">' +
+          ['android','ios','windows','linux','macos'].map(pid =>
+            '<img class="home-plat-mini" src="' + PLATFORM_LOGOS[pid] + '" alt="' + pid + '" title="Install for ' + pid.toUpperCase() + '" onclick="openDownloadCenter(\'' + pid + '\')">'
+          ).join('') +
         '</div>' +
-      '</div>'
-    ) : '') +
+      '</div>' +
+      '<div class="inline-row" style="gap:6px">' +
+        (deferredPrompt ? '<button class="btn primary sm" onclick="triggerNativeInstall()">⬇ Install Now</button>' : '') +
+        '<button class="btn ' + (deferredPrompt ? 'secondary' : 'primary') + ' sm" onclick="openDownloadCenter()">⬇ Download / Install App</button>' +
+      '</div>' +
+    '</div>' +
   '</div>';
 
   return '<section class="hero">' +
@@ -3561,32 +4102,61 @@ function renderArtPicker() {
     ) : '') +
   '</div>' +
   '<div class="card card-compact">' +
-    '<div style="font-weight:700;font-size:14.5px;margin-bottom:4px">✨ AI World Martial Art &amp; Auto-Logo Finder</div>' +
-    '<div class="small muted mb-12">Search any world martial art not listed above (e.g. Hapkido, Krav Maga, Pencak Silat, Sambo, Lethwei, Vovinam, Tang Soo Do). AI verifies it and creates its logo automatically.</div>' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">' +
+      '<div style="font-weight:700;font-size:14.5px">✨ Google-Connected AI Martial Art &amp; Official Logo Finder</div>' +
+      '<span class="v-badge">Google Knowledge + AI Crest</span>' +
+    '</div>' +
+    '<div class="small muted mb-12">Search any world martial art (e.g. Hapkido, Krav Maga, Pencak Silat, Sambo, Lethwei, Vovinam, Tang Soo Do, Silambam). Searches Google Knowledge Graph, Wikidata official emblems, Wikimedia logos &amp; AI to build an accurate dojo crest automatically.</div>' +
     '<div class="inline-row">' +
-      '<input class="input" id="customArt" style="flex:1;min-width:180px" placeholder="Enter any world martial art (e.g. Hapkido, Pencak Silat)" value="' + esc(artFilter) + '">' +
+      '<input class="input" id="customArt" style="flex:1;min-width:180px" placeholder="Enter any world martial art (e.g. Hapkido, Pencak Silat)" value="' + esc(artFilter) + '" onkeydown="if(event.key===\'Enter\')aiDiscoverFromInput()">' +
       '<button type="button" class="btn primary" ' + (aiArtState.loading ? 'disabled' : '') + ' onclick="aiDiscoverFromInput()">' +
-        (aiArtState.loading ? 'Generating Logo...' : '✨ Find &amp; Generate Logo') +
+        (aiArtState.loading ? 'Searching Google &amp; Building Logo...' : '✨ Search Google &amp; Build Logo') +
       '</button>' +
     '</div>' +
     (aiArtState.err ? '<div class="alert err mt-12" style="margin-bottom:0">' + esc(aiArtState.err) + '</div>' : '') +
     (aiArtState.result ? (
-      '<div class="otp-panel mt-12" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
-        '<div class="emb" style="width:74px;height:74px;background:#100e14;border-radius:50%;border:2px solid rgba(224,179,84,.65);flex-shrink:0">' +
-          '<img src="' + aiArtState.result.logo + '" alt="' + esc(aiArtState.result.name) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">' +
+      '<div class="otp-panel mt-12">' +
+        '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
+          '<div class="emb" style="width:78px;height:78px;background:#100e14;border-radius:50%;border:2px solid rgba(224,179,84,.7);flex-shrink:0">' +
+            '<img src="' + aiArtState.result.logo + '" alt="' + esc(aiArtState.result.name) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">' +
+          '</div>' +
+          '<div style="flex:1;min-width:210px">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">' +
+              '<strong style="font-size:16px">' + esc(aiArtState.result.name) + '</strong>' +
+              '<span class="v-badge">' + esc(aiArtState.result.sourceLabel) + '</span>' +
+            '</div>' +
+            '<div class="small muted" style="margin-bottom:8px">' + esc(aiArtState.result.desc) + '</div>' +
+            '<div class="inline-row" style="gap:6px;margin-top:8px">' +
+              '<button type="button" class="btn success sm" onclick="useAiDiscoveredArt()">Use This Logo &amp; Continue →</button>' +
+              '<button type="button" class="btn secondary xs" onclick="updateAiLogoEdit(0.12, false)" title="Crop Zoom In">Zoom +</button>' +
+              '<button type="button" class="btn secondary xs" onclick="updateAiLogoEdit(-0.12, false)" title="Crop Zoom Out">Zoom −</button>' +
+              '<button type="button" class="btn secondary xs" onclick="toggleAiLogoBg()" title="Switch Light or Dark Crest Background">' + (aiArtState.result.bgMode === 'dark' ? '☀ Light Ring' : '🌙 Dark Ring') + '</button>' +
+              '<button type="button" class="btn ghost xs" onclick="aiDiscoverArt(\'' + esc(aiArtState.result.name).replace(/'/g, "\\'") + '\', true)">AI Vector Crest</button>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
-        '<div style="flex:1;min-width:200px">' +
-          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">' +
-            '<strong style="font-size:16px">' + esc(aiArtState.result.name) + '</strong>' +
-            '<span class="v-badge">' + esc(aiArtState.result.sourceLabel) + '</span>' +
-          '</div>' +
-          '<div class="small muted" style="margin-bottom:10px">' + esc(aiArtState.result.desc) + '</div>' +
-          '<div class="inline-row" style="gap:6px">' +
-            '<button type="button" class="btn success sm" onclick="useAiDiscoveredArt()">Use This Logo &amp; Continue →</button>' +
-            '<button type="button" class="btn secondary xs" onclick="updateAiLogoEdit(0.12, false)" title="Crop Zoom In">Zoom +</button>' +
-            '<button type="button" class="btn secondary xs" onclick="updateAiLogoEdit(-0.12, false)" title="Crop Zoom Out">Zoom −</button>' +
-            '<button type="button" class="btn ghost xs" onclick="aiDiscoverArt(\'' + esc(aiArtState.result.name).replace(/'/g, "\\'") + '\', true)">Vector Crest</button>' +
-          '</div>' +
+        ((aiArtState.result.candidates && aiArtState.result.candidates.length > 0) ? (
+          '<div style="margin-top:12px">' +
+            '<div class="flex-between" style="margin-bottom:4px">' +
+              '<div class="small" style="font-weight:700;color:var(--gold)">🔍 Visual Logo Results for "' + esc(aiArtState.result.name) + '" (' + aiArtState.result.candidates.length + ' logos found · tap any logo)</div>' +
+            '</div>' +
+            '<div class="google-logo-grid">' +
+              aiArtState.result.candidates.map((c, idx) =>
+                '<button type="button" class="glogo-card' + (aiArtState.result.selectedIdx === idx ? ' active' : '') + '" onclick="selectAiLogoCandidate(' + idx + ')" title="' + esc(c.title || c.label) + '">' +
+                  (idx === 0 ? '<span class="glogo-best">★ Best Match</span>' : '') +
+                  '<div class="glogo-thumb' + (c.isSynth ? ' dark-bg' : '') + '"><img src="' + (c.previewUrl || c.logo) + '" alt="' + esc(c.title || c.label) + '" loading="lazy"></div>' +
+                  '<div class="glogo-meta">' + esc((c.title || c.label).slice(0, 26)) + '</div>' +
+                  '<div class="glogo-src">' + esc(c.source || c.label) + '</div>' +
+                '</button>'
+              ).join('') +
+            '</div>' +
+          '</div>'
+        ) : '') +
+        '<div class="google-logo-bridge">' +
+          '<a class="btn secondary xs" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&amp;q=' + encodeURIComponent(aiArtState.result.name + ' official logo emblem png') + '">🔍 Open Google Images</a>' +
+          '<label class="btn ghost xs" style="cursor:pointer;margin:0">📁 Upload Logo from Google<input type="file" accept="image/*" style="display:none" onchange="applyCustomGoogleLogoFile(this.files[0])"></label>' +
+          '<input class="input" id="googleLogoUrlInp" style="flex:1;min-width:170px;padding:5px 10px;font-size:12px" placeholder="Or paste Google image URL here..." onkeydown="if(event.key===\'Enter\')applyGoogleLogoUrl()">' +
+          '<button type="button" class="btn secondary xs" onclick="applyGoogleLogoUrl()">Apply URL</button>' +
         '</div>' +
       '</div>'
     ) : '') +
@@ -3703,6 +4273,7 @@ function renderSenseiDash() {
   const acct = S();
   const tabs = [
     ['att', tr('tabAtt'), ''],
+    ['ana', tr('tabAna'), ''],
     ['stu', tr('tabStu'), acct.students.length],
     ['sch', tr('tabSch'), ''],
     ['lib', tr('tabLib'), (acct.library || []).length || ''],
@@ -3711,14 +4282,9 @@ function renderSenseiDash() {
     ['chat', tr('tabChat'), acct.chat.length || ''],
     ['drv', tr('tabDrv'), '']
   ];
-  let nav = '<nav class="nav-tabs">' + tabs.map(t =>
-    '<button type="button" class="nav-tab' + (tab === t[0] ? ' active' : '') + '" onclick="tab=\'' + t[0] + '\';stuErr=\'\';R()">' +
-      t[1] + (t[2] !== '' ? ' <span class="badge-count">' + t[2] + '</span>' : '') +
-    '</button>'
-  ).join('') + '</nav>';
-
   let body = '';
   if (tab === 'att') body = renderAttTab(acct);
+  else if (tab === 'ana') body = renderAnalyticsTab(acct);
   else if (tab === 'stu') body = renderStuTab(acct);
   else if (tab === 'sch') body = renderSchTab(acct);
   else if (tab === 'not') body = renderNotTab(acct);
@@ -3726,7 +4292,311 @@ function renderSenseiDash() {
   else if (tab === 'lib') body = renderLibraryTab(acct, true);
   else if (tab === 'tst') body = renderTestsTab(acct, true);
   else if (tab === 'drv') body = renderDriveTab(acct);
-  return nav + body;
+  return renderLoggedShell(acct, tabs, body);
+}
+
+
+// 1B. Complete Academic Year Attendance Analytics & PDF Report (Auto-synced with Attendance)
+let anaScope = 'ay'; // 'ay' (Full / Current Academic Year) | 'custom'
+let anaFrom = '';
+let anaTo = '';
+let anaFilter = 'all'; // 'all' | 'elig' | 'risk' | 'med'
+let anaSearch = '';
+
+function computeAnalyticsData(acct) {
+  const b = ayBounds(acct);
+  const td = todayStr();
+  const isCompleted = td >= b.end;
+  const startDs = (anaScope === 'custom' && anaFrom) ? anaFrom : b.start;
+  const endDs = (anaScope === 'custom' && anaTo) ? anaTo : (isCompleted ? b.end : td);
+  const inclusiveEnd = (anaScope === 'custom' && anaTo) || !isCompleted;
+
+  const att = acct.att || {};
+  const allDates = Object.keys(att).filter(ds => {
+    const dayRec = att[ds] || {};
+    if (!Object.keys(dayRec).length) return false;
+    if (ds < startDs) return false;
+    return inclusiveEnd ? (ds <= endDs) : (ds < endDs);
+  }).sort();
+
+  const medPct = (acct.medPct != null && !isNaN(Number(acct.medPct))) ? Number(acct.medPct) : 15;
+  const testMinPct = (acct.testMinPct != null && !isNaN(Number(acct.testMinPct))) ? Number(acct.testMinPct) : 75;
+  const cd = allDates.length;
+  const al = Math.floor(cd * (medPct / 100));
+
+  const totals = { P: 0, L: 0, A: 0, M: 0, O: 0, X: 0 };
+  const monthMap = {};
+
+  allDates.forEach(ds => {
+    const ym = ds.slice(0, 7);
+    if (!monthMap[ym]) monthMap[ym] = { ym, classes: 0, P: 0, L: 0, A: 0, M: 0, O: 0, X: 0, marks: 0 };
+    monthMap[ym].classes++;
+    const dayRec = att[ds] || {};
+    Object.values(dayRec).forEach(st => {
+      if (totals[st] != null) {
+        totals[st]++;
+        monthMap[ym][st]++;
+        monthMap[ym].marks++;
+      }
+    });
+  });
+
+  const rows = (acct.students || []).map(stu => {
+    const o = { P: 0, L: 0, A: 0, M: 0, O: 0, X: 0 };
+    allDates.forEach(ds => {
+      const st = (att[ds] || {})[stu.id];
+      if (st && o[st] != null) o[st]++;
+    });
+    const ex = Math.max(0, o.M - al);
+    const den = o.P + o.L + o.A + o.X + o.O + ex;
+    const attended = o.P + o.O;
+    const pct = den ? Math.round(attended * 100 / den) : 0;
+    const mp = cd ? Math.round(o.M * 1000 / cd) / 10 : 0;
+    const eligible = pct >= testMinPct;
+    let classesNeeded = 0;
+    if (!eligible) {
+      if (den === 0) classesNeeded = 1;
+      else if (testMinPct >= 100) classesNeeded = (attended < den) ? -1 : 0;
+      else {
+        const T = testMinPct / 100;
+        classesNeeded = Math.max(1, Math.ceil((T * den - attended) / (1 - T)));
+      }
+    }
+    return { stu, o, cd, al, ex, den, attended, pct, mp, eligible, classesNeeded, medExceeded: o.M > al };
+  });
+
+  const overallPct = rows.length ? Math.round(rows.reduce((s, r) => s + r.pct, 0) / rows.length) : 0;
+  const eligCount = rows.filter(r => r.eligible).length;
+  const riskCount = rows.filter(r => !r.eligible).length;
+  const medOkCount = rows.filter(r => !r.medExceeded).length;
+
+  const months = Object.values(monthMap).sort((a, b2) => a.ym.localeCompare(b2.ym)).map(m => {
+    const p = m.ym.split('-');
+    const lbl = MN[Number(p[1]) - 1] + ' ' + p[0].slice(2);
+    const pct = m.marks ? Math.round(((m.P + m.O) * 100) / m.marks) : 0;
+    return { ...m, lbl, pct };
+  });
+
+  return {
+    ayLabel: b.label,
+    startDs,
+    endDs,
+    isCompleted,
+    reportTypeLabel: anaScope === 'custom'
+      ? ('Custom Period (' + fmtDate(startDs) + ' – ' + fmtDate(endDs) + ')')
+      : (isCompleted ? 'Completed Annual Academic Year Report' : ('In-Progress / Interim Report (As of ' + fmtDate(td) + ')')),
+    cd, al, medPct, testMinPct, totals, rows, overallPct, eligCount, riskCount, medOkCount, months
+  };
+}
+
+function renderAnalyticsTab(acct) {
+  const data = computeAnalyticsData(acct);
+  const totalMarks = Object.values(data.totals).reduce((a, b) => a + b, 0) || 1;
+  const sq = anaSearch.trim().toLowerCase();
+  const filteredRows = data.rows.filter(r => {
+    if (anaFilter === 'elig' && !r.eligible) return false;
+    if (anaFilter === 'risk' && r.eligible) return false;
+    if (anaFilter === 'med' && !r.medExceeded) return false;
+    if (sq && r.stu.name.toLowerCase().indexOf(sq) === -1 && (r.stu.belt || '').toLowerCase().indexOf(sq) === -1) return false;
+    return true;
+  });
+
+  return '<div class="card">' +
+    '<div class="flex-between mb-12" style="gap:12px;flex-wrap:wrap">' +
+      '<div>' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<div class="section-title">Attendance Analytic Report</div>' +
+          '<span class="ana-status-pill ' + (data.isCompleted ? 'done' : 'prog') + '">' +
+            (data.isCompleted ? '✓ Annual Year Complete' : '● In-Progress (Live Auto-Sync)') +
+          '</span>' +
+        '</div>' +
+        '<div class="section-sub">' + esc(data.ayLabel) + ' · ' + esc(data.reportTypeLabel) + ' · Automatically updates whenever attendance changes.</div>' +
+      '</div>' +
+      '<div class="inline-row" style="gap:8px">' +
+        '<button type="button" class="btn primary sm" onclick="exportAttendanceAnalyticsPdf(\'full\')">📄 ' + (data.isCompleted ? 'Download Complete Annual PDF' : 'Download Interim PDF Report') + '</button>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="inline-row mb-12" style="gap:8px;flex-wrap:wrap">' +
+      '<button type="button" class="pill-btn' + (anaScope === 'ay' ? ' active' : '') + '" onclick="anaScope=\'ay\';R()">Academic Year (' + (data.isCompleted ? 'Complete' : 'Up to Today') + ')</button>' +
+      '<button type="button" class="pill-btn' + (anaScope === 'custom' ? ' active' : '') + '" onclick="anaScope=\'custom\';if(!anaFrom)anaFrom=ayBounds(S()).start;if(!anaTo)anaTo=todayStr();R()">Custom Date Range</button>' +
+      (anaScope === 'custom' ? (
+        '<input type="date" class="input" style="width:auto;padding:6px 10px;font-size:12.5px" value="' + esc(anaFrom) + '" onchange="anaFrom=this.value;R()">' +
+        '<span class="small muted">to</span>' +
+        '<input type="date" class="input" style="width:auto;padding:6px 10px;font-size:12.5px" value="' + esc(anaTo) + '" onchange="anaTo=this.value;R()">'
+      ) : '') +
+    '</div>' +
+
+    '<div class="ana-kpi-grid">' +
+      '<div class="ana-kpi"><div class="ana-kpi-lbl">Overall Attendance</div><div class="ana-kpi-val ' + pctClass(data.overallPct, acct) + '">' + data.overallPct + '%</div><div class="ana-kpi-sub">Belt Test Min: ' + data.testMinPct + '%</div></div>' +
+      '<div class="ana-kpi"><div class="ana-kpi-lbl">Classes Conducted</div><div class="ana-kpi-val" style="color:var(--gold)">' + data.cd + '</div><div class="ana-kpi-sub">Allowed Med Leave: ' + data.al + ' (' + data.medPct + '%)</div></div>' +
+      '<div class="ana-kpi"><div class="ana-kpi-lbl">Belt Test Eligible</div><div class="ana-kpi-val" style="color:var(--green)">' + data.eligCount + ' / ' + data.rows.length + '</div><div class="ana-kpi-sub">Meeting ≥ ' + data.testMinPct + '% rule</div></div>' +
+      '<div class="ana-kpi"><div class="ana-kpi-lbl">Needs Improvement</div><div class="ana-kpi-val" style="color:#f87171">' + data.riskCount + '</div><div class="ana-kpi-sub">Below ' + data.testMinPct + '% threshold</div></div>' +
+      '<div class="ana-kpi"><div class="ana-kpi-lbl">Medical Compliant</div><div class="ana-kpi-val" style="color:#60a5fa">' + data.medOkCount + ' / ' + data.rows.length + '</div><div class="ana-kpi-sub">Within ' + data.medPct + '% limit</div></div>' +
+    '</div>' +
+
+    '<div style="margin-bottom:18px">' +
+      '<div style="font-weight:700;font-size:13.5px;margin-bottom:6px">Monthly Attendance Trend</div>' +
+      (data.months.length ? (
+        '<div class="ana-bars">' +
+          data.months.map(m =>
+            '<div class="ana-bar-col" title="' + esc(m.lbl) + ': ' + m.pct + '% (' + m.classes + ' classes)">' +
+              '<div class="ana-bar-pct">' + m.pct + '%</div>' +
+              '<div class="ana-bar-track"><div class="ana-bar-fill" style="height:' + Math.max(6, m.pct) + '%"></div></div>' +
+              '<div class="ana-bar-lbl">' + esc(m.lbl) + '</div>' +
+            '</div>'
+          ).join('') +
+        '</div>'
+      ) : '<div class="small muted" style="padding:14px 0">Mark attendance on the Attendance tab to populate monthly trend charts automatically.</div>') +
+    '</div>' +
+
+    '<div style="margin-bottom:18px">' +
+      '<div style="font-weight:700;font-size:13.5px;margin-bottom:4px">Attendance Status Distribution</div>' +
+      '<div class="ana-dist-bar">' +
+        '<div style="width:' + (data.totals.P * 100 / totalMarks).toFixed(1) + '%;background:#22c55e" title="Present"></div>' +
+        '<div style="width:' + (data.totals.L * 100 / totalMarks).toFixed(1) + '%;background:#eab308" title="Late"></div>' +
+        '<div style="width:' + (data.totals.A * 100 / totalMarks).toFixed(1) + '%;background:#ef4444" title="Absent"></div>' +
+        '<div style="width:' + (data.totals.M * 100 / totalMarks).toFixed(1) + '%;background:#3b82f6" title="Medical"></div>' +
+        '<div style="width:' + (data.totals.O * 100 / totalMarks).toFixed(1) + '%;background:#a855f7" title="Official"></div>' +
+        '<div style="width:' + (data.totals.X * 100 / totalMarks).toFixed(1) + '%;background:#94a3b8" title="Excused"></div>' +
+      '</div>' +
+      '<div class="ana-dist-legend">' +
+        '<span><i class="ana-dist-dot" style="background:#22c55e"></i>Present: <strong>' + data.totals.P + '</strong></span>' +
+        '<span><i class="ana-dist-dot" style="background:#eab308"></i>Late: <strong>' + data.totals.L + '</strong></span>' +
+        '<span><i class="ana-dist-dot" style="background:#ef4444"></i>Absent: <strong>' + data.totals.A + '</strong></span>' +
+        '<span><i class="ana-dist-dot" style="background:#3b82f6"></i>Medical: <strong>' + data.totals.M + '</strong></span>' +
+        '<span><i class="ana-dist-dot" style="background:#a855f7"></i>Official: <strong>' + data.totals.O + '</strong></span>' +
+        '<span><i class="ana-dist-dot" style="background:#94a3b8"></i>Excused: <strong>' + data.totals.X + '</strong></span>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="flex-between mb-12" style="gap:8px;flex-wrap:wrap">' +
+      '<div class="inline-row" style="gap:6px">' +
+        '<button type="button" class="pill-btn' + (anaFilter === 'all' ? ' active' : '') + '" onclick="anaFilter=\'all\';R()">All (' + data.rows.length + ')</button>' +
+        '<button type="button" class="pill-btn' + (anaFilter === 'elig' ? ' active' : '') + '" onclick="anaFilter=\'elig\';R()">Eligible (' + data.eligCount + ')</button>' +
+        '<button type="button" class="pill-btn' + (anaFilter === 'risk' ? ' active' : '') + '" onclick="anaFilter=\'risk\';R()">At Risk (' + data.riskCount + ')</button>' +
+        '<button type="button" class="pill-btn' + (anaFilter === 'med' ? ' active' : '') + '" onclick="anaFilter=\'med\';R()">Med Exceeded</button>' +
+      '</div>' +
+      '<input class="input" style="width:190px;padding:6px 11px;font-size:12.5px" placeholder="Search student or belt..." value="' + esc(anaSearch) + '" oninput="anaSearch=this.value;R()">' +
+    '</div>' +
+
+    (filteredRows.length ? (
+      '<div class="ana-table-wrap"><table class="ana-table">' +
+        '<thead><tr><th>Student</th><th>Belt</th><th>Present</th><th>Late</th><th>Absent</th><th>Medical</th><th>Official</th><th>Excused</th><th>Attendance %</th><th>Belt Test Status</th><th>PDF</th></tr></thead>' +
+        '<tbody>' +
+          filteredRows.map(r =>
+            '<tr>' +
+              '<td><strong>' + esc(r.stu.name) + '</strong></td>' +
+              '<td>' + esc(r.stu.belt || 'White') + '</td>' +
+              '<td style="color:#4ade80;font-weight:700">' + r.o.P + '</td>' +
+              '<td style="color:#fbbf24">' + r.o.L + '</td>' +
+              '<td style="color:#f87171">' + r.o.A + '</td>' +
+              '<td style="color:#60a5fa">' + r.o.M + ' <span class="small muted">(' + r.mp + '%)</span>' + (r.medExceeded ? ' <span style="color:#f87171;font-weight:700">!</span>' : '') + '</td>' +
+              '<td style="color:#c084fc">' + r.o.O + '</td>' +
+              '<td class="muted">' + r.o.X + '</td>' +
+              '<td><strong class="' + pctClass(r.pct, acct) + '">' + r.pct + '%</strong></td>' +
+              '<td>' + (r.eligible ? '<span class="v-badge">✓ Eligible</span>' : '<span style="color:#f87171;font-size:11.5px;font-weight:700">Needs ' + (r.classesNeeded === -1 ? '100%' : r.classesNeeded + ' cls') + '</span>') + '</td>' +
+              '<td><button type="button" class="btn ghost xs" onclick="exportAttendanceAnalyticsPdf(\'student\',\'' + r.stu.id + '\')" title="Download Individual Student PDF">📄 PDF</button></td>' +
+            '</tr>'
+          ).join('') +
+        '</tbody>' +
+      '</table></div>'
+    ) : '<div class="empty">No matching students found for this analytic view.</div>') +
+  '</div>';
+}
+
+function exportAttendanceAnalyticsPdf(scopeMode, studentId) {
+  const acct = S(); if (!acct) return;
+  const data = computeAnalyticsData(acct);
+  const targetRows = (scopeMode === 'student' && studentId) ? data.rows.filter(r => r.stu.id === studentId) : data.rows;
+  const singleStu = (scopeMode === 'student' && targetRows[0]) ? targetRows[0].stu : null;
+  const statusStamp = data.isCompleted ? 'COMPLETED ANNUAL ACADEMIC YEAR REPORT' : 'INTERIM / UNFINISHED ACADEMIC YEAR REPORT (LIVE AS OF ' + fmtDate(todayStr()).toUpperCase() + ')';
+  const titleText = singleStu
+    ? (singleStu.name + ' — Attendance Analytic Report')
+    : ((acct.teacher.dojo || 'DOJO') + ' — Complete Attendance Analytic Report');
+
+  const monthlyHtml = data.months.length ? (
+    '<h3>Monthly Attendance Trend</h3><div class="mgrid">' +
+    data.months.map(m => '<div class="mcell"><div class="mpct">' + m.pct + '%</div><div class="mbar"><div class="mfill" style="height:' + Math.max(6, m.pct) + '%"></div></div><div class="mlbl">' + esc(m.lbl) + '</div><div class="msub">' + m.classes + ' cls</div></div>').join('') +
+    '</div>'
+  ) : '';
+
+  const rowsHtml = targetRows.map((r, i) =>
+    '<tr>' +
+      '<td>' + (i + 1) + '</td>' +
+      '<td><strong>' + esc(r.stu.name) + '</strong></td>' +
+      '<td>' + esc(r.stu.belt || 'White') + '</td>' +
+      '<td>' + r.o.P + '</td><td>' + r.o.L + '</td><td>' + r.o.A + '</td>' +
+      '<td>' + r.o.M + ' (' + r.mp + '%)</td><td>' + r.o.O + '</td><td>' + r.o.X + '</td>' +
+      '<td><strong>' + r.pct + '%</strong></td>' +
+      '<td class="' + (r.eligible ? 'ok' : 'no') + '">' + (r.eligible ? 'Eligible' : ('Needs ' + (r.classesNeeded === -1 ? '100%' : r.classesNeeded + ' cls'))) + '</td>' +
+    '</tr>'
+  ).join('');
+
+  const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(titleText) + '</title>' +
+    '<style>' +
+      '@page{size:A4;margin:14mm;}' +
+      'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#18181b;margin:0;padding:18px;background:#fff;line-height:1.45;}' +
+      '.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #991b1b;padding-bottom:12px;margin-bottom:14px;gap:12px;}' +
+      '.brand h1{margin:0;font-size:20px;color:#7f1d1d;}' +
+      '.brand p{margin:3px 0 0;font-size:12px;color:#52525b;}' +
+      '.stamp{font-size:10.5px;font-weight:800;padding:5px 10px;border-radius:6px;border:1.5px solid ' + (data.isCompleted ? '#15803d;color:#15803d;background:#f0fdf4' : '#b45309;color:#b45309;background:#fffbeb') + ';}' +
+      '.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0;}' +
+      '.kpi{border:1px solid #e4e4e7;border-radius:8px;padding:10px;background:#fafafa;}' +
+      '.kpi .v{font-size:20px;font-weight:800;color:#18181b;}.kpi .l{font-size:10.5px;text-transform:uppercase;color:#71717a;font-weight:700;}' +
+      'h3{font-size:13.5px;margin:16px 0 8px;color:#7f1d1d;text-transform:uppercase;letter-spacing:.04em;}' +
+      '.mgrid{display:flex;gap:8px;align-items:flex-end;height:110px;border-bottom:1px solid #e4e4e7;padding-bottom:6px;margin-bottom:14px;}' +
+      '.mcell{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}' +
+      '.mpct{font-size:10px;font-weight:700;color:#991b1b;}.mbar{width:24px;height:66px;background:#f4f4f5;border-radius:4px;display:flex;align-items:flex-end;overflow:hidden;margin:3px 0;}' +
+      '.mfill{width:100%;background:#b91c1c;}.mlbl{font-size:10px;font-weight:700;}.msub{font-size:9px;color:#71717a;}' +
+      'table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px;}' +
+      'th,td{border:1px solid #e4e4e7;padding:7px 6px;text-align:left;}' +
+      'th{background:#f4f4f5;font-size:10.5px;text-transform:uppercase;color:#3f3f46;}' +
+      '.ok{color:#15803d;font-weight:700;}.no{color:#b91c1c;font-weight:700;}' +
+      '.sig{display:flex;justify-content:space-between;margin-top:34px;padding-top:14px;font-size:12px;}' +
+      '.sig-line{border-top:1px solid #3f3f46;width:210px;padding-top:5px;text-align:center;}' +
+      '.noprint{display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;}' +
+      '.pbtn{background:#991b1b;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer;}' +
+      '@media print{.noprint{display:none!important;}body{padding:0;}}' +
+    '</style></head><body>' +
+    '<div class="noprint"><button class="pbtn" onclick="window.print()">Print / Save as PDF</button></div>' +
+    '<div class="top">' +
+      '<div class="brand"><h1>' + esc(acct.teacher.dojo || 'DOJO Academy') + ' · ' + esc(acct.teacher.art) + '</h1>' +
+      '<p>Sensei: ' + esc(acct.teacher.name) + ' · Academic Year: ' + esc(data.ayLabel) + ' · Period: ' + esc(fmtDate(data.startDs)) + ' – ' + esc(fmtDate(data.endDs)) + '</p></div>' +
+      '<div class="stamp">' + esc(statusStamp) + '</div>' +
+    '</div>' +
+    '<div class="kpis">' +
+      '<div class="kpi"><div class="l">Overall Attendance</div><div class="v">' + (singleStu ? targetRows[0].pct : data.overallPct) + '%</div></div>' +
+      '<div class="kpi"><div class="l">Classes Held</div><div class="v">' + data.cd + '</div></div>' +
+      '<div class="kpi"><div class="l">Belt Test Min Rule</div><div class="v">' + data.testMinPct + '%</div></div>' +
+      '<div class="kpi"><div class="l">Medical Leave Cap</div><div class="v">' + data.medPct + '% (' + data.al + ' cls)</div></div>' +
+    '</div>' +
+    monthlyHtml +
+    '<h3>' + (singleStu ? ('Student Analytic Summary — ' + esc(singleStu.name)) : 'Complete Student-by-Student Analytic Table') + '</h3>' +
+    '<table><thead><tr><th>#</th><th>Student Name</th><th>Belt</th><th>Present</th><th>Late</th><th>Absent</th><th>Medical</th><th>Official</th><th>Excused</th><th>Att %</th><th>Belt Test</th></tr></thead><tbody>' +
+    (rowsHtml || '<tr><td colspan="11">No student attendance records in this period.</td></tr>') +
+    '</tbody></table>' +
+    '<div class="sig">' +
+      '<div class="sig-line">Date Generated: ' + esc(fmtDate(todayStr())) + '</div>' +
+      '<div class="sig-line">Sensei ' + esc(acct.teacher.name) + ' · Authorized Signature</div>' +
+    '</div>' +
+    '<script>window.onload=function(){setTimeout(function(){window.print();},320);};<\/script>' +
+    '</body></html>';
+
+  const w = window.open('', '_blank', 'width=960,height=780');
+  if (w) {
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+    toast('PDF Report opened — choose "Save as PDF" in the print dialog!');
+  } else {
+    const blob = new Blob([html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (acct.teacher.dojo || 'dojo').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-attendance-analytics.html';
+    a.click();
+    toast('Downloaded printable Analytic Report (open & Save as PDF).');
+  }
 }
 
 // 1. Attendance Tab
@@ -4272,116 +5142,357 @@ function renderAttachmentsHtml(files) {
   }).join('') + '</div>';
 }
 
+// === LIVE ONLINE & LAST-SEEN PRESENCE ENGINE ===
+const PRESENCE_KEY = 'dojo_presence_v1';
+const ONLINE_WINDOW_MS = 95000;
+let chatListSearch = '';
+let chatMobView = 'thread'; // 'list' | 'thread' on mobile phones
+let chatMembersOpen = false;
+
+function readPresenceMap() {
+  try {
+    const raw = safeGet(PRESENCE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+
+function touchPresence(isLeaving) {
+  const acct = S();
+  if (!acct || !me) return;
+  const uid = me.role === 't' ? 't' : me.id;
+  if (!acct.presence) acct.presence = {};
+  const rec = { lastSeen: Date.now(), online: !isLeaving };
+  acct.presence[uid] = rec;
+  const pmap = readPresenceMap();
+  pmap[acct.id + '|' + uid] = rec;
+  safeSet(PRESENCE_KEY, JSON.stringify(pmap));
+  if (isLeaving) saveDB();
+}
+
+function getPresenceInfo(acct, uid) {
+  if (!acct) return { online: false, lastSeen: 0, text: 'Offline' };
+  const pmap = readPresenceMap();
+  const localRec = pmap[acct.id + '|' + uid] || null;
+  const acctRec = (acct.presence && acct.presence[uid]) || null;
+  let best = acctRec;
+  if (localRec && (!best || (localRec.lastSeen || 0) >= (best.lastSeen || 0))) best = localRec;
+  // Also consider current logged-in user always online
+  if (me && ((me.role === 't' && uid === 't') || (me.role === 's' && me.id === uid))) {
+    return { online: true, lastSeen: Date.now(), text: 'Online' };
+  }
+  if (!best || !best.lastSeen) return { online: false, lastSeen: 0, text: 'Not seen yet' };
+  const diff = Date.now() - best.lastSeen;
+  if (best.online !== false && diff <= ONLINE_WINDOW_MS) {
+    return { online: true, lastSeen: best.lastSeen, text: 'Online' };
+  }
+  return { online: false, lastSeen: best.lastSeen, text: fmtLastSeen(best.lastSeen) };
+}
+
+function fmtLastSeen(ts) {
+  if (!ts) return 'Offline';
+  const diff = Math.max(0, Date.now() - ts);
+  const mins = Math.floor(diff / 60000);
+  if (mins < 2) return 'Last seen just now';
+  if (mins < 60) return 'Last seen ' + mins + 'm ago';
+  const d = new Date(ts);
+  const now = new Date();
+  const timeStr = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const isToday = d.toDateString() === now.toDateString();
+  if (isToday) return 'Last seen today at ' + timeStr;
+  const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (d.toDateString() === yest.toDateString()) return 'Last seen yesterday at ' + timeStr;
+  return 'Last seen ' + d.getDate() + ' ' + MN[d.getMonth()] + ' at ' + timeStr;
+}
+
+function userInitials(name) {
+  const parts = String(name || 'U').trim().split(/\s+/);
+  return ((parts[0] ? parts[0][0] : '') + (parts[1] ? parts[1][0] : '')).toUpperCase() || 'U';
+}
+
+function chatDateLabel(ts) {
+  const d = new Date(ts || Date.now());
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return 'Today';
+  const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+  return d.getDate() + ' ' + MN[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+function openChatThread(chanId) {
+  chatChan = chanId;
+  chatReplyTo = null;
+  chatMobView = 'thread';
+  chatMembersOpen = false;
+  R();
+  setTimeout(() => {
+    const box = document.getElementById('chatBox');
+    if (box) box.scrollTop = box.scrollHeight;
+  }, 0);
+}
+
 function renderChatTab(acct, isSensei) {
+  touchPresence(false);
   const myId = isSensei ? 't' : me.id;
   if (!isSensei && chatChan !== 'all' && chatChan !== me.id) chatChan = 'all';
   const activeStu = (isSensei && chatChan !== 'all') ? acct.students.find(x => x.id === chatChan) : null;
 
-  let channels = '';
-  if (isSensei) {
-    channels = '<div class="chat-channels">' +
-      '<button type="button" class="chan-pill' + (chatChan === 'all' ? ' active' : '') + '" onclick="chatChan=\'all\';chatReplyTo=null;R()">' + esc(acct.groupName || 'Dojo Group') + '</button>' +
-      acct.students.map(s =>
-        '<button type="button" class="chan-pill' + (chatChan === s.id ? ' active' : '') + '" onclick="chatChan=\'' + s.id + '\';chatReplyTo=null;R()">' + esc(s.name) + '</button>'
-      ).join('') +
-    '</div>';
-  } else {
-    channels = '<div class="chat-channels">' +
-      '<button type="button" class="chan-pill' + (chatChan === 'all' ? ' active' : '') + '" onclick="chatChan=\'all\';chatReplyTo=null;R()">' + esc(acct.groupName || 'Dojo Group') + '</button>' +
-      '<button type="button" class="chan-pill' + (chatChan === me.id ? ' active' : '') + '" onclick="chatChan=\'' + me.id + '\';chatReplyTo=null;R()">Private with Sensei</button>' +
-    '</div>';
+  // Build member presence directory
+  const senseiPres = getPresenceInfo(acct, 't');
+  const members = [
+    { id: 't', name: 'Sensei ' + acct.teacher.name, role: 'Sensei', isSensei: true, pres: senseiPres }
+  ].concat((acct.students || []).map(s => ({
+    id: s.id, name: s.name, role: (s.belt || 'White') + ' Belt', isSensei: false, pres: getPresenceInfo(acct, s.id)
+  })));
+  const onlineMembers = members.filter(m => m.pres.online);
+
+  const getLastMsg = chanId => {
+    const list = (acct.chat || []).filter(m => m.s === chanId);
+    return list.length ? list[list.length - 1] : null;
+  };
+
+  const lq = chatListSearch.trim().toLowerCase();
+  const grpLast = getLastMsg('all');
+  const senseiDmLast = getLastMsg(me.id);
+
+  // Left Sidebar Conversations
+  let convListHtml = '';
+  const grpTitle = acct.groupName || 'Dojo Group';
+  if (!lq || grpTitle.toLowerCase().indexOf(lq) > -1) {
+    convListHtml +=
+      '<button type="button" class="chat-conv-item' + (chatChan === 'all' ? ' active' : '') + '" onclick="openChatThread(\'all\')">' +
+        '<div class="chat-avatar group">' + emb(acct.teacher.glyph, acct.teacher.art, 36, acct.teacher.customLogo) + '<span class="presence-dot ' + (onlineMembers.length ? 'on' : 'off') + '"></span></div>' +
+        '<div class="chat-conv-meta">' +
+          '<div class="chat-conv-top"><span class="chat-conv-name">' + esc(grpTitle) + '</span><span class="chat-conv-time">' + (grpLast ? fmtStamp(grpLast.at) : '') + '</span></div>' +
+          '<div class="chat-conv-sub">' + (grpLast ? (esc(grpLast.n.split(' ')[0]) + ': ' + esc((grpLast.t || '[Attachment]').slice(0, 34))) : (onlineMembers.length + ' online · ' + members.length + ' members')) + '</div>' +
+        '</div>' +
+      '</button>';
   }
 
+  if (isSensei) {
+    const stuList = (acct.students || []).filter(s => !lq || s.name.toLowerCase().indexOf(lq) > -1);
+    if (stuList.length) {
+      convListHtml += '<div class="chat-sb-sec">Students (' + stuList.length + ')</div>';
+      convListHtml += stuList.map(s => {
+        const pr = getPresenceInfo(acct, s.id);
+        const lm = getLastMsg(s.id);
+        return '<button type="button" class="chat-conv-item' + (chatChan === s.id ? ' active' : '') + '" onclick="openChatThread(\'' + s.id + '\')">' +
+          '<div class="chat-avatar">' + esc(userInitials(s.name)) + '<span class="presence-dot ' + (pr.online ? 'on' : 'off') + '"></span></div>' +
+          '<div class="chat-conv-meta">' +
+            '<div class="chat-conv-top"><span class="chat-conv-name">' + esc(s.name) + '</span><span class="chat-conv-time">' + (lm ? fmtStamp(lm.at) : '') + '</span></div>' +
+            '<div class="chat-conv-sub' + (pr.online ? ' online-txt' : '') + '">' + (pr.online ? '● Online' : (lm ? esc((lm.t || '[Attachment]').slice(0, 34)) : esc(pr.text))) + '</div>' +
+          '</div>' +
+        '</button>';
+      }).join('');
+    }
+  } else {
+    convListHtml += '<div class="chat-sb-sec">Direct Message</div>';
+    convListHtml +=
+      '<button type="button" class="chat-conv-item' + (chatChan === me.id ? ' active' : '') + '" onclick="openChatThread(\'' + me.id + '\')">' +
+        '<div class="chat-avatar sensei">' + esc(userInitials(acct.teacher.name)) + '<span class="presence-dot ' + (senseiPres.online ? 'on' : 'off') + '"></span></div>' +
+        '<div class="chat-conv-meta">' +
+          '<div class="chat-conv-top"><span class="chat-conv-name">Sensei ' + esc(acct.teacher.name) + '</span><span class="chat-conv-time">' + (senseiDmLast ? fmtStamp(senseiDmLast.at) : '') + '</span></div>' +
+          '<div class="chat-conv-sub' + (senseiPres.online ? ' online-txt' : '') + '">' + (senseiPres.online ? '● Online' : esc(senseiPres.text)) + '</div>' +
+        '</div>' +
+      '</button>';
+    const peers = (acct.students || []).filter(s => s.id !== me.id && (!lq || s.name.toLowerCase().indexOf(lq) > -1));
+    if (peers.length) {
+      convListHtml += '<div class="chat-sb-sec">Dojo Members Status</div>';
+      convListHtml += peers.map(s => {
+        const pr = getPresenceInfo(acct, s.id);
+        return '<div class="chat-conv-item" style="cursor:default;opacity:.92">' +
+          '<div class="chat-avatar" style="width:34px;height:34px;font-size:12px">' + esc(userInitials(s.name)) + '<span class="presence-dot ' + (pr.online ? 'on' : 'off') + '"></span></div>' +
+          '<div class="chat-conv-meta">' +
+            '<div class="chat-conv-name" style="font-size:12.5px">' + esc(s.name) + '</div>' +
+            '<div class="chat-conv-sub' + (pr.online ? ' online-txt' : '') + '">' + (pr.online ? '● Online now' : esc(pr.text)) + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+  }
+
+  // Active Chat Header Info
+  let peerAvatarHtml = '';
+  let peerTitle = '';
+  let peerStatusHtml = '';
+  let peerOnline = false;
+  if (chatChan === 'all') {
+    peerAvatarHtml = '<div class="chat-avatar group">' + emb(acct.teacher.glyph, acct.teacher.art, 36, acct.teacher.customLogo) + '<span class="presence-dot ' + (onlineMembers.length ? 'on' : 'off') + '"></span></div>';
+    peerTitle = grpTitle;
+    peerOnline = onlineMembers.length > 0;
+    peerStatusHtml = '<button type="button" style="background:none;border:none;padding:0;cursor:pointer;color:inherit;font:inherit;display:inline-flex;align-items:center;gap:5px" onclick="chatMembersOpen=!chatMembersOpen;R()">' +
+      '<span class="presence-dot ' + (peerOnline ? 'on' : 'off') + '" style="width:7px;height:7px;box-shadow:none"></span>' +
+      '<span>' + onlineMembers.length + ' online · ' + members.length + ' members ' + (chatMembersOpen ? '▴' : '▾') + '</span>' +
+    '</button>';
+  } else if (isSensei && activeStu) {
+    const pr = getPresenceInfo(acct, activeStu.id);
+    peerAvatarHtml = '<div class="chat-avatar">' + esc(userInitials(activeStu.name)) + '<span class="presence-dot ' + (pr.online ? 'on' : 'off') + '"></span></div>';
+    peerTitle = activeStu.name;
+    peerOnline = pr.online;
+    peerStatusHtml = (pr.online ? '● Online now' : esc(pr.text)) + ' · ' + esc(activeStu.belt || 'White') + ' Belt';
+  } else {
+    peerAvatarHtml = '<div class="chat-avatar sensei">' + esc(userInitials(acct.teacher.name)) + '<span class="presence-dot ' + (senseiPres.online ? 'on' : 'off') + '"></span></div>';
+    peerTitle = 'Sensei ' + acct.teacher.name;
+    peerOnline = senseiPres.online;
+    peerStatusHtml = senseiPres.online ? '● Online now' : esc(senseiPres.text);
+  }
+
+  // Messages with Date Dividers
   const allChanMsgs = (acct.chat || []).map((m, i) => ({ m, i })).filter(x => x.m.s === chatChan);
   const pinnedItem = allChanMsgs.find(x => x.m.pinned);
   const sq = chatSearch.trim().toLowerCase();
   const msgs = sq ? allChanMsgs.filter(x => (x.m.t || '').toLowerCase().indexOf(sq) > -1 || (x.m.n || '').toLowerCase().indexOf(sq) > -1) : allChanMsgs;
 
-  return '<div class="card">' +
-    '<div class="flex-between mb-12" style="gap:8px;flex-wrap:wrap">' +
-      '<div class="inline-row" style="gap:8px">' +
-        '<div class="section-title">' + (chatChan === 'all' ? esc(acct.groupName || 'Dojo Group') : (isSensei ? 'Private Chat · ' + esc(activeStu ? activeStu.name : '') : 'Private Chat with Sensei')) + '</div>' +
-        (isSensei && chatChan === 'all' ? '<button type="button" class="btn ghost xs" onclick="renameGroupOpen=!renameGroupOpen;R()">✎ Rename Group</button>' : '') +
-      '</div>' +
-      '<div class="inline-row" style="gap:6px">' +
-        '<input class="input" style="width:165px;padding:6px 10px;font-size:12.5px" placeholder="🔍 Search chat..." value="' + esc(chatSearch) + '" oninput="chatSearch=this.value;R()">' +
-        (!isSensei && chatChan === me.id ? '<button type="button" class="btn secondary xs" onclick="clrFormOpen=!clrFormOpen;R()">' + (clrFormOpen ? 'Close Clearance Form' : 'Absence Clearance Form') + '</button>' : '') +
-        (activeStu && activeStu.em ? '<button type="button" class="btn success xs" ' + (busy ? 'disabled' : '') + ' onclick="relayChat(\'auto\')">Auto-Email</button>' : '') +
-        (activeStu && activeStu.em ? '<button type="button" class="btn gmail xs" onclick="relayChat(\'gmail\')">Gmail</button>' : '') +
-      '</div>' +
-    '</div>' +
-    channels +
-    (isSensei && chatChan === 'all' && renameGroupOpen ? (
-      '<div class="otp-panel mb-12">' +
-        '<div style="font-size:13px;font-weight:700;margin-bottom:6px;color:var(--gold)">Rename Student Group</div>' +
-        '<div class="inline-row">' +
-          '<input class="input" id="grp_name_inp" style="flex:1" placeholder="e.g. Shotokan Warriors, Morning Batch..." value="' + esc(acct.groupName || 'Dojo Group') + '" onkeydown="if(event.key===\'Enter\')saveGroupName()">' +
-          '<button type="button" class="btn primary sm" onclick="saveGroupName()">Save Name</button>' +
-          '<button type="button" class="btn ghost sm" onclick="renameGroupOpen=false;R()">Cancel</button>' +
-        '</div>' +
-      '</div>'
-    ) : '') +
-    (pinnedItem ? (
-      '<div class="pin-banner">' +
-        '<div><strong>📌 Pinned:</strong> ' + esc((pinnedItem.m.t || '[Attachment]').slice(0, 110)) + '</div>' +
-        (isSensei ? '<button type="button" class="btn ghost xs" onclick="togglePinChat(' + pinnedItem.i + ')">Unpin</button>' : '') +
-      '</div>'
-    ) : '') +
-    (!isSensei && chatChan === me.id && clrFormOpen ? renderClearanceFormCard(acct) : '') +
-    '<div class="chat-box" id="chatBox">' +
-      (msgs.length ? msgs.map(({ m, i }) => {
-        const mine = m.u === myId;
-        const canDel = mine || isSensei;
-        const reactEntries = Object.entries(m.reacts || {}).filter(e => e[1] > 0);
-        return '<div class="msg ' + (mine ? 'mine' : 'theirs') + '">' +
-          '<div class="msg-head"><span>' + esc(m.n) + (m.pinned ? ' 📌' : '') + '</span><span class="msg-time">' + fmtStamp(m.at) + '</span></div>' +
+  let lastDateLbl = '';
+  const streamHtml = msgs.length ? msgs.map(({ m, i }) => {
+    const mine = m.u === myId;
+    const canDel = mine || isSensei;
+    const reactEntries = Object.entries(m.reacts || {}).filter(e => e[1] > 0);
+    const dLbl = chatDateLabel(m.at);
+    const dateDivider = (dLbl !== lastDateLbl) ? ('<div class="chat-date-div">' + esc(dLbl) + '</div>') : '';
+    lastDateLbl = dLbl;
+    const senderPres = getPresenceInfo(acct, m.u);
+    return dateDivider +
+      '<div class="chat-bubble-row ' + (mine ? 'mine' : 'theirs') + '">' +
+        (!mine ? '<div class="chat-avatar' + (m.f === 't' ? ' sensei' : '') + '" style="width:30px;height:30px;font-size:11px">' + esc(userInitials(m.n)) + '<span class="presence-dot ' + (senderPres.online ? 'on' : 'off') + '" style="width:8px;height:8px"></span></div>' : '') +
+        '<div class="chat-bubble">' +
+          (!mine ? '<div class="chat-bubble-sender"><span>' + esc(m.n) + (m.pinned ? ' 📌' : '') + '</span></div>' : (m.pinned ? '<div class="chat-bubble-sender" style="color:#fde68a">📌 Pinned</div>' : '')) +
           (m.reply ? '<div class="msg-quote"><strong>' + esc(m.reply.n) + ':</strong> ' + esc((m.reply.t || '[Attachment]').slice(0, 80)) + '</div>' : '') +
-          (m.t ? '<div style="white-space:pre-wrap">' + esc(m.t) + '</div>' : '') +
+          (m.t ? '<div style="white-space:pre-wrap;font-size:13.5px;line-height:1.48">' + esc(m.t) + '</div>' : '') +
           (m.clearance ? renderClearanceMsgCard(m.clearance, i, isSensei) : '') +
           renderAttachmentsHtml(m.files) +
           (reactEntries.length ? '<div class="msg-reacts">' + reactEntries.map(e =>
             '<button type="button" class="react-pill" onclick="reactChat(' + i + ',\'' + e[0] + '\')">' + e[0] + ' ' + e[1] + '</button>'
           ).join('') + '</div>' : '') +
+          '<div class="chat-bubble-foot"><span>' + fmtStamp(m.at) + '</span>' + (mine ? '<span>✓✓</span>' : '') + '</div>' +
           '<div class="msg-actions">' +
-            '<button type="button" class="msg-act-btn" onclick="setChatReply(' + i + ')" title="Reply">↩ Reply</button>' +
+            '<button type="button" class="msg-act-btn" onclick="setChatReply(' + i + ')" title="Reply">↩</button>' +
             REACT_EMOJIS.map(em => '<button type="button" class="msg-act-btn" onclick="reactChat(' + i + ',\'' + em + '\')">' + em + '</button>').join('') +
             (isSensei ? '<button type="button" class="msg-act-btn" onclick="togglePinChat(' + i + ')" title="Pin">📌</button>' : '') +
             (m.t ? '<button type="button" class="msg-act-btn" onclick="copyTextMsg(\'' + esc(m.t).replace(/'/g, "\\'").replace(/\n/g, ' ') + '\')" title="Copy">📋</button>' : '') +
             (canDel ? '<button type="button" class="msg-act-btn" onclick="deleteChatMsg(' + i + ')" title="Delete">🗑</button>' : '') +
           '</div>' +
-        '</div>';
-      }).join('') : '<div class="empty" style="margin:auto;border:none">' + (sq ? 'No messages match "' + esc(chatSearch) + '".' : 'No messages yet. Attach photos, documents, voice notes, or type below.') + '</div>') +
-    '</div>' +
-    (chatReplyTo ? (
-      '<div class="reply-preview-bar">' +
-        '<div><strong>Replying to ' + esc(chatReplyTo.n) + ':</strong> ' + esc((chatReplyTo.t || '[Attachment]').slice(0, 75)) + '</div>' +
-        '<button type="button" class="attach-rm" onclick="chatReplyTo=null;R()">✕</button>' +
-      '</div>'
-    ) : '') +
-    (chatPendingFiles.length ? (
-      '<div class="attach-tray" style="border-radius:12px;margin-bottom:8px;border:1px solid rgba(255,255,255,0.08)">' +
-        chatPendingFiles.map((f, idx) =>
-          '<div class="attach-chip">' +
-            (f.isImg ? '<img src="' + (f.directUrl || f.dataUrl) + '" alt="">' : (f.isVideo ? '<span>🎬</span>' : (f.isAudio ? '<span>🎙</span>' : '<span>📄</span>'))) +
-            '<span>' + esc(f.name) + '</span>' +
-            '<button type="button" class="attach-rm" onclick="removeChatPending(' + idx + ')">✕</button>' +
-          '</div>'
-        ).join('') +
-      '</div>'
-    ) : '') +
-    (chatEmojiOpen ? (
-      '<div class="emoji-bar">' +
-        CHAT_EMOJIS.map(em => '<button type="button" class="emoji-btn" onclick="insertChatEmoji(\'' + em + '\')">' + em + '</button>').join('') +
-      '</div>'
-    ) : '') +
-    '<div class="inline-row" style="gap:6px">' +
-      '<input type="file" id="chat_file_inp" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.csv,.xls,.xlsx,.ppt,.pptx,.zip" style="display:none" onchange="handleChatFiles(this.files)">' +
-      '<button type="button" class="icon-btn" onclick="document.getElementById(\'chat_file_inp\').click()" title="Attach images, documents, or files">📎</button>' +
-      '<button type="button" class="icon-btn" onclick="chatEmojiOpen=!chatEmojiOpen;R()" title="Emoji">😊</button>' +
-      '<button type="button" class="icon-btn' + (chatRecording ? ' recording' : '') + '" onclick="toggleChatVoice()" title="' + (chatRecording ? 'Stop recording voice note' : 'Record voice note') + '">' + (chatRecording ? '⏹' : '🎤') + '</button>' +
-      '<input class="input" id="chat_in" style="flex:1;min-width:140px" placeholder="Type a message, paste image, or attach files..." onkeydown="if(event.key===\'Enter\')sendChat()">' +
-      '<button type="button" class="btn primary" onclick="sendChat()">Send</button>' +
-    '</div>' +
+        '</div>' +
+      '</div>';
+  }).join('') : '<div class="empty" style="margin:auto;border:none;background:transparent">' + (sq ? 'No messages match "' + esc(chatSearch) + '".' : 'No messages yet. Say hello, share training photos, or record a voice note below.') + '</div>';
+
+  // Sorted Members Presence Drawer (Online first, then most recently seen)
+  const sortedMembers = members.slice().sort((a, b2) => {
+    if (a.pres.online !== b2.pres.online) return a.pres.online ? -1 : 1;
+    return (b2.pres.lastSeen || 0) - (a.pres.lastSeen || 0);
+  });
+
+  return '<div class="chat-platform ' + (chatMobView === 'list' ? 'mob-list' : 'mob-thread') + '">' +
+    '<aside class="chat-sidebar">' +
+      '<div class="chat-sb-head">' +
+        '<div class="chat-sb-title-row">' +
+          '<strong style="font-size:15.5px;font-family:var(--font-display)">Dojo Messenger</strong>' +
+          '<span class="chat-online-pill"><span class="presence-dot on" style="width:7px;height:7px;box-shadow:none"></span>' + onlineMembers.length + ' Online</span>' +
+        '</div>' +
+        '<input class="input" style="padding:7px 11px;font-size:12.5px;border-radius:10px" placeholder="Search people or group..." value="' + esc(chatListSearch) + '" oninput="chatListSearch=this.value;R()">' +
+      '</div>' +
+      (onlineMembers.length ? (
+        '<div class="chat-online-strip" title="Currently Online">' +
+          onlineMembers.map(m =>
+            '<button type="button" class="chat-online-chip" onclick="' + (m.id === myId ? '' : (isSensei ? ('openChatThread(\'' + m.id + '\')') : (m.isSensei ? ('openChatThread(\'' + me.id + '\')') : 'openChatThread(\'all\')'))) + '">' +
+              '<div class="chat-avatar' + (m.isSensei ? ' sensei' : '') + '" style="width:36px;height:36px;font-size:12px">' + esc(userInitials(m.name)) + '<span class="presence-dot on" style="width:9px;height:9px"></span></div>' +
+              '<span style="font-size:10.5px;max-width:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(m.name.replace(/^Sensei /, '')) + '</span>' +
+            '</button>'
+          ).join('') +
+        '</div>'
+      ) : '') +
+      '<div class="chat-sb-list">' + convListHtml + '</div>' +
+    '</aside>' +
+
+    '<section class="chat-stage">' +
+      '<div class="chat-stage-head">' +
+        '<div class="chat-stage-peer">' +
+          '<button type="button" class="chat-mob-back" onclick="chatMobView=\'list\';R()" aria-label="Back to Chats">←</button>' +
+          peerAvatarHtml +
+          '<div style="min-width:0">' +
+            '<div style="font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(peerTitle) + '</div>' +
+            '<div class="chat-stage-status' + (peerOnline ? ' is-on' : '') + '">' + peerStatusHtml + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="inline-row" style="gap:6px">' +
+          (isSensei && chatChan === 'all' ? '<button type="button" class="btn ghost xs" onclick="renameGroupOpen=!renameGroupOpen;R()">✎ Rename</button>' : '') +
+          '<input class="input" style="width:140px;padding:5px 10px;font-size:12px;border-radius:999px" placeholder="🔍 Search..." value="' + esc(chatSearch) + '" oninput="chatSearch=this.value;R()">' +
+          (!isSensei && chatChan === me.id ? '<button type="button" class="btn secondary xs" onclick="clrFormOpen=!clrFormOpen;R()">' + (clrFormOpen ? 'Close Form' : 'Absence Clearance') + '</button>' : '') +
+          (activeStu && activeStu.em ? '<button type="button" class="btn success xs" ' + (busy ? 'disabled' : '') + ' onclick="relayChat(\'auto\')">Auto-Email</button>' : '') +
+          (activeStu && activeStu.em ? '<button type="button" class="btn gmail xs" onclick="relayChat(\'gmail\')">Gmail</button>' : '') +
+        '</div>' +
+      '</div>' +
+
+      (chatChan === 'all' && chatMembersOpen ? (
+        '<div class="chat-presence-drawer">' +
+          '<div class="flex-between" style="margin-bottom:6px"><strong style="font-size:12px;color:var(--gold)">Dojo Online Status &amp; Last Seen</strong><button type="button" class="btn ghost xs" onclick="chatMembersOpen=false;R()">✕</button></div>' +
+          sortedMembers.map(m =>
+            '<div class="chat-presence-row">' +
+              '<div style="display:flex;align-items:center;gap:8px">' +
+                '<span class="presence-dot ' + (m.pres.online ? 'on' : 'off') + '" style="box-shadow:none"></span>' +
+                '<strong>' + esc(m.name) + '</strong>' +
+                '<span class="small muted">' + esc(m.role) + '</span>' +
+              '</div>' +
+              '<span class="small" style="color:' + (m.pres.online ? '#4ade80;font-weight:700' : 'var(--muted)') + '">' + (m.pres.online ? 'Online now' : esc(m.pres.text)) + '</span>' +
+            '</div>'
+          ).join('') +
+        '</div>'
+      ) : '') +
+
+      (isSensei && chatChan === 'all' && renameGroupOpen ? (
+        '<div style="padding:10px 14px;border-bottom:1px solid var(--border);background:rgba(224,179,84,0.08)">' +
+          '<div class="inline-row">' +
+            '<input class="input" id="grp_name_inp" style="flex:1" placeholder="e.g. Shotokan Warriors, Morning Batch..." value="' + esc(acct.groupName || 'Dojo Group') + '" onkeydown="if(event.key===\'Enter\')saveGroupName()">' +
+            '<button type="button" class="btn primary sm" onclick="saveGroupName()">Save Name</button>' +
+            '<button type="button" class="btn ghost sm" onclick="renameGroupOpen=false;R()">Cancel</button>' +
+          '</div>' +
+        '</div>'
+      ) : '') +
+
+      (pinnedItem ? (
+        '<div class="pin-banner" style="margin:8px 14px 0">' +
+          '<div><strong>📌 Pinned:</strong> ' + esc((pinnedItem.m.t || '[Attachment]').slice(0, 110)) + '</div>' +
+          (isSensei ? '<button type="button" class="btn ghost xs" onclick="togglePinChat(' + pinnedItem.i + ')">Unpin</button>' : '') +
+        '</div>'
+      ) : '') +
+
+      (!isSensei && chatChan === me.id && clrFormOpen ? '<div style="padding:10px 14px 0">' + renderClearanceFormCard(acct) + '</div>' : '') +
+
+      '<div class="chat-stream" id="chatBox">' + streamHtml + '</div>' +
+
+      (chatReplyTo ? (
+        '<div class="reply-preview-bar" style="margin:0 14px 6px">' +
+          '<div><strong>Replying to ' + esc(chatReplyTo.n) + ':</strong> ' + esc((chatReplyTo.t || '[Attachment]').slice(0, 75)) + '</div>' +
+          '<button type="button" class="attach-rm" onclick="chatReplyTo=null;R()">✕</button>' +
+        '</div>'
+      ) : '') +
+
+      (chatPendingFiles.length ? (
+        '<div class="attach-tray" style="margin:0 14px 6px;border-radius:12px;border:1px solid rgba(255,255,255,0.08)">' +
+          chatPendingFiles.map((f, idx) =>
+            '<div class="attach-chip">' +
+              (f.isImg ? '<img src="' + (f.directUrl || f.dataUrl) + '" alt="">' : (f.isVideo ? '<span>🎬</span>' : (f.isAudio ? '<span>🎙</span>' : '<span>📄</span>'))) +
+              '<span>' + esc(f.name) + '</span>' +
+              '<button type="button" class="attach-rm" onclick="removeChatPending(' + idx + ')">✕</button>' +
+            '</div>'
+          ).join('') +
+        '</div>'
+      ) : '') +
+
+      (chatEmojiOpen ? (
+        '<div class="emoji-bar" style="margin:0 14px 6px">' +
+          CHAT_EMOJIS.map(em => '<button type="button" class="emoji-btn" onclick="insertChatEmoji(\'' + em + '\')">' + em + '</button>').join('') +
+        '</div>'
+      ) : '') +
+
+      '<div class="chat-composer">' +
+        '<input type="file" id="chat_file_inp" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.csv,.xls,.xlsx,.ppt,.pptx,.zip" style="display:none" onchange="handleChatFiles(this.files)">' +
+        '<button type="button" class="icon-btn" onclick="document.getElementById(\'chat_file_inp\').click()" title="Attach images, documents, or files">📎</button>' +
+        '<button type="button" class="icon-btn" onclick="chatEmojiOpen=!chatEmojiOpen;R()" title="Emoji">😊</button>' +
+        '<button type="button" class="icon-btn' + (chatRecording ? ' recording' : '') + '" onclick="toggleChatVoice()" title="' + (chatRecording ? 'Stop recording voice note' : 'Record voice note') + '">' + (chatRecording ? '⏹' : '🎤') + '</button>' +
+        '<input class="input" id="chat_in" style="flex:1;min-width:120px" placeholder="Write a message..." onkeydown="if(event.key===\'Enter\')sendChat()">' +
+        '<button type="button" class="chat-send-btn" onclick="sendChat()" title="Send Message">➤</button>' +
+      '</div>' +
+    '</section>' +
   '</div>';
 }
 
@@ -5541,21 +6652,25 @@ function renderStudentDash() {
   const stu = acct.students.find(x => x.id === me.id);
   if (!stu) { signOut(); return ''; }
 
-  const tabs = [['home', 'Overview'], ['tst', 'Tests'], ['lib', 'Library'], ['chat', 'Chat'], ['pw', 'Password']];
-  let nav = '<nav class="nav-tabs">' + tabs.map(t =>
-    '<button type="button" class="nav-tab' + (tab === t[0] ? ' active' : '') + '" onclick="tab=\'' + t[0] + '\';R()">' + t[1] + '</button>'
-  ).join('') + '</nav>';
+  const tabs = [
+    ['home', 'Overview', ''],
+    ['tst', 'Tests', (acct.tests || []).length || ''],
+    ['lib', 'Library', (acct.library || []).length || ''],
+    ['chat', 'Chat', acct.chat.length || ''],
+    ['pw', 'Password', '']
+  ];
 
-  if (tab === 'tst') return nav + renderTestsTab(acct, false);
-  if (tab === 'lib') return nav + renderLibraryTab(acct, false);
-  if (tab === 'chat') return nav + renderChatTab(acct, false);
+  if (tab === 'tst') return renderLoggedShell(acct, tabs, renderTestsTab(acct, false));
+  if (tab === 'lib') return renderLoggedShell(acct, tabs, renderLibraryTab(acct, false));
+  if (tab === 'chat') return renderLoggedShell(acct, tabs, renderChatTab(acct, false));
   if (tab === 'pw') {
-    return nav + '<div class="card" style="max-width:460px">' +
+    const pwHtml = '<div class="card" style="max-width:460px">' +
       '<div class="section-title">Change Password</div>' +
       '<div class="section-sub mb-12">Update your student login password.</div>' +
       '<div class="field"><label>New Password (min 4 chars)</label><input class="input" type="password" id="spw_new" placeholder="Enter new password"></div>' +
       '<button type="button" class="btn gold" onclick="changeStuPass()">Update Password</button>' +
     '</div>';
+    return renderLoggedShell(acct, tabs, pwHtml);
   }
 
   const stats = calcStats(acct, stu.id);
@@ -5565,7 +6680,7 @@ function renderStudentDash() {
   const ringCol = stats.pct >= stats.testMinPct ? 'var(--green)' : stats.pct >= Math.max(40, stats.testMinPct - 20) ? 'var(--amber)' : 'var(--crimson-bright)';
   const recentDates = Object.keys(acct.att || {}).filter(d => acct.att[d] && acct.att[d][stu.id]).sort().reverse().slice(0, 30);
 
-  return nav +
+  const overviewHtml =
     '<div class="card">' +
       '<div class="flex-between">' +
         '<div>' +
@@ -5632,11 +6747,12 @@ function renderStudentDash() {
         '</div>';
       }).join('') : '<div class="empty">No attendance records yet.</div>') +
     '</div>';
+  return renderLoggedShell(acct, tabs, overviewHtml);
 }
 
 // === ACTIONS ===
 function goHome() { mode = ''; err = ''; okMsg = ''; R(); }
-function signOut() { clearSession(); me = null; activeAcctId = null; mode = ''; err = ''; okMsg = ''; aiCoachOpen = false; aiKeyPanelOpen = false; notifPanelOpen = false; clrFormOpen = false; R(); }
+function signOut() { touchPresence(true); clearSession(); me = null; activeAcctId = null; mode = ''; err = ''; okMsg = ''; aiCoachOpen = false; aiKeyPanelOpen = false; notifPanelOpen = false; clrFormOpen = false; mobileMenuOpen = false; R(); }
 function openArtPicker() { mode = 'ta'; err = ''; okMsg = ''; artFilter = ''; artCat = 'all'; R(); }
 function openSenseiLogin() { mode = 't'; err = ''; okMsg = ''; tOtpSent = ''; R(); }
 function openStudentLogin() { mode = 's'; err = ''; okMsg = ''; R(); }
@@ -5786,8 +6902,8 @@ function drawAiCrestCanvas(artName, glyph, styleHint, imgEl, opts) {
     const cropped = autoCropImgToCanvas(imgEl);
     ctx.save();
     ctx.beginPath(); ctx.arc(half, half, 160, 0, Math.PI * 2); ctx.clip();
-    // Clean high-contrast radial parchment/obsidian backdrop depending on logo darkness
-    ctx.fillStyle = '#fbf7ef';
+    // Clean high-contrast radial parchment or obsidian backdrop
+    ctx.fillStyle = (o.bgMode === 'dark') ? '#0e0c13' : '#fbf7ef';
     ctx.fillRect(0, 0, S, S);
     const pad = 42;
     const avail = (160 - pad) * 2 * zoom;
@@ -5895,31 +7011,169 @@ function loadCorsImg(url) {
   });
 }
 
-async function fetchOfficialWikimediaEmblem(artName) {
+async function fetchWikidataOfficialLogos(artName) {
+  const urls = [];
   try {
-    const q = encodeURIComponent(artName + ' logo OR emblem OR symbol OR crest OR kanji OR seal');
-    const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=' + q + '&gsrlimit=8&prop=imageinfo&iiprop=url|mime&iiurlwidth=360&origin=*&format=json';
-    const res = await fetch(url);
-    if (!res.ok) return '';
-    const data = await res.json();
-    const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
-    // Strictly accept ONLY vector SVG or PNG logos/emblems/symbols (reject all .jpg fight/ring photos!)
-    const candidates = pages.filter(p => {
-      const title = String(p.title || '').toLowerCase();
-      const info = p.imageinfo && p.imageinfo[0];
-      if (!info) return false;
-      const mime = String(info.mime || '').toLowerCase();
-      const isVectorOrPng = mime.indexOf('svg') > -1 || mime.indexOf('png') > -1;
-      const looksLikeEmblem = /(logo|emblem|symbol|crest|seal|kanji|calligraphy|mon|badge|insignia|federation|association)/i.test(title);
-      const isPhotoWord = /(fight|match|bout|championship|arena|ring|cage|ufc|training|sparring|kick|photo|jpg)/i.test(title);
-      return isVectorOrPng && looksLikeEmblem && !isPhotoWord;
+    const sr = await fetch('https://www.wikidata.org/w/api.php?action=wbsearchentities&search=' + encodeURIComponent(artName) + '&language=en&limit=4&origin=*&format=json');
+    if (!sr.ok) return urls;
+    const sd = await sr.json();
+    const ids = (sd.search || []).map(x => x.id).filter(Boolean);
+    if (!ids.length) return urls;
+    const er = await fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&ids=' + ids.join('|') + '&props=claims|descriptions&languages=en&origin=*&format=json');
+    if (!er.ok) return urls;
+    const ed = await er.json();
+    const entities = ed.entities || {};
+    ids.forEach(id => {
+      const ent = entities[id];
+      if (!ent || !ent.claims) return;
+      ['P154', 'P94', 'P158', 'P2425', 'P41'].forEach(prop => {
+        const cl = ent.claims[prop] || [];
+        cl.forEach(c => {
+          const fname = c && c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value;
+          if (fname && typeof fname === 'string' && !/\.(jpg|jpeg|webp)$/i.test(fname)) {
+            urls.push({ url: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(fname) + '?width=360', label: 'Google KG / Wikidata Official Logo' });
+          }
+        });
+      });
     });
-    if (candidates.length) {
-      const info = candidates[0].imageinfo[0];
-      return info.thumburl || info.url || '';
-    }
   } catch (e) {}
-  return '';
+  return urls;
+}
+
+async function fetchGoogleAndOfficialEmblems(artName, wikiTitle) {
+  const found = [];
+  const seen = new Set();
+  const tokens = String(artName || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !/^(the|and|of|art|arts|martial|style|school|dojo)$/.test(w));
+
+  const scoreTitle = (title, base) => {
+    const low = String(title || '').toLowerCase();
+    let sc = base;
+    let hits = 0;
+    tokens.forEach(t => { if (low.indexOf(t) > -1) { sc += 22; hits++; } });
+    if (tokens.length > 1 && hits === tokens.length) sc += 30;
+    if (/(logo|emblem|crest|insignia|badge|mon)/i.test(low)) sc += 18;
+    if (/(yin.?yang|dragon|tiger|phoenix|crane|kanji|seal|symbol|calligraphy)/i.test(low)) sc += 10;
+    if (/\.svg$/i.test(low)) sc += 10;
+    if (/\.png$/i.test(low)) sc += 8;
+    return sc;
+  };
+
+  const pushUrl = (u, title, source, score) => {
+    if (!u || seen.has(u)) return;
+    seen.add(u);
+    found.push({ url: u, title: title || artName + ' Logo', source: source || 'Official Emblem', score: score || 10 });
+  };
+
+  const tasks = [];
+
+  // 1. Wikidata / Google Knowledge Graph official logo properties (P154, P94, P158)
+  tasks.push((async () => {
+    const wdHits = await fetchWikidataOfficialLogos(artName);
+    wdHits.forEach(h => pushUrl(h.url, artName + ' Official Logo', 'Google KG / Wikidata', 120));
+  })());
+
+  // 2. Wikipedia Page Media List
+  if (wikiTitle) {
+    tasks.push((async () => {
+      try {
+        const mr = await fetch('https://en.wikipedia.org/api/rest_v1/page/media-list/' + encodeURIComponent(wikiTitle.replace(/ /g, '_')));
+        if (!mr.ok) return;
+        const md = await mr.json();
+        (md.items || []).forEach(it => {
+          const t = String(it.title || '');
+          const srcUrl = it.srcset && it.srcset[0] ? ('https:' + it.srcset[0].src.replace(/^https?:/, '')) : '';
+          if (!srcUrl) return;
+          const isVec = /\.(svg|png)/i.test(t) || /\.(svg|png)/i.test(srcUrl);
+          const isLogo = /(logo|emblem|symbol|crest|seal|kanji|calligraphy|mon|badge|insignia|federation|association|pictogr)/i.test(t);
+          const isBad = /(fight|match|bout|arena|ring|cage|photo|flag_of|map|stub|commons-logo|wiki|ambox|question_book)/i.test(t);
+          if (isVec && isLogo && !isBad) pushUrl(srcUrl, t.replace(/^File:/i, '').replace(/\.[^.]+$/, ''), 'Wikipedia Emblem', scoreTitle(t, 85));
+        });
+      } catch (e) {}
+    })());
+  }
+
+  // 3. Multi-query Wikimedia Commons Visual Logo Search (full phrase + logo + emblem + split keywords)
+  const wmQueries = [
+    artName + ' logo',
+    artName + ' emblem OR crest OR symbol',
+    artName + ' kanji OR calligraphy OR seal OR federation'
+  ];
+  if (tokens.length >= 2) {
+    wmQueries.push(tokens.join(' ') + ' logo');
+    wmQueries.push(tokens[0] + ' ' + tokens[tokens.length - 1] + ' emblem OR logo OR symbol');
+  }
+  wmQueries.forEach((qStr, qi) => {
+    tasks.push((async () => {
+      try {
+        const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=' + encodeURIComponent(qStr) + '&gsrlimit=10&prop=imageinfo&iiprop=url|mime&iiurlwidth=360&origin=*&format=json';
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+        pages.forEach(p => {
+          const rawT = String(p.title || '');
+          const low = rawT.toLowerCase();
+          const info = p.imageinfo && p.imageinfo[0];
+          if (!info) return;
+          const mime = String(info.mime || '').toLowerCase();
+          const isVectorOrPng = mime.indexOf('svg') > -1 || mime.indexOf('png') > -1;
+          const isBad = /(fight|match|bout|championship|arena|ring|cage|ufc|sparring|portrait|person|map_of|flag_of|commons-logo|wiki|ambox|screenshot|movie|poster|film)/i.test(low);
+          const looksLikeLogo = /(logo|emblem|symbol|crest|seal|kanji|calligraphy|mon|badge|insignia|federation|association|pictogram|dragon|tiger|yin|yang|kung|karate|judo|martial|dojo|wushu|silat|kendo|taekwondo|aikido)/i.test(low);
+          if (isVectorOrPng && looksLikeLogo && !isBad) {
+            const cleanT = rawT.replace(/^File:/i, '').replace(/\.[^.]+$/, '').replace(/_/g, ' ');
+            pushUrl(info.thumburl || info.url || '', cleanT, 'Wikimedia Commons', scoreTitle(cleanT, 72 - qi * 4));
+          }
+        });
+      } catch (e) {}
+    })());
+  });
+
+  // 4. Openverse Open Web Visual Logo & Illustration Search (CORS-enabled visual search)
+  tasks.push((async () => {
+    try {
+      const ovUrl = 'https://api.openverse.org/v1/images/?q=' + encodeURIComponent(artName + ' logo emblem') + '&page_size=10&mature=false';
+      const res = await fetch(ovUrl);
+      if (!res.ok) return;
+      const data = await res.json();
+      (data.results || []).forEach(it => {
+        const u = it.thumbnail || it.url || '';
+        const t = String(it.title || artName + ' Logo');
+        const low = t.toLowerCase();
+        const isBad = /(photo|sparring|tournament|arena|ring|portrait|selfie|street|building)/i.test(low);
+        if (u && !isBad) {
+          pushUrl(u, t, 'Web Visual Search', scoreTitle(t, 64));
+        }
+      });
+    } catch (e) {}
+  })());
+
+  await Promise.all(tasks);
+  found.sort((a, b) => b.score - a.score);
+  return found.slice(0, 11);
+}
+
+async function queryGeminiGoogleMartialArt(artQuery) {
+  try {
+    const key = safeGet('dojo_gemini_key') || (S() && S().aiKey) || '';
+    if (!key) return null;
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key);
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tools: [{ google_search: {} }],
+        contents: [{ parts: [{ text: 'Using Google Search, identify the martial art "' + artQuery + '". Return STRICT JSON only (no markdown): {"name":"official English name","glyph":"1-3 authentic kanji/native script chars or 2-3 letter monogram","style":"combat|blade|grappling|kick","desc":"1-sentence description including origin country and official federation"}' }] }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 300 }
+      })
+    });
+    if (!res.ok) return null;
+    const d = await res.json();
+    const raw = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts)
+      ? d.candidates[0].content.parts.map(p => p.text || '').join('') : '';
+    const m = raw.match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    return JSON.parse(m[0]);
+  } catch (e) { return null; }
 }
 
 function aiDiscoverFromInput() {
@@ -5934,7 +7188,69 @@ function updateAiLogoEdit(zoomDelta, toggleSharp) {
   const r = aiArtState.result;
   r.zoom = Math.max(0.75, Math.min(1.45, (r.zoom || 1) + (zoomDelta || 0)));
   if (toggleSharp) r.sharp = !r.sharp;
-  r.logo = drawAiCrestCanvas(r.name, r.glyph, r.styleHint, r._imgEl || null, { zoom: r.zoom, sharp: r.sharp });
+  r.logo = drawAiCrestCanvas(r.name, r.glyph, r.styleHint, r._imgEl || null, { zoom: r.zoom, sharp: r.sharp, bgMode: r.bgMode || 'light' });
+  R();
+}
+
+function toggleAiLogoBg() {
+  if (!aiArtState.result) return;
+  const r = aiArtState.result;
+  r.bgMode = (r.bgMode === 'dark') ? 'light' : 'dark';
+  r.logo = drawAiCrestCanvas(r.name, r.glyph, r.styleHint, r._imgEl || null, { zoom: r.zoom || 1, sharp: r.sharp !== false, bgMode: r.bgMode });
+  R();
+}
+
+function selectAiLogoCandidate(idx) {
+  if (!aiArtState.result || !aiArtState.result.candidates || !aiArtState.result.candidates[idx]) return;
+  const r = aiArtState.result;
+  const c = r.candidates[idx];
+  r.selectedIdx = idx;
+  r._imgEl = c._imgEl || null;
+  r.zoom = 1.0;
+  r.logo = c._imgEl
+    ? drawAiCrestCanvas(r.name, r.glyph, r.styleHint, c._imgEl, { zoom: 1.0, sharp: true, bgMode: r.bgMode || 'light' })
+    : c.logo;
+  r.sourceLabel = c.source || c.label;
+  R();
+}
+
+function applyCustomGoogleLogoFile(file) {
+  if (!file || !aiArtState.result) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const img = await loadCorsImg(reader.result);
+    if (!img) { toast('Could not read that image'); return; }
+    const r = aiArtState.result;
+    const logo = drawAiCrestCanvas(r.name, r.glyph, r.styleHint, img, { zoom: 1.0, sharp: true });
+    r.candidates = r.candidates || [];
+    r.candidates.unshift({ logo, label: 'Custom Logo from Google', _imgEl: img });
+    r.selectedIdx = 0;
+    r.logo = logo;
+    r.sourceLabel = 'Custom Logo from Google';
+    r._imgEl = img;
+    r.zoom = 1.0;
+    toast('Logo applied into DOJO crest!');
+    R();
+  };
+  reader.readAsDataURL(file);
+}
+
+async function applyGoogleLogoUrl() {
+  const inp = document.getElementById('googleLogoUrlInp');
+  const u = (inp ? inp.value : '').trim();
+  if (!u || !aiArtState.result) { toast('Paste a direct image URL first'); return; }
+  const img = await loadCorsImg(u);
+  if (!img) { toast('That site blocks direct loading — download the image from Google and tap "Upload Logo from Google".'); return; }
+  const r = aiArtState.result;
+  const logo = drawAiCrestCanvas(r.name, r.glyph, r.styleHint, img, { zoom: 1.0, sharp: true });
+  r.candidates = r.candidates || [];
+  r.candidates.unshift({ logo, label: 'Google Image Logo', _imgEl: img });
+  r.selectedIdx = 0;
+  r.logo = logo;
+  r.sourceLabel = 'Google Image Logo';
+  r._imgEl = img;
+  r.zoom = 1.0;
+  toast('Google logo applied!');
   R();
 }
 
@@ -5945,8 +7261,12 @@ async function aiDiscoverArt(rawQuery, forceSynth) {
   R();
 
   const key = q.toLowerCase();
-  // Check official preset aliases first (e.g. "Mixed martial arts" -> MMA)
-  const aliasMap = { 'mixed martial arts': 'MMA', 'mma': 'MMA', 'bjj': 'Brazilian Jiu-Jitsu', 'muay thai': 'Muay Thai', 'tkd': 'Taekwondo', 'kalari': 'Kalaripayattu' };
+  const aliasMap = {
+    'mixed martial arts': 'MMA', 'mma': 'MMA', 'bjj': 'Brazilian Jiu-Jitsu',
+    'muay thai': 'Muay Thai', 'tkd': 'Taekwondo', 'kalari': 'Kalaripayattu',
+    'shotokan': 'Shotokan', 'kyokushin': 'Kyokushin', 'goju ryu': 'Goju-Ryu',
+    'shito ryu': 'Shito-Ryu', 'wado ryu': 'Wado-Ryu', 'wing chun': 'Kung Fu'
+  };
   const presetName = aliasMap[key] || (ARTS.find(a => a[0].toLowerCase() === key) || [])[0] || '';
   if (presetName && LOGOS[presetName] && !forceSynth) {
     const presetRow = ARTS.find(a => a[0] === presetName);
@@ -5962,7 +7282,9 @@ async function aiDiscoverArt(rawQuery, forceSynth) {
         sourceLabel: 'Official Preset Emblem',
         zoom: 1,
         sharp: true,
-        _imgEl: null
+        _imgEl: null,
+        candidates: [{ logo: LOGOS[presetName], label: 'Official Preset Emblem', _imgEl: null }],
+        selectedIdx: 0
       }
     };
     R();
@@ -5975,8 +7297,19 @@ async function aiDiscoverArt(rawQuery, forceSynth) {
   let desc = known ? known.desc : '';
   let styleHint = known ? known.style : 'combat';
   let verified = Boolean(known);
+  let wikiTitle = '';
 
-  // Verify real world martial art via Wikipedia text (NEVER use Wikipedia fight-scene photos as logos!)
+  // 1. Optional Google Search Grounding via Gemini AI (if Sensei configured free Gemini key)
+  const gInfo = await queryGeminiGoogleMartialArt(q);
+  if (gInfo && gInfo.name) {
+    verified = true;
+    finalName = gInfo.name;
+    if (gInfo.glyph) glyph = String(gInfo.glyph).slice(0, 4);
+    if (gInfo.desc) desc = gInfo.desc;
+    if (gInfo.style) styleHint = gInfo.style;
+  }
+
+  // 2. Verify & enrich via Wikipedia / Knowledge Graph text
   try {
     const srUrl = 'https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(q + ' martial art') + '&srlimit=4&origin=*&format=json';
     const srRes = await fetch(srUrl);
@@ -5992,9 +7325,12 @@ async function aiDiscoverArt(rawQuery, forceSynth) {
         const titleMatch = hitTitle.toLowerCase().indexOf(key) > -1 || key.indexOf(hitTitle.toLowerCase()) > -1;
         if (isMartialArtText(combined) && (titleMatch || i === 0)) {
           verified = true;
-          if (!known) finalName = sum.title || q;
-          desc = (sum.description || sum.extract || '').slice(0, 140);
-          if (desc.length === 140) desc += '…';
+          wikiTitle = sum.title || hitTitle;
+          if (!known && !gInfo) finalName = sum.title || q;
+          if (!desc) {
+            desc = (sum.description || sum.extract || '').slice(0, 150);
+            if (desc.length === 150) desc += '…';
+          }
           const low = combined.toLowerCase();
           if (/sword|blade|stick|staff|weapon/.test(low)) styleHint = 'blade';
           else if (/wrestl|grappl|throw|joint|judo|jiu/.test(low)) styleHint = 'grappling';
@@ -6006,26 +7342,37 @@ async function aiDiscoverArt(rawQuery, forceSynth) {
     }
   } catch (e) {}
 
+  // Even if rare/local martial art isn't in Wikipedia, allow creating it cleanly with Google Images bridge + AI Crest
   if (!verified) {
-    aiArtState = {
-      loading: false,
-      err: '"' + q + '" was not recognized as a world martial art. Please enter a real martial art name (e.g. Hapkido, Krav Maga, Pencak Silat, Sambo).',
-      result: null
-    };
-    R();
-    return;
+    finalName = q.replace(/\b\w/g, ch => ch.toUpperCase());
+    desc = 'Custom martial art discipline — use the AI Crest below or pick an official logo directly from Google Images.';
   }
 
-  // Search Wikimedia Commons strictly for official SVG/PNG emblems/symbols (rejecting fight photographs)
-  let loadedImg = null;
+  // 3. Gather multi-source visual logos (Wikidata/Google KG + Wikipedia + Wikimedia Commons + Openverse)
+  const candidates = [];
   if (!forceSynth) {
-    const emblemUrl = await fetchOfficialWikimediaEmblem(finalName);
-    if (emblemUrl) loadedImg = await loadCorsImg(emblemUrl);
+    const emblemItems = await fetchGoogleAndOfficialEmblems(finalName, wikiTitle);
+    const loadedArr = await Promise.all(emblemItems.map(async item => {
+      const img = await loadCorsImg(item.url);
+      if (!img) return null;
+      return {
+        logo: drawAiCrestCanvas(finalName, glyph, styleHint, img, { zoom: 1.0, sharp: true, bgMode: 'light' }),
+        previewUrl: item.url,
+        title: item.title || finalName,
+        source: item.source || 'Official Emblem',
+        label: item.source || 'Official Emblem',
+        _imgEl: img,
+        isSynth: false
+      };
+    }));
+    loadedArr.filter(Boolean).forEach(c => candidates.push(c));
   }
 
-  const logoDataUrl = drawAiCrestCanvas(finalName, glyph, styleHint, loadedImg, { zoom: 1.0, sharp: true });
-  const sourceLabel = loadedImg ? 'Official Emblem · Auto-Cropped & Sharpened' : 'Original AI Martial Crest';
+  // Always include the clean AI Vector Martial Crest as a candidate option
+  const synthLogo = drawAiCrestCanvas(finalName, glyph, styleHint, null, { zoom: 1.0, sharp: true });
+  candidates.push({ logo: synthLogo, previewUrl: synthLogo, title: finalName + ' AI Crest', source: 'DOJO AI Vector', label: 'AI Martial Vector Crest', _imgEl: null, isSynth: true });
 
+  const best = candidates[0];
   aiArtState = {
     loading: false,
     err: '',
@@ -6034,11 +7381,14 @@ async function aiDiscoverArt(rawQuery, forceSynth) {
       glyph,
       styleHint,
       desc: desc || 'Verified world martial art.',
-      logo: logoDataUrl,
-      sourceLabel,
+      logo: best.logo,
+      sourceLabel: best.source || best.label,
       zoom: 1.0,
       sharp: true,
-      _imgEl: loadedImg
+      bgMode: 'light',
+      _imgEl: best._imgEl,
+      candidates,
+      selectedIdx: 0
     }
   };
   R();
@@ -7727,18 +9077,18 @@ const COUNTRY_CURRENCIES = [
 ];
 
 const I18N = {
-  en: { home: 'Home', sensei: 'Sensei', signup: 'Sign Up', heroTitle: 'Discipline, Tracked with Precision.', heroSub: 'Manage daily dojo attendance, belt progression, medical leave rules, online tests, training library, automated Gmail alerts, and private Sensei–Student chat.', senseiPortal: 'Sensei Portal', studentPortal: 'Student Portal', senseiLogin: 'Sensei Log In', senseiSignup: 'Sensei Sign Up', studentLogin: 'Student Login', tabAtt: 'Attendance', tabStu: 'Students', tabSch: 'Schedule', tabLib: 'Library', tabTst: 'Tests', tabNot: 'Notices', tabChat: 'Chat', tabDrv: 'Drive' },
-  ml: { home: 'ഹോം', sensei: 'സെൻസെ', signup: 'രജിസ്റ്റർ', heroTitle: 'അച്ചടക്കം, കൃത്യതയോടെ രേഖപ്പെടുത്താം.', heroSub: 'ദൈനംദിന ഹാജർ, ബെൽറ്റ് പുരോഗതി, മെഡിക്കൽ ലീവ് നിയമങ്ങൾ, ഓൺലൈൻ ടെസ്റ്റുകൾ, ലൈബ്രറി, ജിമെയിൽ അറിയിപ്പുകൾ, ചാറ്റ് എന്നിവ എളുപ്പത്തിൽ നിയന്ത്രിക്കാം.', senseiPortal: 'സെൻസെ പോർട്ടൽ', studentPortal: 'വിദ്യാർത്ഥി പോർട്ടൽ', senseiLogin: 'സെൻസെ ലോഗിൻ', senseiSignup: 'സെൻസെ സൈൻ അപ്പ്', studentLogin: 'വിദ്യാർത്ഥി ലോഗിൻ', tabAtt: 'ഹാജർ', tabStu: 'വിദ്യാർത്ഥികൾ', tabSch: 'ഷെഡ്യൂൾ', tabLib: 'ലൈബ്രറി', tabTst: 'ടെസ്റ്റുകൾ', tabNot: 'അറിയിപ്പുകൾ', tabChat: 'ചാറ്റ്', tabDrv: 'ഡ്രൈവ്' },
-  hi: { home: 'होम', sensei: 'सेंसेई', signup: 'साइन अप', heroTitle: 'अनुशासन, सटीकता के साथ ट्रैक करें।', heroSub: 'दैनिक डोजो उपस्थिति, बेल्ट प्रगति, मेडिकल लीव नियम, ऑनलाइन टेस्ट, लाइब्रेरी, जीमेल अलर्ट और निजी चैट आसानी से प्रबंधित करें।', senseiPortal: 'सेंसेई पोर्टल', studentPortal: 'छात्र पोर्टल', senseiLogin: 'सेंसेई लॉग इन', senseiSignup: 'सेंसेई साइन अप', studentLogin: 'छात्र लॉग इन', tabAtt: 'उपस्थिति', tabStu: 'छात्र', tabSch: 'समय-सारणी', tabLib: 'लाइब्रेरी', tabTst: 'टेस्ट', tabNot: 'सूचनाएं', tabChat: 'चैट', tabDrv: 'ड्राइव' },
-  ar: { home: 'الرئيسية', sensei: 'المدرب', signup: 'تسجيل', heroTitle: 'الانضباط، بمتابعة دقيقة.', heroSub: 'إدارة الحضور اليومي وتقدم الأحزمة وقواعد الإجازة الطبية والاختبارات ومكتبة التدريب وتنبيهات Gmail والدردشة الخاصة.', senseiPortal: 'بوابة المدرب', studentPortal: 'بوابة الطالب', senseiLogin: 'دخول المدرب', senseiSignup: 'تسجيل المدرب', studentLogin: 'دخول الطالب', tabAtt: 'الحضور', tabStu: 'الطلاب', tabSch: 'الجدول', tabLib: 'المكتبة', tabTst: 'الاختبارات', tabNot: 'الإشعارات', tabChat: 'الدردشة', tabDrv: 'درايف' },
-  ja: { home: 'ホーム', sensei: '先生', signup: '新規登録', heroTitle: '規律を、正確に記録する。', heroSub: '道場の出席管理、帯の昇級、病欠規定、オンライン試験、教材ライブラリ、Gmail通知、個別チャットを一括管理。', senseiPortal: '先生ポータル', studentPortal: '道場生ポータル', senseiLogin: '先生ログイン', senseiSignup: '先生登録', studentLogin: '道場生ログイン', tabAtt: '出席', tabStu: '道場生', tabSch: '予定', tabLib: 'ライブラリ', tabTst: '審査', tabNot: '連絡', tabChat: 'チャット', tabDrv: 'ドライブ' },
-  ko: { home: '홈', sensei: '사범', signup: '가입', heroTitle: '수련과 규율을 정밀하게 기록하세요.', heroSub: '도장 출석, 승급 심사, 병가 규정, 온라인 테스트, 수련 자료실, Gmail 알림 및 1:1 채팅을 한곳에서 관리합니다.', senseiPortal: '사범 포털', studentPortal: '수련생 포털', senseiLogin: '사범 로그인', senseiSignup: '사범 가입', studentLogin: '수련생 로그인', tabAtt: '출석', tabStu: '수련생', tabSch: '일정', tabLib: '자료실', tabTst: '심사', tabNot: '공지', tabChat: '채팅', tabDrv: '드라이브' },
-  zh: { home: '首页', sensei: '教练', signup: '注册', heroTitle: '精准记录每一份自律与修行。', heroSub: '轻松管理道馆考勤、晋级考试、病假规则、训练资料库、Gmail 通知以及师生私聊。', senseiPortal: '教练入口', studentPortal: '学员入口', senseiLogin: '教练登录', senseiSignup: '教练注册', studentLogin: '学员登录', tabAtt: '考勤', tabStu: '学员', tabSch: '课表', tabLib: '资料库', tabTst: '考试', tabNot: '公告', tabChat: '聊天', tabDrv: '云盘' },
-  es: { home: 'Inicio', sensei: 'Sensei', signup: 'Registro', heroTitle: 'Disciplina, registrada con precisión.', heroSub: 'Gestiona asistencia diaria, progreso de cinturón, exámenes, biblioteca de entrenamiento, avisos por Gmail y chat privado.', senseiPortal: 'Portal del Sensei', studentPortal: 'Portal del Alumno', senseiLogin: 'Entrar Sensei', senseiSignup: 'Registro Sensei', studentLogin: 'Entrar Alumno', tabAtt: 'Asistencia', tabStu: 'Alumnos', tabSch: 'Horario', tabLib: 'Biblioteca', tabTst: 'Exámenes', tabNot: 'Avisos', tabChat: 'Chat', tabDrv: 'Drive' },
-  fr: { home: 'Accueil', sensei: 'Sensei', signup: 'Inscription', heroTitle: 'La discipline, suivie avec précision.', heroSub: 'Gérez présences, grades, examens, bibliothèque vidéo, alertes Gmail et messagerie privée Sensei–Élève.', senseiPortal: 'Portail Sensei', studentPortal: 'Portail Élève', senseiLogin: 'Connexion Sensei', senseiSignup: 'Créer un Dojo', studentLogin: 'Connexion Élève', tabAtt: 'Présences', tabStu: 'Élèves', tabSch: 'Horaires', tabLib: 'Médiathèque', tabTst: 'Examens', tabNot: 'Annonces', tabChat: 'Chat', tabDrv: 'Drive' },
-  pt: { home: 'Início', sensei: 'Sensei', signup: 'Cadastro', heroTitle: 'Disciplina, acompanhada com precisão.', heroSub: 'Gerencie presença diária, faixas, exames, biblioteca de treinos, avisos por Gmail e chat privado.', senseiPortal: 'Portal do Sensei', studentPortal: 'Portal do Aluno', senseiLogin: 'Entrar Sensei', senseiSignup: 'Cadastrar Dojo', studentLogin: 'Entrar Aluno', tabAtt: 'Presença', tabStu: 'Alunos', tabSch: 'Horários', tabLib: 'Biblioteca', tabTst: 'Exames', tabNot: 'Avisos', tabChat: 'Chat', tabDrv: 'Drive' },
-  de: { home: 'Start', sensei: 'Sensei', signup: 'Registrieren', heroTitle: 'Disziplin, präzise verfolgt.', heroSub: 'Verwalte Anwesenheit, Gürtelprüfungen, Mediathek, Gmail-Benachrichtigungen und privaten Sensei-Schüler-Chat.', senseiPortal: 'Sensei-Portal', studentPortal: 'Schüler-Portal', senseiLogin: 'Sensei Login', senseiSignup: 'Dojo erstellen', studentLogin: 'Schüler Login', tabAtt: 'Anwesenheit', tabStu: 'Schüler', tabSch: 'Zeitplan', tabLib: 'Mediathek', tabTst: 'Prüfungen', tabNot: 'Mitteilungen', tabChat: 'Chat', tabDrv: 'Drive' },
-  id: { home: 'Beranda', sensei: 'Sensei', signup: 'Daftar', heroTitle: 'Disiplin, Dicatat dengan Presisi.', heroSub: 'Kelola absensi harian, kenaikan sabuk, ujian online, perpustakaan latihan, pengingat Gmail, dan obrolan pribadi.', senseiPortal: 'Portal Sensei', studentPortal: 'Portal Murid', senseiLogin: 'Masuk Sensei', senseiSignup: 'Daftar Sensei', studentLogin: 'Masuk Murid', tabAtt: 'Absensi', tabStu: 'Murid', tabSch: 'Jadwal', tabLib: 'Pustaka', tabTst: 'Ujian', tabNot: 'Pengumuman', tabChat: 'Obrolan', tabDrv: 'Drive' }
+  en: { home: 'Home', sensei: 'Sensei', signup: 'Sign Up', heroTitle: 'Discipline, Tracked with Precision.', heroSub: 'Manage daily dojo attendance, belt progression, medical leave rules, online tests, training library, automated Gmail alerts, and private Sensei–Student chat.', senseiPortal: 'Sensei Portal', studentPortal: 'Student Portal', senseiLogin: 'Sensei Log In', senseiSignup: 'Sensei Sign Up', studentLogin: 'Student Login', tabAtt: 'Attendance', tabAna: 'Analytics', tabStu: 'Students', tabSch: 'Schedule', tabLib: 'Library', tabTst: 'Tests', tabNot: 'Notices', tabChat: 'Chat', tabDrv: 'Drive' },
+  ml: { home: 'ഹോം', sensei: 'സെൻസെ', signup: 'രജിസ്റ്റർ', heroTitle: 'അച്ചടക്കം, കൃത്യതയോടെ രേഖപ്പെടുത്താം.', heroSub: 'ദൈനംദിന ഹാജർ, ബെൽറ്റ് പുരോഗതി, മെഡിക്കൽ ലീവ് നിയമങ്ങൾ, ഓൺലൈൻ ടെസ്റ്റുകൾ, ലൈബ്രറി, ജിമെയിൽ അറിയിപ്പുകൾ, ചാറ്റ് എന്നിവ എളുപ്പത്തിൽ നിയന്ത്രിക്കാം.', senseiPortal: 'സെൻസെ പോർട്ടൽ', studentPortal: 'വിദ്യാർത്ഥി പോർട്ടൽ', senseiLogin: 'സെൻസെ ലോഗിൻ', senseiSignup: 'സെൻസെ സൈൻ അപ്പ്', studentLogin: 'വിദ്യാർത്ഥി ലോഗിൻ', tabAtt: 'ഹാജർ', tabAna: 'അനലിറ്റിക്സ്', tabStu: 'വിദ്യാർത്ഥികൾ', tabSch: 'ഷെഡ്യൂൾ', tabLib: 'ലൈബ്രറി', tabTst: 'ടെസ്റ്റുകൾ', tabNot: 'അറിയിപ്പുകൾ', tabChat: 'ചാറ്റ്', tabDrv: 'ഡ്രൈവ്' },
+  hi: { home: 'होम', sensei: 'सेंसेई', signup: 'साइन अप', heroTitle: 'अनुशासन, सटीकता के साथ ट्रैक करें।', heroSub: 'दैनिक डोजो उपस्थिति, बेल्ट प्रगति, मेडिकल लीव नियम, ऑनलाइन टेस्ट, लाइब्रेरी, जीमेल अलर्ट और निजी चैट आसानी से प्रबंधित करें।', senseiPortal: 'सेंसेई पोर्टल', studentPortal: 'छात्र पोर्टल', senseiLogin: 'सेंसेई लॉग इन', senseiSignup: 'सेंसेई साइन अप', studentLogin: 'छात्र लॉग इन', tabAtt: 'उपस्थिति', tabAna: 'रिपोर्ट', tabStu: 'छात्र', tabSch: 'समय-सारणी', tabLib: 'लाइब्रेरी', tabTst: 'टेस्ट', tabNot: 'सूचनाएं', tabChat: 'चैट', tabDrv: 'ड्राइव' },
+  ar: { home: 'الرئيسية', sensei: 'المدرب', signup: 'تسجيل', heroTitle: 'الانضباط، بمتابعة دقيقة.', heroSub: 'إدارة الحضور اليومي وتقدم الأحزمة وقواعد الإجازة الطبية والاختبارات ومكتبة التدريب وتنبيهات Gmail والدردشة الخاصة.', senseiPortal: 'بوابة المدرب', studentPortal: 'بوابة الطالب', senseiLogin: 'دخول المدرب', senseiSignup: 'تسجيل المدرب', studentLogin: 'دخول الطالب', tabAtt: 'الحضور', tabAna: 'التحليلات', tabStu: 'الطلاب', tabSch: 'الجدول', tabLib: 'المكتبة', tabTst: 'الاختبارات', tabNot: 'الإشعارات', tabChat: 'الدردشة', tabDrv: 'درايف' },
+  ja: { home: 'ホーム', sensei: '先生', signup: '新規登録', heroTitle: '規律を、正確に記録する。', heroSub: '道場の出席管理、帯の昇級、病欠規定、オンライン試験、教材ライブラリ、Gmail通知、個別チャットを一括管理。', senseiPortal: '先生ポータル', studentPortal: '道場生ポータル', senseiLogin: '先生ログイン', senseiSignup: '先生登録', studentLogin: '道場生ログイン', tabAtt: '出席', tabAna: '分析', tabStu: '道場生', tabSch: '予定', tabLib: 'ライブラリ', tabTst: '審査', tabNot: '連絡', tabChat: 'チャット', tabDrv: 'ドライブ' },
+  ko: { home: '홈', sensei: '사범', signup: '가입', heroTitle: '수련과 규율을 정밀하게 기록하세요.', heroSub: '도장 출석, 승급 심사, 병가 규정, 온라인 테스트, 수련 자료실, Gmail 알림 및 1:1 채팅을 한곳에서 관리합니다.', senseiPortal: '사범 포털', studentPortal: '수련생 포털', senseiLogin: '사범 로그인', senseiSignup: '사범 가입', studentLogin: '수련생 로그인', tabAtt: '출석', tabAna: '분석', tabStu: '수련생', tabSch: '일정', tabLib: '자료실', tabTst: '심사', tabNot: '공지', tabChat: '채팅', tabDrv: '드라이브' },
+  zh: { home: '首页', sensei: '教练', signup: '注册', heroTitle: '精准记录每一份自律与修行。', heroSub: '轻松管理道馆考勤、晋级考试、病假规则、训练资料库、Gmail 通知以及师生私聊。', senseiPortal: '教练入口', studentPortal: '学员入口', senseiLogin: '教练登录', senseiSignup: '教练注册', studentLogin: '学员登录', tabAtt: '考勤', tabAna: '统计', tabStu: '学员', tabSch: '课表', tabLib: '资料库', tabTst: '考试', tabNot: '公告', tabChat: '聊天', tabDrv: '云盘' },
+  es: { home: 'Inicio', sensei: 'Sensei', signup: 'Registro', heroTitle: 'Disciplina, registrada con precisión.', heroSub: 'Gestiona asistencia diaria, progreso de cinturón, exámenes, biblioteca de entrenamiento, avisos por Gmail y chat privado.', senseiPortal: 'Portal del Sensei', studentPortal: 'Portal del Alumno', senseiLogin: 'Entrar Sensei', senseiSignup: 'Registro Sensei', studentLogin: 'Entrar Alumno', tabAtt: 'Asistencia', tabAna: 'Analítica', tabStu: 'Alumnos', tabSch: 'Horario', tabLib: 'Biblioteca', tabTst: 'Exámenes', tabNot: 'Avisos', tabChat: 'Chat', tabDrv: 'Drive' },
+  fr: { home: 'Accueil', sensei: 'Sensei', signup: 'Inscription', heroTitle: 'La discipline, suivie avec précision.', heroSub: 'Gérez présences, grades, examens, bibliothèque vidéo, alertes Gmail et messagerie privée Sensei–Élève.', senseiPortal: 'Portail Sensei', studentPortal: 'Portail Élève', senseiLogin: 'Connexion Sensei', senseiSignup: 'Créer un Dojo', studentLogin: 'Connexion Élève', tabAtt: 'Présences', tabAna: 'Analyses', tabStu: 'Élèves', tabSch: 'Horaires', tabLib: 'Médiathèque', tabTst: 'Examens', tabNot: 'Annonces', tabChat: 'Chat', tabDrv: 'Drive' },
+  pt: { home: 'Início', sensei: 'Sensei', signup: 'Cadastro', heroTitle: 'Disciplina, acompanhada com precisão.', heroSub: 'Gerencie presença diária, faixas, exames, biblioteca de treinos, avisos por Gmail e chat privado.', senseiPortal: 'Portal do Sensei', studentPortal: 'Portal do Aluno', senseiLogin: 'Entrar Sensei', senseiSignup: 'Cadastrar Dojo', studentLogin: 'Entrar Aluno', tabAtt: 'Presença', tabAna: 'Relatórios', tabStu: 'Alunos', tabSch: 'Horários', tabLib: 'Biblioteca', tabTst: 'Exames', tabNot: 'Avisos', tabChat: 'Chat', tabDrv: 'Drive' },
+  de: { home: 'Start', sensei: 'Sensei', signup: 'Registrieren', heroTitle: 'Disziplin, präzise verfolgt.', heroSub: 'Verwalte Anwesenheit, Gürtelprüfungen, Mediathek, Gmail-Benachrichtigungen und privaten Sensei-Schüler-Chat.', senseiPortal: 'Sensei-Portal', studentPortal: 'Schüler-Portal', senseiLogin: 'Sensei Login', senseiSignup: 'Dojo erstellen', studentLogin: 'Schüler Login', tabAtt: 'Anwesenheit', tabAna: 'Berichte', tabStu: 'Schüler', tabSch: 'Zeitplan', tabLib: 'Mediathek', tabTst: 'Prüfungen', tabNot: 'Mitteilungen', tabChat: 'Chat', tabDrv: 'Drive' },
+  id: { home: 'Beranda', sensei: 'Sensei', signup: 'Daftar', heroTitle: 'Disiplin, Dicatat dengan Presisi.', heroSub: 'Kelola absensi harian, kenaikan sabuk, ujian online, perpustakaan latihan, pengingat Gmail, dan obrolan pribadi.', senseiPortal: 'Portal Sensei', studentPortal: 'Portal Murid', senseiLogin: 'Masuk Sensei', senseiSignup: 'Daftar Sensei', studentLogin: 'Masuk Murid', tabAtt: 'Absensi', tabAna: 'Analitik', tabStu: 'Murid', tabSch: 'Jadwal', tabLib: 'Pustaka', tabTst: 'Ujian', tabNot: 'Pengumuman', tabChat: 'Obrolan', tabDrv: 'Drive' }
 };
 
 function loadLocale() {
@@ -7954,16 +9304,71 @@ function renderLocaleSetup() {
 }
 
 
-// === FULL-APP AUTOMATIC TRANSLATION ENGINE (TRANSLATES ENTIRE UI INTO SELECTED LANGUAGE) ===
+// === INSTANT PRE-STORED & SCOPED TRANSLATION ENGINE (APP LANG & VAULT LANG ARE 100% SEPARATE) ===
+const VAULT_LANG_KEY = 'dojo_vault_lang_v1';
+let VAULT_LANG = safeGet(VAULT_LANG_KEY) || 'en';
+function saveVaultLang(code) { VAULT_LANG = code || 'en'; safeSet(VAULT_LANG_KEY, VAULT_LANG); }
+
+// Pre-stored instant UI dictionary (0ms switching + fixes literal Google Translate errors like Sun -> star)
+const UI_FAST_DICT = {
+  ml: {
+    'Present': 'ഹാജർ', 'PRESENT': 'ഹാജർ', 'Late': 'വൈകി', 'LATE': 'വൈകി',
+    'Absent': 'അബ്സന്റ്', 'ABSENT': 'അബ്സന്റ്', 'Medical': 'മെഡിക്കൽ', 'MEDICAL': 'മെഡിക്കൽ',
+    'Official': 'ഔദ്യോഗികം', 'OFFICIAL': 'ഔദ്യോഗികം', 'Excused': 'അവധിയുള്ളത്', 'EXCUSED': 'അവധിയുള്ളത്',
+    'Sun': 'ഞായർ', 'SUN': 'ഞായർ', 'Mon': 'തിങ്കൾ', 'MON': 'തിങ്കൾ', 'Tue': 'ചൊവ്വ', 'TUE': 'ചൊവ്വ',
+    'Wed': 'ബുധൻ', 'WED': 'ബുധൻ', 'Thu': 'വ്യാഴം', 'THU': 'വ്യാഴം', 'Fri': 'വെള്ളി', 'FRI': 'വെള്ളി', 'Sat': 'ശനി', 'SAT': 'ശനി',
+    'No Class': 'ക്ലാസ് ഇല്ല', 'Add First Student': 'ആദ്യ വിദ്യാർത്ഥിയെ ചേർക്കുക', '+ Add First Student': '+ ആദ്യ വിദ്യാർത്ഥിയെ ചേർക്കുക',
+    'No students enrolled yet.': 'ഇതുവരെ വിദ്യാർത്ഥികളെ ചേർത്തിട്ടില്ല.', 'Leave Dojo': 'ഡോജോ വിടുക', 'Drive Sync': 'ഡ്രൈവ് സിങ്ക്',
+    'Today': 'ഇന്ന്', 'Yesterday': 'ഇന്നലെ', 'Online': 'ഓൺലൈൻ', 'Offline': 'ഓഫ്‌ലൈൻ',
+    'Close': 'അടയ്ക്കുക', '✕ Close': '✕ അടയ്ക്കുക', 'Listen': 'കേൾക്കുക', '☆ Save for Revision': '☆ സേവ് ചെയ്യുക', '★ Saved': '★ സേവ് ചെയ്തു',
+    'Attendance Analytic Report': 'ഹാജർ അനലിറ്റിക് റിപ്പോർട്ട്', 'Dojo Messenger': 'ഡോജോ മെസഞ്ചർ', 'Write a message...': 'സന്ദേശം എഴുതുക...'
+  },
+  hi: {
+    'Present': 'उपस्थित', 'PRESENT': 'उपस्थित', 'Late': 'देर से', 'LATE': 'देर से',
+    'Absent': 'अनुपस्थित', 'ABSENT': 'अनुपस्थित', 'Medical': 'मेडिकल', 'MEDICAL': 'मेडिकल',
+    'Official': 'आधिकारिक', 'OFFICIAL': 'आधिकारिक', 'Excused': 'अवकाश', 'EXCUSED': 'अवकाश',
+    'Sun': 'रवि', 'SUN': 'रवि', 'Mon': 'सोम', 'MON': 'सोम', 'Tue': 'मंगल', 'TUE': 'मंगल',
+    'Wed': 'बुध', 'WED': 'बुध', 'Thu': 'गुरु', 'THU': 'गुरु', 'Fri': 'शुक्र', 'FRI': 'शुक्र', 'Sat': 'शनि', 'SAT': 'शनि',
+    'No Class': 'कोई क्लास नहीं', 'Leave Dojo': 'डोजो छोड़ें', 'Drive Sync': 'ड्राइव सिंक',
+    'Today': 'आज', 'Yesterday': 'कल', 'Online': 'ऑनलाइन', 'Offline': 'ऑफ़लाइन', 'Close': 'बंद करें', '✕ Close': '✕ बंद करें', 'Listen': 'सुनें'
+  },
+  ar: {
+    'Present': 'حاضر', 'PRESENT': 'حاضر', 'Late': 'متأخر', 'LATE': 'متأخر',
+    'Absent': 'غائب', 'ABSENT': 'غائب', 'Medical': 'طبي', 'MEDICAL': 'طبي',
+    'Official': 'رسمي', 'OFFICIAL': 'رسمي', 'Excused': 'بعذر', 'EXCUSED': 'بعذر',
+    'Sun': 'الأحد', 'SUN': 'الأحد', 'Mon': 'الاثنين', 'MON': 'الاثنين', 'Tue': 'الثلاثاء', 'TUE': 'الثلاثاء',
+    'Wed': 'الأربعاء', 'WED': 'الأربعاء', 'Thu': 'الخميس', 'THU': 'الخميس', 'Fri': 'الجمعة', 'FRI': 'الجمعة', 'Sat': 'السبت', 'SAT': 'السبت',
+    'No Class': 'لا توجد حصة', 'Leave Dojo': 'خروج', 'Online': 'متصل', 'Offline': 'غير متصل', 'Close': 'إغلاق', '✕ Close': '✕ إغلاق', 'Listen': 'استمع'
+  },
+  ta: {
+    'Present': 'வருகை', 'PRESENT': 'வருகை', 'Late': 'தாமதம்', 'LATE': 'தாமதம்',
+    'Absent': 'வரவில்லை', 'ABSENT': 'வரவில்லை', 'Medical': 'மருத்துவம்', 'MEDICAL': 'மருத்துவம்',
+    'Official': 'அலுவலகம்', 'OFFICIAL': 'அலுவலகம்', 'Excused': 'அனுமதி', 'EXCUSED': 'அனுமதி',
+    'Sun': 'ஞாயிறு', 'SUN': 'ஞாயிறு', 'Mon': 'திங்கள்', 'MON': 'திங்கள்', 'Tue': 'செவ்வாய்', 'TUE': 'செவ்வாய்',
+    'Wed': 'புதன்', 'WED': 'புதன்', 'Thu': 'வியாழன்', 'THU': 'வியாழன்', 'Fri': 'வெள்ளி', 'FRI': 'வெள்ளி', 'Sat': 'சனி', 'SAT': 'சனி',
+    'No Class': 'வகுப்பு இல்லை', 'Close': 'மூடு', '✕ Close': '✕ மூடு', 'Listen': 'கேளுங்கள்'
+  },
+  ja: {
+    'Present': '出席', 'PRESENT': '出席', 'Late': '遅刻', 'LATE': '遅刻',
+    'Absent': '欠席', 'ABSENT': '欠席', 'Medical': '病欠', 'MEDICAL': '病欠',
+    'Official': '公欠', 'OFFICIAL': '公欠', 'Excused': '届出欠', 'EXCUSED': '届出欠',
+    'Sun': '日', 'SUN': '日', 'Mon': '月', 'MON': '月', 'Tue': '火', 'TUE': '火',
+    'Wed': '水', 'WED': '水', 'Thu': '木', 'THU': '木', 'Fri': '金', 'FRI': '金', 'Sat': '土', 'SAT': '土',
+    'No Class': '休館', 'Close': '閉じる', '✕ Close': '✕ 閉じる', 'Listen': '聴く'
+  }
+};
+
 const __trMemCache = {};
-let __trRunId = 0;
+let __trAppRunId = 0;
+let __trVaultRunId = 0;
 
 function getLangCache(lang) {
   if (!__trMemCache[lang]) {
     try {
-      const raw = safeGet('dojo_tr_cache_' + lang);
+      const raw = safeGet('dojo_tr_cache_v2_' + lang) || safeGet('dojo_tr_cache_' + lang);
       __trMemCache[lang] = raw ? JSON.parse(raw) : {};
     } catch (e) { __trMemCache[lang] = {}; }
+    if (UI_FAST_DICT[lang]) Object.assign(__trMemCache[lang], UI_FAST_DICT[lang]);
   }
   return __trMemCache[lang];
 }
@@ -7971,19 +9376,19 @@ function saveLangCache(lang) {
   try {
     const obj = __trMemCache[lang] || {};
     const keys = Object.keys(obj);
-    if (keys.length > 900) {
+    if (keys.length > 3000) {
       const trimmed = {};
-      keys.slice(-700).forEach(k => { trimmed[k] = obj[k]; });
+      keys.slice(-2400).forEach(k => { trimmed[k] = obj[k]; });
       __trMemCache[lang] = trimmed;
     }
-    safeSet('dojo_tr_cache_' + lang, JSON.stringify(__trMemCache[lang]));
+    safeSet('dojo_tr_cache_v2_' + lang, JSON.stringify(__trMemCache[lang]));
   } catch (e) {}
 }
 
 function shouldSkipTranslateText(txt) {
   const s = String(txt || '').trim();
   if (!s || s.length < 2) return true;
-  if (/^[\d\s.,:%+\-\/()×·•→←↑↓✕✓⚠★☆🔔🌐📍🔒⏰📋🎬🖼🎵📄💾☁✨🥋📚]+$/.test(s)) return true;
+  if (/^[\d\s.,:%+\-\/()×·•→←↑↓✕✓⚠★☆🔔🌐📍🔒⏰📋🎬🖼🎵📄💾☁✨🥋📚➤]+$/.test(s)) return true;
   if (/^https?:\/\//i.test(s) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return true;
   if (/^AIza|^sk-ant-|^DOJO_App_Storage/i.test(s)) return true;
   return false;
@@ -8000,40 +9405,33 @@ async function fetchGoogleTranslateBatch(texts, targetLang) {
   const full = data[0].map(seg => (seg && seg[0]) ? seg[0] : '').join('');
   const parts = full.split(/\s*\[\[\[\s*DOJOSEP\s*\]\]\]\s*/i);
   if (parts.length === texts.length) return parts.map(p => p.trim());
-  // Fallback: translate individually if delimiter shifted
-  const out = [];
-  for (let i = 0; i < texts.length; i++) {
+  // Parallel individual fallback if delimiter shifted
+  return await Promise.all(texts.map(async txt => {
     try {
-      const r2 = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=' + encodeURIComponent(targetLang) + '&dt=t&q=' + encodeURIComponent(texts[i]));
+      const r2 = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=' + encodeURIComponent(targetLang) + '&dt=t&q=' + encodeURIComponent(txt));
       const d2 = await r2.json();
-      out.push((Array.isArray(d2) && Array.isArray(d2[0])) ? d2[0].map(s => s[0] || '').join('').trim() : texts[i]);
-    } catch (e) { out.push(texts[i]); }
-  }
-  return out;
+      return (Array.isArray(d2) && Array.isArray(d2[0])) ? d2[0].map(s => s[0] || '').join('').trim() : txt;
+    } catch (e) { return txt; }
+  }));
 }
 
-async function translateAppDOM() {
-  const lang = (LOCALE && LOCALE.lang) ? LOCALE.lang : 'en';
-  if (!lang || lang === 'en') return;
-  const runId = ++__trRunId;
+async function translateRootsWithLang(roots, lang, getRunId, myRunId) {
+  if (!lang || lang === 'en' || !roots.length) return;
   const cache = getLangCache(lang);
-
-  const roots = ['app', 'notifRoot', 'aiDockRoot', 'lightboxRoot', 'liveNotifRoot']
-    .map(id => document.getElementById(id)).filter(Boolean);
-
+  const fastDict = UI_FAST_DICT[lang] || {};
   const textEntries = [];
   const placeholderEntries = [];
   const missingSet = new Set();
 
+  // Pass 1: SYNCHRONOUS 0ms instant application from pre-stored dictionary + localStorage cache
   roots.forEach(root => {
-    // Text nodes
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         const p = node.parentElement;
         if (!p) return NodeFilter.FILTER_REJECT;
         const tag = p.tagName;
-        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'TEXTAREA') return NodeFilter.FILTER_REJECT;
-        if (p.closest && (p.closest('.lang-tile') || p.closest('.art-tile-name') || p.closest('.locale-pill'))) return NodeFilter.FILTER_REJECT;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'TEXTAREA' || tag === 'OPTION') return NodeFilter.FILTER_REJECT;
+        if (p.closest && (p.closest('.lang-tile') || p.closest('.art-tile-name') || p.closest('.locale-pill') || p.closest('.vault-lang-select'))) return NodeFilter.FILTER_REJECT;
         return shouldSkipTranslateText(node.nodeValue) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
       }
     });
@@ -8043,19 +9441,20 @@ async function translateAppDOM() {
       const core = raw.trim();
       const lead = raw.slice(0, raw.indexOf(core));
       const trail = raw.slice(raw.indexOf(core) + core.length);
-      if (cache[core]) {
-        n.nodeValue = lead + cache[core] + trail;
+      const hit = fastDict[core] || cache[core];
+      if (hit) {
+        n.nodeValue = lead + hit + trail;
       } else {
         textEntries.push({ node: n, core, lead, trail });
         missingSet.add(core);
       }
     }
-    // Input / textarea placeholders
     root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
       const ph = (el.getAttribute('placeholder') || '').trim();
       if (shouldSkipTranslateText(ph)) return;
-      if (cache[ph]) {
-        el.setAttribute('placeholder', cache[ph]);
+      const hit = fastDict[ph] || cache[ph];
+      if (hit) {
+        el.setAttribute('placeholder', hit);
       } else {
         placeholderEntries.push({ el, ph });
         missingSet.add(ph);
@@ -8066,28 +9465,60 @@ async function translateAppDOM() {
   const missing = Array.from(missingSet);
   if (!missing.length) return;
 
-  // Batch into ~18 items per request for speed and reliability
-  const batchSize = 18;
-  for (let i = 0; i < missing.length; i += batchSize) {
-    if (runId !== __trRunId) return;
-    const chunk = missing.slice(i, i + batchSize);
+  // Pass 2: Parallel Google Translate batches (28 items/batch) & persist permanently to localStorage
+  const batchSize = 28;
+  const chunks = [];
+  for (let i = 0; i < missing.length; i += batchSize) chunks.push(missing.slice(i, i + batchSize));
+
+  await Promise.all(chunks.map(async chunk => {
     try {
       const translated = await fetchGoogleTranslateBatch(chunk, lang);
-      if (runId !== __trRunId) return;
+      if (getRunId() !== myRunId) return;
       if (translated && translated.length === chunk.length) {
         chunk.forEach((orig, idx) => {
           if (translated[idx]) cache[orig] = translated[idx];
         });
-        saveLangCache(lang);
-        textEntries.forEach(e => {
-          if (cache[e.core] && e.node.parentNode) e.node.nodeValue = e.lead + cache[e.core] + e.trail;
-        });
-        placeholderEntries.forEach(e => {
-          if (cache[e.ph] && e.el.isConnected) e.el.setAttribute('placeholder', cache[e.ph]);
-        });
       }
     } catch (e) {}
+  }));
+
+  if (getRunId() !== myRunId) return;
+  saveLangCache(lang);
+  textEntries.forEach(e => {
+    const hit = fastDict[e.core] || cache[e.core];
+    if (hit && e.node.parentNode) e.node.nodeValue = e.lead + hit + e.trail;
+  });
+  placeholderEntries.forEach(e => {
+    const hit = fastDict[e.ph] || cache[e.ph];
+    if (hit && e.el.isConnected) e.el.setAttribute('placeholder', hit);
+  });
+}
+
+// Translates ONLY the main Web App (never touches Knowledge Vault modal!)
+async function translateAppDOM() {
+  const lang = (LOCALE && LOCALE.lang) ? LOCALE.lang : 'en';
+  if (!lang || lang === 'en') return;
+  const runId = ++__trAppRunId;
+  const roots = ['app', 'notifRoot', 'aiDockRoot', 'liveNotifRoot']
+    .map(id => document.getElementById(id)).filter(Boolean);
+  await translateRootsWithLang(roots, lang, () => __trAppRunId, runId);
+}
+
+// Translates ONLY the Knowledge Vault / Daily Gift modal using its independent VAULT_LANG
+async function translateVaultDOM() {
+  const root = document.getElementById('lightboxRoot');
+  if (!root) return;
+  const modal = root.querySelector('.vault-modal');
+  const lang = VAULT_LANG || 'en';
+  const opt = LANG_OPTIONS.find(x => x.code === lang);
+  if (modal) {
+    modal.setAttribute('dir', (opt && opt.rtl) ? 'rtl' : 'ltr');
+    modal.setAttribute('lang', lang);
   }
+  applyLocaleFont(lang);
+  if (lang === 'en') return;
+  const runId = ++__trVaultRunId;
+  await translateRootsWithLang([root], lang, () => __trVaultRunId, runId);
 }
 
 // === DAILY MARTIAL ARTS KNOWLEDGE LEARNING SYSTEM (REFRESHES DAILY AT 4:00 AM) ===
@@ -8221,17 +9652,30 @@ function maybeShowDailyWisdomPopup() {
   openDailyWisdomModal(entry);
 }
 
+function renderVaultLangSelectHtml(isDailyPopup) {
+  return '<select class="vault-lang-select" aria-label="Knowledge Vault Language" onchange="changeVaultLanguage(this.value,' + (isDailyPopup ? 'true' : 'false') + ')">' +
+    LANG_OPTIONS.map(l =>
+      '<option value="' + esc(l.code) + '"' + (VAULT_LANG === l.code ? ' selected' : '') + '>🌐 ' + esc(l.native) + ' (' + esc(l.code.toUpperCase()) + ')</option>'
+    ).join('') +
+  '</select>';
+}
+
+let __lastDailyEntry = null;
 function openDailyWisdomModal(entry) {
   const acct = S();
   if (!acct || !entry) return;
+  __lastDailyEntry = entry;
   const root = document.getElementById('lightboxRoot');
   if (!root) return;
   root.innerHTML =
     '<div class="lightbox-bg" onclick="closeDailyWisdomModal()">' +
       '<div class="vault-modal daily-big" onclick="event.stopPropagation()">' +
-        '<div class="flex-between mb-12" style="gap:10px">' +
+        '<div class="flex-between mb-12" style="gap:10px;flex-wrap:wrap">' +
           '<span class="vault-pill">🎁 Today\'s Daily Gift · ' + esc(entry.art) + '</span>' +
-          '<button type="button" class="btn ghost xs" onclick="closeDailyWisdomModal()">✕</button>' +
+          '<div class="inline-row" style="gap:6px">' +
+            renderVaultLangSelectHtml(true) +
+            '<button type="button" class="btn ghost xs" onclick="closeDailyWisdomModal()">✕</button>' +
+          '</div>' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">' +
           emb(acct.teacher.glyph, acct.teacher.art, 50, acct.teacher.customLogo) +
@@ -8250,7 +9694,7 @@ function openDailyWisdomModal(entry) {
         '</div>' +
       '</div>' +
     '</div>';
-  translateAppDOM();
+  translateVaultDOM();
 }
 
 function closeDailyWisdomModal() {
@@ -8272,7 +9716,12 @@ function speakWisdomEntry(dayKey) {
   const item = (acct.wisdomArchive || []).find(x => x.dayKey === dayKey);
   if (!item) return;
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(item.title + '. ' + item.points.join(' '));
+  const lang = VAULT_LANG || 'en';
+  const cache = (lang !== 'en') ? getLangCache(lang) : {};
+  const spokenTitle = cache[item.title] || item.title;
+  const spokenPoints = item.points.map(p => cache[p] || p).join(' ');
+  const u = new SpeechSynthesisUtterance(spokenTitle + '. ' + spokenPoints);
+  u.lang = lang;
   u.rate = 0.98;
   window.speechSynthesis.speak(u);
   toast('Reading daily wisdom aloud...');
@@ -8288,6 +9737,18 @@ function askAiAboutWisdom(title, term) {
   }, 120);
 }
 
+function changeVaultLanguage(code, isDailyPopup) {
+  if (!code) return;
+  saveVaultLang(code);
+  // Strictly re-render & translate ONLY the Knowledge Vault modal — main app language stays untouched!
+  if (isDailyPopup && __lastDailyEntry) {
+    openDailyWisdomModal(__lastDailyEntry);
+  } else {
+    openWisdomVaultModal();
+  }
+  const opt = LANG_OPTIONS.find(x => x.code === code);
+  toast('Knowledge Vault language: ' + (opt ? opt.native : code.toUpperCase()));
+}
 
 function openWisdomVaultModal() {
   const acct = S(); if (!acct || !me) return;
@@ -8297,14 +9758,17 @@ function openWisdomVaultModal() {
   root.innerHTML =
     '<div class="lightbox-bg" onclick="closeDailyWisdomModal()">' +
       '<div class="vault-modal" style="width:min(740px,95vw)" onclick="event.stopPropagation()">' +
-        '<div class="flex-between mb-12">' +
+        '<div class="flex-between mb-12" style="gap:10px;flex-wrap:wrap">' +
           '<strong style="font-family:var(--font-display);font-size:18px;color:var(--gold)">' + esc(acct.teacher.art) + ' Knowledge Vault</strong>' +
-          '<button type="button" class="btn ghost xs" onclick="closeDailyWisdomModal()">✕ Close</button>' +
+          '<div class="inline-row" style="gap:8px">' +
+            renderVaultLangSelectHtml(false) +
+            '<button type="button" class="btn ghost xs" onclick="closeDailyWisdomModal()">✕ Close</button>' +
+          '</div>' +
         '</div>' +
         renderWisdomTab(acct) +
       '</div>' +
     '</div>';
-  translateAppDOM();
+  translateVaultDOM();
 }
 
 function renderWisdomTab(acct) {
@@ -8448,30 +9912,268 @@ function applyLocaleFont(lang) {
   document.documentElement.style.setProperty('--font-display', cfg.display);
 }
 
+
+const PLATFORM_LOGOS = {"android": "data:image/jpeg;base64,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", "ios": "data:image/jpeg;base64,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", "windows": "data:image/jpeg;base64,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", "linux": "data:image/jpeg;base64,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", "macos": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCABgAGADASIAAhEBAxEB/8QAGwABAQEAAwEBAAAAAAAAAAAAAAIIAwUHBgn/xAA4EAABAwQBAwMCAQgLAAAAAAABAAIDBAUGEQcIEiETIjEJQRUUFxkyM2HS1CMkNVJYYnF1kZOV/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAEC/8QAFhEBAQEAAAAAAAAAAAAAAAAAABEB/9oADAMBAAIRAxEAPwD8zERFsEREBERAREQEREBERARFQ+FBKK0UohFaJRCK0SiEVolEIqPwpVBc9NST1Ql9CCWb0o3Syekwu7GN/We7Q8NH3J8BcC1X9PTMTx3nHKeVC3U13Nl47u1f+H1o3DUhklOTE/8AyuGwf9fg/CaMroti8l9NWHdQWGV/KnTjFK9tMPWyLjR5Br7O87Ln0zR+0hPkhrd+P1Pgxt8I4D6dM16jsx/AMSt4cyDT7jdavcdHbYvvJPJrx4B0we52joeCRkeZxxPlJDGOeWtLyGtJ00fJOvsPufgKV+kfGN94a4rtfJ3EfF9MzOL27Ar/AFORciVDW/1qWGkdqmowNgQhzvOj2ntHmQ+4ZjxfoyuvImW4Vj+A5nj+cPvFpju14r7a5wpsbjOu/wDLHk+CNnQ8PcWuHaPBQZ8jpppYZZWQyPihDTJI1hLY+46b3EeG7Pgb+T4C41u6fqx4i6ZJYeJOPsStfJHHTyafOL7dGtNRkshHa40532tZEdlm9tJGm6/aO+A5U6ObFPUY7nvGeX0tbwdkdZHBJkVwLnvxdz3AGK4NHua1hIAededB5Gw9wZPc4NBLiGgfJJ0FfY7+67/graGBW7CujPCMj5Jmp7By/lFRkc2NYbVSxufagynhZLU1/Yd9xDpBGNHYLfa7RLlf6WnmL7Y9gf8A4038wgxW5jg0ktIH7wVxrUXNH1D+SudONLxg+QWfEqW0XT0fXmtltkhqG+lMyZva8zOA90bQfB8EhZdWsBaG6P3tZSc79zg3fFd8A2db91Os8rkjlfGHdj3M7mlru1xHcD8g6+R+5NH0nHnJOUcS5ZS5Nh97qsfvtKHNirKUjfa4ac1zSC17T92uBB0PHhey8r9a2T57xjR8f49a6bBMamYZ7+y2Tvlqb/XPPdPUVU7tPcHu9xYSdk+5zgABnVFkaf8Ap549Fl/NOTY/Ncae0R3bB77bzX1WvSphJA1hkdsj2tBLj5Hhp8hfdZH1ccdcFU9LxZxRicWW8a295ffLjX1bqaTLqwADvnexpc6lBB1F4bIAAf6PbX4ojlfEXFj3MLmlhLHEbaRog6+xHgj7qUG3P0jmJ/4YONP+iP8All32O/VVo8Yoa+22zp/wu12m5DsuFFbp/Qjq2a7XNkY2ANftpI9wPg6+FgVEH6j3jpk4w6sele2/mVyylsTbdkNRcrbZMgm9MW2erjY2e2Skbc3bmB8TtO2PA7mnuGfj9J3qDB/srHj+/wDGm/wLH0dXPFBLBHPKyGVzXyRNeQ17m77CQDoluzon42dfK7AZbfgNC+3YD/cJv40Hv/MH09uYuDuOrvm+VW+zQWG1+j+UyUl0bNIPUmZCzTA0b98jfv8AGys0Ls6zIrvX074Kq7XCqgfruinrJZGO0djbXOIPkArrFrAVD4UogtFCKQWihEgtFCJBaKESCj8KURUERFQREQEREBERAREQEREH/9k="};
+
+// === SMART CROSS-PLATFORM DOWNLOAD & INSTALL CENTER (ANDROID, iOS, WINDOWS, LINUX, macOS) ===
+let dlPlatformTab = '';
+
+function detectUserOS() {
+  const ua = (navigator.userAgent || '').toLowerCase();
+  if (/iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  if (/android/.test(ua)) return 'android';
+  if (/win/.test(ua)) return 'windows';
+  if (/mac/.test(ua)) return 'macos';
+  if (/linux|x11|cros/.test(ua)) return 'linux';
+  return 'android';
+}
+
+function isRunningStandalone() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+}
+
+async function triggerNativeInstall() {
+  if (!deferredPrompt) {
+    openDownloadCenter();
+    return;
+  }
+  try {
+    deferredPrompt.prompt();
+    const res = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (res && res.outcome === 'accepted') {
+      toast('DOJO App is installing on your device!');
+      closeDailyWisdomModal();
+    }
+    R();
+  } catch (e) {
+    openDownloadCenter();
+  }
+}
+
+function downloadPortableOfflineCopy() {
+  try {
+    const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'DOJO-App.html';
+    a.click();
+    setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 3000);
+    toast('Downloaded portable DOJO-App.html!');
+  } catch (e) {
+    toast('Could not export offline file');
+  }
+}
+
+function openDownloadCenter(tabOverride) {
+  dlPlatformTab = tabOverride || dlPlatformTab || detectUserOS();
+  const root = document.getElementById('lightboxRoot');
+  if (!root) return;
+  const detected = detectUserOS();
+  const installed = isRunningStandalone();
+
+  const plats = [
+    { id: 'android', label: 'Android' },
+    { id: 'ios', label: 'iOS / iPad' },
+    { id: 'windows', label: 'Windows' },
+    { id: 'linux', label: 'Linux' },
+    { id: 'macos', label: 'macOS' }
+  ];
+
+  const guides = {
+    android: {
+      title: 'Install DOJO App on Android',
+      steps: [
+        'Open <strong>dojo-martial-arts-attendance.vercel.app</strong> in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> (if you opened this link inside WhatsApp or Instagram, tap ⋮ → <em>Open in Chrome</em> first).',
+        'Tap <strong>⬇ Install App Now</strong> below — or tap the browser <strong>⋮ Menu → Install app</strong> (or <em>Add to Home screen</em>).',
+        'DOJO installs with your custom martial arts crest icon, full-screen app mode, and automatic free updates!'
+      ],
+      showNative: true
+    },
+    ios: {
+      title: 'Install DOJO App on iPhone & iPad (iOS)',
+      steps: [
+        'Open <strong>dojo-martial-arts-attendance.vercel.app</strong> in Apple <strong>Safari</strong> (iOS requires Safari to install apps to your Home Screen).',
+        'Tap the <strong>Share (↑)</strong> button at the bottom of Safari (or top-right on iPad).',
+        'Scroll down and tap <strong>Add to Home Screen</strong> → tap <strong>Add</strong> in the top-right corner.'
+      ],
+      showNative: false
+    },
+    windows: {
+      title: 'Install DOJO Desktop App on Windows',
+      steps: [
+        'Open DOJO in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>.',
+        'Click <strong>⬇ Install App Now</strong> below — or click the <strong>Install App (⊕)</strong> icon on the right side of your browser address bar.',
+        'DOJO installs as a real Windows app in your Start Menu, Taskbar, and Desktop with automatic updates!'
+      ],
+      showNative: true
+    },
+    linux: {
+      title: 'Install DOJO Desktop App on Linux',
+      steps: [
+        'Open DOJO in <strong>Chrome, Chromium, Brave, or Edge</strong> on Ubuntu, Fedora, Mint, or Arch.',
+        'Click <strong>⬇ Install App Now</strong> below — or click the <strong>Install (⊕)</strong> icon in the address bar (or Menu → <em>Save and share → Install DOJO</em>).',
+        'DOJO creates a native Linux application launcher entry and updates automatically.'
+      ],
+      showNative: true
+    },
+    macos: {
+      title: 'Install DOJO App on macOS',
+      steps: [
+        '<strong>In Chrome / Edge:</strong> Click <strong>⬇ Install App Now</strong> below or the <strong>Install (⊕)</strong> icon in the address bar.',
+        '<strong>In Safari (macOS Sonoma+):</strong> Click <strong>File → Add to Dock…</strong> in the top menu bar.',
+        'DOJO launches in its own dedicated macOS app window from your Dock and Launchpad.'
+      ],
+      showNative: true
+    }
+  };
+
+  const g = guides[dlPlatformTab] || guides.android;
+  root.innerHTML =
+    '<div class="lightbox-bg" onclick="closeDailyWisdomModal()">' +
+      '<div class="vault-modal" style="width:min(580px,95vw)" onclick="event.stopPropagation()">' +
+        '<div class="flex-between mb-8">' +
+          '<div>' +
+            '<div style="font-family:var(--font-display);font-size:19px;font-weight:800">Download &amp; Install DOJO App</div>' +
+            '<div class="small muted">Detected device: <strong style="color:var(--gold)">' + esc(detected.toUpperCase()) + '</strong>' + (installed ? ' · ✓ Already Installed' : ' · Free on all platforms') + '</div>' +
+          '</div>' +
+          '<button type="button" class="btn ghost xs" onclick="closeDailyWisdomModal()">✕</button>' +
+        '</div>' +
+        '<div class="dl-plat-grid">' +
+          plats.map(p =>
+            '<button type="button" class="dl-plat-btn' + (dlPlatformTab === p.id ? ' on' : '') + '" onclick="openDownloadCenter(\'' + p.id + '\')">' +
+              '<img class="dl-plat-icon" src="' + PLATFORM_LOGOS[p.id] + '" alt="' + p.label + '">' +
+              '<div>' + p.label + (p.id === detected ? ' •' : '') + '</div>' +
+            '</button>'
+          ).join('') +
+        '</div>' +
+        '<div style="font-weight:800;font-size:14.5px;margin-bottom:8px;color:var(--gold)">' + esc(g.title) + '</div>' +
+        '<div class="dl-step-list">' +
+          g.steps.map((s, idx) => '<div style="margin-bottom:6px"><strong>' + (idx + 1) + '.</strong> ' + s + '</div>').join('') +
+        '</div>' +
+        '<div class="inline-row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">' +
+          (g.showNative && deferredPrompt
+            ? '<button type="button" class="btn primary sm" onclick="triggerNativeInstall()">⬇ Install App Now (1-Click)</button>'
+            : '<button type="button" class="btn secondary sm" onclick="downloadPortableOfflineCopy()">⬇ Download Offline Copy (.html)</button>') +
+          '<button type="button" class="btn ghost sm" onclick="closeDailyWisdomModal()">Done</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  translateAppDOM();
+}
+
+
+let mobileMenuOpen = false;
+function toggleMobileMenu(force) {
+  mobileMenuOpen = typeof force === 'boolean' ? force : !mobileMenuOpen;
+  R();
+}
+function navSelectTab(tId) {
+  tab = tId;
+  stuErr = '';
+  mobileMenuOpen = false;
+  R();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderLoggedShell(acct, tabs, bodyHtml) {
+  const isSensei = me && me.role === 't';
+  const roleLbl = isSensei
+    ? ('Sensei · ' + acct.teacher.name)
+    : ('Student · ' + ((acct.students.find(x => x.id === me.id) || {}).name || ''));
+  const activeTabObj = tabs.find(t => t[0] === tab) || tabs[0];
+  const activeTitle = activeTabObj ? activeTabObj[1] : (acct.teacher.dojo || 'DOJO');
+  const unreadNf = getUnreadNotifCount(acct);
+  const unreadWis = hasUnreadDailyWisdom(acct);
+
+  const mobileBar =
+    '<div class="mobile-appbar">' +
+      '<div class="mob-left">' +
+        '<button type="button" class="mob-menu-btn" onclick="toggleMobileMenu(true)" aria-label="Open Navigation Menu">☰</button>' +
+        emb(acct.teacher.glyph, acct.teacher.art, 34, acct.teacher.customLogo) +
+        '<div class="mob-title-wrap">' +
+          '<div class="mob-page-title">' + esc(activeTitle) + '</div>' +
+          '<div class="mob-dojo-sub">' + esc(acct.teacher.dojo || 'DOJO') + ' · ' + esc(acct.teacher.art) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mob-right">' +
+        '<button type="button" class="gift-btn" style="width:34px;height:34px;font-size:16px" onclick="openWisdomVaultModal()" title="Daily Knowledge Gift">🎁' + (unreadWis ? '<span class="notif-badge">1</span>' : '') + '</button>' +
+        '<button type="button" class="notif-btn" style="width:34px;height:34px;font-size:15px" onclick="toggleNotifPanel()" title="Notifications">🔔' + (unreadNf ? '<span class="notif-badge">' + unreadNf + '</span>' : '') + '</button>' +
+      '</div>' +
+    '</div>';
+
+  const sidebar =
+    '<div class="side-drawer-bg' + (mobileMenuOpen ? ' open' : '') + '" onclick="toggleMobileMenu(false)"></div>' +
+    '<aside class="dojo-sidebar' + (mobileMenuOpen ? ' open' : '') + '">' +
+      '<div class="side-brand" onclick="navSelectTab(\'' + (isSensei ? 'att' : 'home') + '\')">' +
+        emb(acct.teacher.glyph, acct.teacher.art, 42, acct.teacher.customLogo) +
+        '<div class="brand-text" style="flex:1">' +
+          '<div class="brand-title">' + esc(acct.teacher.dojo || 'DOJO') + '</div>' +
+          '<div class="brand-sub">' + esc(acct.teacher.art + ' · ' + roleLbl) + '</div>' +
+        '</div>' +
+        '<button type="button" class="btn ghost xs side-close-mob" onclick="event.stopPropagation();toggleMobileMenu(false)">✕</button>' +
+      '</div>' +
+      '<nav class="side-nav">' +
+        tabs.map(t =>
+          '<button type="button" class="side-nav-btn' + (tab === t[0] ? ' active' : '') + '" onclick="navSelectTab(\'' + t[0] + '\')">' +
+            '<span>' + esc(t[1]) + '</span>' +
+            (t[2] !== '' && t[2] != null ? '<span class="badge-count">' + t[2] + '</span>' : '') +
+          '</button>'
+        ).join('') +
+      '</nav>' +
+      '<div class="side-foot">' +
+        '<div class="side-tools-row">' +
+          '<button type="button" class="notif-btn" onclick="toggleThemeMode()" title="Switch Light / Dark Mode">' + (isLightMode() ? '🌙' : '☀️') + '</button>' +
+          '<button type="button" class="locale-pill" onclick="toggleMobileMenu(false);openLocaleSetup()" title="Language &amp; Location">🌐 ' + esc(LOCALE.lang.toUpperCase()) + (LOCALE.countryCode ? ' · ' + esc(LOCALE.countryCode) : '') + '</button>' +
+          '<button type="button" class="gift-btn" style="width:36px;height:36px" onclick="toggleMobileMenu(false);openWisdomVaultModal()" title="Daily Knowledge Gift">🎁' + (unreadWis ? '<span class="notif-badge">1</span>' : '') + '</button>' +
+          '<button type="button" class="notif-btn" onclick="toggleMobileMenu(false);toggleNotifPanel()" title="Notifications">🔔' + (unreadNf ? '<span class="notif-badge">' + unreadNf + '</span>' : '') + '</button>' +
+        '</div>' +
+        '<button type="button" class="cloud-pill" style="justify-content:center;padding:7px 10px" onclick="syncFromDojoDrive(false)">' + (cloudSyncing ? '☁ Syncing...' : '☁ Drive Sync') + '</button>' +
+        '<button type="button" class="btn ghost sm" style="width:100%" onclick="signOut()">Leave Dojo</button>' +
+      '</div>' +
+    '</aside>';
+
+  const desktopChrome =
+    '<div class="desktop-only-chrome">' +
+      renderHeader() +
+      '<nav class="nav-tabs">' +
+        tabs.map(t =>
+          '<button type="button" class="nav-tab' + (tab === t[0] ? ' active' : '') + '" onclick="navSelectTab(\'' + t[0] + '\')">' +
+            esc(t[1]) + (t[2] !== '' && t[2] != null ? ' <span class="badge-count">' + t[2] + '</span>' : '') +
+          '</button>'
+        ).join('') +
+      '</nav>' +
+    '</div>';
+
+  return desktopChrome + mobileBar + sidebar + '<main class="dojo-main">' + bodyHtml + '</main>';
+}
+
 // === MASTER RENDER ===
 function R() {
   applyLocaleDir();
-  let html = renderHeader();
+  const appEl = document.getElementById('app');
   if (!LOCALE.configured || localeModalOpen) {
-    html += renderLocaleSetup();
-    document.getElementById('app').innerHTML = html;
+    if (appEl) appEl.classList.remove('shell-active');
+    appEl.innerHTML = renderHeader() + renderLocaleSetup();
     renderAiDock();
     renderNotifPanel();
     translateAppDOM();
     return;
   }
   if (!me) {
+    if (appEl) appEl.classList.remove('shell-active');
+    let html = renderHeader();
     if (mode === 'ta') html += renderArtPicker();
     else if (mode === 'tr') html += renderSenseiRegister();
     else if (mode === 't') html += renderSenseiLogin();
     else if (mode === 's') html += renderStudentLogin();
     else html += renderHome();
-  } else if (me.role === 't') {
-    html += renderSenseiDash();
+    appEl.innerHTML = html;
   } else {
-    html += renderStudentDash();
+    if (appEl) appEl.classList.add('shell-active');
+    appEl.innerHTML = (me.role === 't') ? renderSenseiDash() : renderStudentDash();
   }
-  document.getElementById('app').innerHTML = html;
   renderAiDock();
   renderNotifPanel();
   translateAppDOM();
@@ -8577,6 +10279,19 @@ if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || wi
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
+
+
+// Live Presence Heartbeat (every 25s) & Cross-Tab Real-Time Sync
+setInterval(() => {
+  if (me && document.visibilityState === 'visible') {
+    touchPresence(false);
+    if (tab === 'chat') R();
+  }
+}, 25000);
+window.addEventListener('beforeunload', () => { touchPresence(true); });
+window.addEventListener('storage', e => {
+  if (e && e.key === PRESENCE_KEY && tab === 'chat') R();
+});
 
 </script>
 </body>
