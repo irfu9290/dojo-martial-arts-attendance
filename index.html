@@ -3196,6 +3196,17 @@ html[data-theme="light"] .emblem-studio { background:rgba(255,250,242,0.96); bor
   .emblem-preview-col { flex-direction:row; justify-content:center; }
 }
 
+
+/* === INDIVIDUAL STUDENT REPORT STUDIO === */
+.stu-rep-hero { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:16px; border-radius:16px; background:linear-gradient(135deg, rgba(224,179,84,0.12), rgba(220,38,38,0.08)); border:1px solid rgba(224,179,84,0.38); margin-bottom:14px; }
+html[data-theme="light"] .stu-rep-hero { background:linear-gradient(135deg, rgba(224,179,84,0.18), rgba(220,38,38,0.06)); border-color:rgba(180,83,9,0.32); }
+.stu-rep-id { display:flex; align-items:center; gap:12px; min-width:0; }
+.stu-rep-av { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:800; font-size:18px; color:#fff; background:linear-gradient(135deg, #b91c1c, #7f1d1d); border:2px solid rgba(224,179,84,0.65); flex-shrink:0; box-shadow:0 4px 14px rgba(0,0,0,0.3); }
+.stu-rep-select { background:rgba(16,13,22,0.85); color:var(--text); border:1px solid rgba(224,179,84,0.4); border-radius:10px; padding:6px 10px; font-size:12.5px; font-weight:700; cursor:pointer; max-width:210px; }
+html[data-theme="light"] .stu-rep-select { background:#fffaf2; color:#2b1d14; border-color:rgba(180,83,9,0.35); }
+.ana-stu-link { background:none; border:none; padding:0; color:var(--text); font:inherit; font-weight:700; cursor:pointer; text-align:left; }
+.ana-stu-link:hover { color:var(--gold); text-decoration:underline; }
+
 </style>
 </head>
 <body>
@@ -4337,6 +4348,123 @@ let anaFrom = '';
 let anaTo = '';
 let anaFilter = 'all'; // 'all' | 'elig' | 'risk' | 'med'
 let anaSearch = '';
+let stuRepLogFilter = 'all'; // 'all' | 'P' | 'O' | 'L' | 'A' | 'M' | 'X'
+
+function openStudentReport(stuId) {
+  detailStuId = stuId || null;
+  stuRepLogFilter = 'all';
+  tab = 'ana';
+  mobileMenuOpen = false;
+  R();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderStudentReportStudio(acct, stuId) {
+  const stu = (acct.students || []).find(x => x.id === stuId);
+  if (!stu) return '';
+  const ds = calcStats(acct, stu.id);
+  const bc = beltColor(stu.belt);
+
+  // Build student's own monthly attendance trend for the academic year
+  const b = ayBounds(acct);
+  const mMap = {};
+  Object.keys(acct.att || {}).sort().forEach(dsDate => {
+    if (dsDate < b.start || dsDate >= b.end) return;
+    const st = (acct.att[dsDate] || {})[stu.id];
+    if (!st) return;
+    const ym = dsDate.slice(0, 7);
+    if (!mMap[ym]) mMap[ym] = { ym, total: 0, att: 0 };
+    mMap[ym].total++;
+    if (st === 'P' || st === 'O') mMap[ym].att++;
+  });
+  const stuMonths = Object.values(mMap).sort((a, b2) => a.ym.localeCompare(b2.ym)).map(m => {
+    const p = m.ym.split('-');
+    return { lbl: MN[Number(p[1]) - 1] + ' ' + p[0].slice(2), pct: m.total ? Math.round((m.att * 100) / m.total) : 0, classes: m.total };
+  });
+
+  const filteredHist = stuRepLogFilter === 'all' ? ds.history : ds.history.filter(h => h.st === stuRepLogFilter);
+
+  return '<div class="card" style="border-color:rgba(224,179,84,0.48)">' +
+    '<div class="stu-rep-hero">' +
+      '<div class="stu-rep-id">' +
+        '<div class="stu-rep-av">' + esc(userInitials(stu.name)) + '</div>' +
+        '<div style="min-width:0">' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+            '<strong style="font-family:var(--font-display);font-size:19px">' + esc(stu.name) + '</strong>' +
+            '<span class="belt-pill"><span class="belt-swatch" style="background:' + bc + '"></span>' + esc(stu.belt || 'White') + ' Belt</span>' +
+          '</div>' +
+          '<div class="small muted" style="margin-top:3px">' +
+            'Academic Year: ' + esc(ds.ay) + ' · ' + ds.cd + ' classes held' +
+            (stu.place ? ' · ' + esc(stu.place) : '') +
+            (stu.em ? ' · ' + esc(stu.em) : '') +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="inline-row" style="gap:7px;flex-wrap:wrap">' +
+        '<select class="stu-rep-select" aria-label="Switch Student" onchange="openStudentReport(this.value)">' +
+          (acct.students || []).map(s => '<option value="' + s.id + '"' + (s.id === stu.id ? ' selected' : '') + '>' + esc(s.name) + ' (' + esc(s.belt || 'White') + ')</option>').join('') +
+        '</select>' +
+        '<button type="button" class="btn primary sm" onclick="exportAttendanceAnalyticsPdf(\'student\',\'' + stu.id + '\')">📄 Download PDF</button>' +
+        (stu.em ? '<button type="button" class="btn secondary sm" ' + (busy ? 'disabled' : '') + ' onclick="emailStuAttendanceReport(\'' + stu.id + '\')">✉ Email Student</button>' : '') +
+        '<button type="button" class="btn ghost sm" onclick="detailStuId=null;R()">← Class Overview</button>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="otp-panel mb-12" style="border-color:' + (ds.eligible ? 'rgba(34,197,94,0.45)' : 'rgba(245,158,11,0.45)') + '">' +
+      '<div class="flex-between" style="flex-wrap:wrap;gap:8px">' +
+        '<div>' +
+          '<div style="font-weight:800;font-size:15px;color:' + (ds.eligible ? '#4ade80' : '#fbbf24') + '">' + (ds.eligible ? '✓ Belt Test Eligible' : '⚠ Not Yet Eligible for Belt Tests') + '</div>' +
+          '<div class="small" style="margin-top:3px">' + esc(testEligText(ds)) + '</div>' +
+        '</div>' +
+        '<span class="pct-pill ' + pctClass(ds.pct, acct) + '" style="font-size:14.5px">' + ds.pct + '% / ' + ds.testMinPct + '% min</span>' +
+      '</div>' +
+      '<div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:' + Math.min(100, ds.pct) + '%"></div></div>' +
+    '</div>' +
+
+    '<div class="kpi-strip">' +
+      ['P', 'O', 'L', 'A', 'M', 'X'].map(k =>
+        '<div class="kpi-box"><div class="kpi-val" style="color:' + ST_META[k].color + '">' + ds.o[k] + '</div><div class="kpi-lbl">' + ST_META[k].label + '</div></div>'
+      ).join('') +
+    '</div>' +
+
+    '<div class="small muted mb-12">Medical Leave Allowance (' + ds.medPct + '%): <strong style="color:var(--text)">' + ds.o.M + ' / ' + ds.al + '</strong> used (' + ds.mp + '%)' +
+      (ds.ex > 0 ? ' · <span style="color:var(--crimson-bright);font-weight:700">' + ds.ex + ' excess medical day(s) counted in denominator</span>' : ' · <span style="color:#4ade80">Within allowed limit</span>') +
+    '</div>' +
+
+    (stuMonths.length ? (
+      '<div style="margin-bottom:16px">' +
+        '<div style="font-weight:700;font-size:13.5px;margin-bottom:4px">' + esc(stu.name) + '\'s Monthly Attendance Trend</div>' +
+        '<div class="ana-bars">' +
+          stuMonths.map(m =>
+            '<div class="ana-bar-col" title="' + esc(m.lbl) + ': ' + m.pct + '% (' + m.classes + ' classes)">' +
+              '<div class="ana-bar-pct">' + m.pct + '%</div>' +
+              '<div class="ana-bar-track"><div class="ana-bar-fill" style="height:' + Math.max(6, m.pct) + '%"></div></div>' +
+              '<div class="ana-bar-lbl">' + esc(m.lbl) + '</div>' +
+            '</div>'
+          ).join('') +
+        '</div>' +
+      '</div>'
+    ) : '') +
+
+    '<div class="flex-between mb-12" style="gap:8px;flex-wrap:wrap">' +
+      '<div style="font-weight:700;font-size:14px">Date-by-Date Attendance Log (' + filteredHist.length + ')</div>' +
+      '<div class="inline-row" style="gap:5px;flex-wrap:wrap">' +
+        '<button type="button" class="pill-btn' + (stuRepLogFilter === 'all' ? ' active' : '') + '" onclick="stuRepLogFilter=\'all\';R()">All (' + ds.history.length + ')</button>' +
+        ['P', 'L', 'A', 'M', 'O', 'X'].map(k =>
+          '<button type="button" class="pill-btn' + (stuRepLogFilter === k ? ' active' : '') + '" onclick="stuRepLogFilter=\'' + k + '\';R()">' + ST_META[k].label + ' (' + ds.o[k] + ')</button>'
+        ).join('') +
+      '</div>' +
+    '</div>' +
+    '<div style="max-height:320px;overflow-y:auto;padding-right:4px">' +
+      (filteredHist.length ? filteredHist.map(h =>
+        '<div class="history-row">' +
+          '<div><strong>' + fmtDate(h.d) + '</strong>' + (h.rem ? '<div class="small muted">' + esc(h.rem) + '</div>' : '') + '</div>' +
+          '<span class="belt-pill" style="border-color:' + ST_META[h.st].color + ';color:' + ST_META[h.st].color + '">' + ST_META[h.st].label + '</span>' +
+        '</div>'
+      ).join('') : '<div class="empty" style="padding:16px">No attendance records match this filter yet.</div>') +
+    '</div>' +
+  '</div>';
+}
 
 function computeAnalyticsData(acct) {
   const b = ayBounds(acct);
@@ -4436,11 +4564,13 @@ function renderAnalyticsTab(acct) {
     return true;
   });
 
-  return '<div class="card">' +
+  const stuStudioHtml = detailStuId ? renderStudentReportStudio(acct, detailStuId) : '';
+  return stuStudioHtml +
+  '<div class="card">' +
     '<div class="flex-between mb-12" style="gap:12px;flex-wrap:wrap">' +
       '<div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
-          '<div class="section-title">Attendance Analytic Report</div>' +
+          '<div class="section-title">Attendance Reports</div>' +
           '<span class="ana-status-pill ' + (data.isCompleted ? 'done' : 'prog') + '">' +
             (data.isCompleted ? '✓ Annual Year Complete' : '● In-Progress (Live Auto-Sync)') +
           '</span>' +
@@ -4517,11 +4647,11 @@ function renderAnalyticsTab(acct) {
 
     (filteredRows.length ? (
       '<div class="ana-table-wrap"><table class="ana-table">' +
-        '<thead><tr><th>Student</th><th>Belt</th><th>Present</th><th>Late</th><th>Absent</th><th>Medical</th><th>Official</th><th>Excused</th><th>Attendance %</th><th>Belt Test Status</th><th>PDF</th></tr></thead>' +
+        '<thead><tr><th>Student</th><th>Belt</th><th>Present</th><th>Late</th><th>Absent</th><th>Medical</th><th>Official</th><th>Excused</th><th>Attendance %</th><th>Belt Test Status</th><th>Actions</th></tr></thead>' +
         '<tbody>' +
           filteredRows.map(r =>
             '<tr>' +
-              '<td><strong>' + esc(r.stu.name) + '</strong></td>' +
+              '<td><button type="button" class="ana-stu-link" onclick="openStudentReport(\'' + r.stu.id + '\')">' + esc(r.stu.name) + '</button></td>' +
               '<td>' + esc(r.stu.belt || 'White') + '</td>' +
               '<td style="color:#4ade80;font-weight:700">' + r.o.P + '</td>' +
               '<td style="color:#fbbf24">' + r.o.L + '</td>' +
@@ -4531,7 +4661,10 @@ function renderAnalyticsTab(acct) {
               '<td class="muted">' + r.o.X + '</td>' +
               '<td><strong class="' + pctClass(r.pct, acct) + '">' + r.pct + '%</strong></td>' +
               '<td>' + (r.eligible ? '<span class="v-badge">✓ Eligible</span>' : '<span style="color:#f87171;font-size:11.5px;font-weight:700">Needs ' + (r.classesNeeded === -1 ? '100%' : r.classesNeeded + ' cls') + '</span>') + '</td>' +
-              '<td><button type="button" class="btn ghost xs" onclick="exportAttendanceAnalyticsPdf(\'student\',\'' + r.stu.id + '\')" title="Download Individual Student PDF">📄 PDF</button></td>' +
+              '<td><div class="inline-row" style="gap:4px">' +
+                '<button type="button" class="btn secondary xs" onclick="openStudentReport(\'' + r.stu.id + '\')">Detailed Report</button>' +
+                '<button type="button" class="btn ghost xs" onclick="exportAttendanceAnalyticsPdf(\'student\',\'' + r.stu.id + '\')" title="Download Individual Student PDF">📄 PDF</button>' +
+              '</div></td>' +
             '</tr>'
           ).join('') +
         '</tbody>' +
@@ -4734,7 +4867,7 @@ function renderAttTab(acct) {
           '</div>' +
           '<div class="inline-row" style="gap:6px">' +
             '<span class="pct-pill ' + pctClass(stats.pct, acct) + '">' + stats.pct + '% AY</span>' +
-            '<button type="button" class="btn ghost xs" onclick="detailStuId=\'' + s.id + '\';R()">Detailed Report</button>' +
+            '<button type="button" class="btn secondary xs" onclick="openStudentReport(\'' + s.id + '\')">Detailed Report</button>' +
           '</div>' +
         '</div>' +
         '<div class="small" style="margin:-4px 0 8px;color:' + (stats.eligible ? '#86efac' : '#fde68a') + '">' +
@@ -4828,7 +4961,7 @@ function renderAttTab(acct) {
                 '<td style="padding:8px 4px;color:var(--slate)">' + st.o.X + '</td>' +
                 '<td style="padding:8px 6px"><span class="pct-pill ' + pctClass(st.pct, acct) + '">' + st.pct + '%</span></td>' +
                 '<td style="padding:8px 6px">' + (st.eligible ? '<span class="pass-pill">✓ Eligible</span>' : '<span class="fail-pill">+' + st.shortfallPct + '% (' + (st.classesNeeded === -1 ? '100% req' : st.classesNeeded + ' cls') + ')</span>') + '</td>' +
-                '<td style="padding:8px 6px"><button type="button" class="btn ghost xs" onclick="detailStuId=\'' + s.id + '\';R()">View</button></td>' +
+                '<td style="padding:8px 6px"><button type="button" class="btn secondary xs" onclick="openStudentReport(\'' + s.id + '\')">Detailed Report</button></td>' +
               '</tr>';
             }).join('') +
             '</tbody></table>' +
@@ -4836,8 +4969,7 @@ function renderAttTab(acct) {
       '</div>';
   }
 
-  return detailPanel +
-  '<div class="card">' +
+  return '<div class="card">' +
     '<div class="card-header">' +
       '<div>' +
         '<div class="section-title">' + fmtDate(date) + '</div>' +
@@ -4919,6 +5051,7 @@ function renderStuTab(acct) {
           '<span class="pct-pill ' + pctClass(stats.pct) + '">' + stats.pct + '% AY</span>' +
         '</div>' +
         '<div class="inline-row">' +
+          '<button type="button" class="btn primary xs" onclick="openStudentReport(\'' + s.id + '\')">Detailed Report</button>' +
           (s.em ? '<a class="btn gmail xs" target="_blank" rel="noopener" href="' + gmailUrl({ to: s.em, subject: (acct.teacher.dojo || 'DOJO') + ' Message', body: greeting }) + '">Gmail</a>' : '') +
           '<button type="button" class="btn secondary xs" onclick="editStuId=\'' + s.id + '\';delStuId=null;stuErr=\'\';R()">Edit</button>' +
           (delStuId === s.id ?
@@ -9411,18 +9544,18 @@ const COUNTRY_CURRENCIES = [
 ];
 
 const I18N = {
-  en: { home: 'Home', sensei: 'Sensei', signup: 'Sign Up', heroTitle: 'Discipline, Tracked with Precision.', heroSub: 'Manage daily dojo attendance, belt progression, medical leave rules, online tests, training library, automated Gmail alerts, and private Sensei–Student chat.', senseiPortal: 'Sensei Portal', studentPortal: 'Student Portal', senseiLogin: 'Sensei Log In', senseiSignup: 'Sensei Sign Up', studentLogin: 'Student Login', tabAtt: 'Attendance', tabAna: 'Analytics', tabStu: 'Students', tabSch: 'Schedule', tabLib: 'Library', tabTst: 'Tests', tabNot: 'Notices', tabChat: 'Chat', tabDrv: 'Drive' },
-  ml: { home: 'ഹോം', sensei: 'സെൻസെ', signup: 'രജിസ്റ്റർ', heroTitle: 'അച്ചടക്കം, കൃത്യതയോടെ രേഖപ്പെടുത്താം.', heroSub: 'ദൈനംദിന ഹാജർ, ബെൽറ്റ് പുരോഗതി, മെഡിക്കൽ ലീവ് നിയമങ്ങൾ, ഓൺലൈൻ ടെസ്റ്റുകൾ, ലൈബ്രറി, ജിമെയിൽ അറിയിപ്പുകൾ, ചാറ്റ് എന്നിവ എളുപ്പത്തിൽ നിയന്ത്രിക്കാം.', senseiPortal: 'സെൻസെ പോർട്ടൽ', studentPortal: 'വിദ്യാർത്ഥി പോർട്ടൽ', senseiLogin: 'സെൻസെ ലോഗിൻ', senseiSignup: 'സെൻസെ സൈൻ അപ്പ്', studentLogin: 'വിദ്യാർത്ഥി ലോഗിൻ', tabAtt: 'ഹാജർ', tabAna: 'അനലിറ്റിക്സ്', tabStu: 'വിദ്യാർത്ഥികൾ', tabSch: 'ഷെഡ്യൂൾ', tabLib: 'ലൈബ്രറി', tabTst: 'ടെസ്റ്റുകൾ', tabNot: 'അറിയിപ്പുകൾ', tabChat: 'ചാറ്റ്', tabDrv: 'ഡ്രൈവ്' },
-  hi: { home: 'होम', sensei: 'सेंसेई', signup: 'साइन अप', heroTitle: 'अनुशासन, सटीकता के साथ ट्रैक करें।', heroSub: 'दैनिक डोजो उपस्थिति, बेल्ट प्रगति, मेडिकल लीव नियम, ऑनलाइन टेस्ट, लाइब्रेरी, जीमेल अलर्ट और निजी चैट आसानी से प्रबंधित करें।', senseiPortal: 'सेंसेई पोर्टल', studentPortal: 'छात्र पोर्टल', senseiLogin: 'सेंसेई लॉग इन', senseiSignup: 'सेंसेई साइन अप', studentLogin: 'छात्र लॉग इन', tabAtt: 'उपस्थिति', tabAna: 'रिपोर्ट', tabStu: 'छात्र', tabSch: 'समय-सारणी', tabLib: 'लाइब्रेरी', tabTst: 'टेस्ट', tabNot: 'सूचनाएं', tabChat: 'चैट', tabDrv: 'ड्राइव' },
-  ar: { home: 'الرئيسية', sensei: 'المدرب', signup: 'تسجيل', heroTitle: 'الانضباط، بمتابعة دقيقة.', heroSub: 'إدارة الحضور اليومي وتقدم الأحزمة وقواعد الإجازة الطبية والاختبارات ومكتبة التدريب وتنبيهات Gmail والدردشة الخاصة.', senseiPortal: 'بوابة المدرب', studentPortal: 'بوابة الطالب', senseiLogin: 'دخول المدرب', senseiSignup: 'تسجيل المدرب', studentLogin: 'دخول الطالب', tabAtt: 'الحضور', tabAna: 'التحليلات', tabStu: 'الطلاب', tabSch: 'الجدول', tabLib: 'المكتبة', tabTst: 'الاختبارات', tabNot: 'الإشعارات', tabChat: 'الدردشة', tabDrv: 'درايف' },
-  ja: { home: 'ホーム', sensei: '先生', signup: '新規登録', heroTitle: '規律を、正確に記録する。', heroSub: '道場の出席管理、帯の昇級、病欠規定、オンライン試験、教材ライブラリ、Gmail通知、個別チャットを一括管理。', senseiPortal: '先生ポータル', studentPortal: '道場生ポータル', senseiLogin: '先生ログイン', senseiSignup: '先生登録', studentLogin: '道場生ログイン', tabAtt: '出席', tabAna: '分析', tabStu: '道場生', tabSch: '予定', tabLib: 'ライブラリ', tabTst: '審査', tabNot: '連絡', tabChat: 'チャット', tabDrv: 'ドライブ' },
-  ko: { home: '홈', sensei: '사범', signup: '가입', heroTitle: '수련과 규율을 정밀하게 기록하세요.', heroSub: '도장 출석, 승급 심사, 병가 규정, 온라인 테스트, 수련 자료실, Gmail 알림 및 1:1 채팅을 한곳에서 관리합니다.', senseiPortal: '사범 포털', studentPortal: '수련생 포털', senseiLogin: '사범 로그인', senseiSignup: '사범 가입', studentLogin: '수련생 로그인', tabAtt: '출석', tabAna: '분석', tabStu: '수련생', tabSch: '일정', tabLib: '자료실', tabTst: '심사', tabNot: '공지', tabChat: '채팅', tabDrv: '드라이브' },
-  zh: { home: '首页', sensei: '教练', signup: '注册', heroTitle: '精准记录每一份自律与修行。', heroSub: '轻松管理道馆考勤、晋级考试、病假规则、训练资料库、Gmail 通知以及师生私聊。', senseiPortal: '教练入口', studentPortal: '学员入口', senseiLogin: '教练登录', senseiSignup: '教练注册', studentLogin: '学员登录', tabAtt: '考勤', tabAna: '统计', tabStu: '学员', tabSch: '课表', tabLib: '资料库', tabTst: '考试', tabNot: '公告', tabChat: '聊天', tabDrv: '云盘' },
-  es: { home: 'Inicio', sensei: 'Sensei', signup: 'Registro', heroTitle: 'Disciplina, registrada con precisión.', heroSub: 'Gestiona asistencia diaria, progreso de cinturón, exámenes, biblioteca de entrenamiento, avisos por Gmail y chat privado.', senseiPortal: 'Portal del Sensei', studentPortal: 'Portal del Alumno', senseiLogin: 'Entrar Sensei', senseiSignup: 'Registro Sensei', studentLogin: 'Entrar Alumno', tabAtt: 'Asistencia', tabAna: 'Analítica', tabStu: 'Alumnos', tabSch: 'Horario', tabLib: 'Biblioteca', tabTst: 'Exámenes', tabNot: 'Avisos', tabChat: 'Chat', tabDrv: 'Drive' },
-  fr: { home: 'Accueil', sensei: 'Sensei', signup: 'Inscription', heroTitle: 'La discipline, suivie avec précision.', heroSub: 'Gérez présences, grades, examens, bibliothèque vidéo, alertes Gmail et messagerie privée Sensei–Élève.', senseiPortal: 'Portail Sensei', studentPortal: 'Portail Élève', senseiLogin: 'Connexion Sensei', senseiSignup: 'Créer un Dojo', studentLogin: 'Connexion Élève', tabAtt: 'Présences', tabAna: 'Analyses', tabStu: 'Élèves', tabSch: 'Horaires', tabLib: 'Médiathèque', tabTst: 'Examens', tabNot: 'Annonces', tabChat: 'Chat', tabDrv: 'Drive' },
+  en: { home: 'Home', sensei: 'Sensei', signup: 'Sign Up', heroTitle: 'Discipline, Tracked with Precision.', heroSub: 'Manage daily dojo attendance, belt progression, medical leave rules, online tests, training library, automated Gmail alerts, and private Sensei–Student chat.', senseiPortal: 'Sensei Portal', studentPortal: 'Student Portal', senseiLogin: 'Sensei Log In', senseiSignup: 'Sensei Sign Up', studentLogin: 'Student Login', tabAtt: 'Attendance', tabAna: 'Reports', tabStu: 'Students', tabSch: 'Schedule', tabLib: 'Library', tabTst: 'Tests', tabNot: 'Notices', tabChat: 'Chat', tabDrv: 'Drive' },
+  ml: { home: 'ഹോം', sensei: 'സെൻസെ', signup: 'രജിസ്റ്റർ', heroTitle: 'അച്ചടക്കം, കൃത്യതയോടെ രേഖപ്പെടുത്താം.', heroSub: 'ദൈനംദിന ഹാജർ, ബെൽറ്റ് പുരോഗതി, മെഡിക്കൽ ലീവ് നിയമങ്ങൾ, ഓൺലൈൻ ടെസ്റ്റുകൾ, ലൈബ്രറി, ജിമെയിൽ അറിയിപ്പുകൾ, ചാറ്റ് എന്നിവ എളുപ്പത്തിൽ നിയന്ത്രിക്കാം.', senseiPortal: 'സെൻസെ പോർട്ടൽ', studentPortal: 'വിദ്യാർത്ഥി പോർട്ടൽ', senseiLogin: 'സെൻസെ ലോഗിൻ', senseiSignup: 'സെൻസെ സൈൻ അപ്പ്', studentLogin: 'വിദ്യാർത്ഥി ലോഗിൻ', tabAtt: 'ഹാജർ', tabAna: 'റിപ്പോർട്ടുകൾ', tabStu: 'വിദ്യാർത്ഥികൾ', tabSch: 'ഷെഡ്യൂൾ', tabLib: 'ലൈബ്രറി', tabTst: 'ടെസ്റ്റുകൾ', tabNot: 'അറിയിപ്പുകൾ', tabChat: 'ചാറ്റ്', tabDrv: 'ഡ്രൈവ്' },
+  hi: { home: 'होम', sensei: 'सेंसेई', signup: 'साइन अप', heroTitle: 'अनुशासन, सटीकता के साथ ट्रैक करें।', heroSub: 'दैनिक डोजो उपस्थिति, बेल्ट प्रगति, मेडिकल लीव नियम, ऑनलाइन टेस्ट, लाइब्रेरी, जीमेल अलर्ट और निजी चैट आसानी से प्रबंधित करें।', senseiPortal: 'सेंसेई पोर्टल', studentPortal: 'छात्र पोर्टल', senseiLogin: 'सेंसेई लॉग इन', senseiSignup: 'सेंसेई साइन अप', studentLogin: 'छात्र लॉग इन', tabAtt: 'उपस्थिति', tabAna: 'रिपोर्ट्स', tabStu: 'छात्र', tabSch: 'समय-सारणी', tabLib: 'लाइब्रेरी', tabTst: 'टेस्ट', tabNot: 'सूचनाएं', tabChat: 'चैट', tabDrv: 'ड्राइव' },
+  ar: { home: 'الرئيسية', sensei: 'المدرب', signup: 'تسجيل', heroTitle: 'الانضباط، بمتابعة دقيقة.', heroSub: 'إدارة الحضور اليومي وتقدم الأحزمة وقواعد الإجازة الطبية والاختبارات ومكتبة التدريب وتنبيهات Gmail والدردشة الخاصة.', senseiPortal: 'بوابة المدرب', studentPortal: 'بوابة الطالب', senseiLogin: 'دخول المدرب', senseiSignup: 'تسجيل المدرب', studentLogin: 'دخول الطالب', tabAtt: 'الحضور', tabAna: 'التقارير', tabStu: 'الطلاب', tabSch: 'الجدول', tabLib: 'المكتبة', tabTst: 'الاختبارات', tabNot: 'الإشعارات', tabChat: 'الدردشة', tabDrv: 'درايف' },
+  ja: { home: 'ホーム', sensei: '先生', signup: '新規登録', heroTitle: '規律を、正確に記録する。', heroSub: '道場の出席管理、帯の昇級、病欠規定、オンライン試験、教材ライブラリ、Gmail通知、個別チャットを一括管理。', senseiPortal: '先生ポータル', studentPortal: '道場生ポータル', senseiLogin: '先生ログイン', senseiSignup: '先生登録', studentLogin: '道場生ログイン', tabAtt: '出席', tabAna: 'レポート', tabStu: '道場生', tabSch: '予定', tabLib: 'ライブラリ', tabTst: '審査', tabNot: '連絡', tabChat: 'チャット', tabDrv: 'ドライブ' },
+  ko: { home: '홈', sensei: '사범', signup: '가입', heroTitle: '수련과 규율을 정밀하게 기록하세요.', heroSub: '도장 출석, 승급 심사, 병가 규정, 온라인 테스트, 수련 자료실, Gmail 알림 및 1:1 채팅을 한곳에서 관리합니다.', senseiPortal: '사범 포털', studentPortal: '수련생 포털', senseiLogin: '사범 로그인', senseiSignup: '사범 가입', studentLogin: '수련생 로그인', tabAtt: '출석', tabAna: '리포트', tabStu: '수련생', tabSch: '일정', tabLib: '자료실', tabTst: '심사', tabNot: '공지', tabChat: '채팅', tabDrv: '드라이브' },
+  zh: { home: '首页', sensei: '教练', signup: '注册', heroTitle: '精准记录每一份自律与修行。', heroSub: '轻松管理道馆考勤、晋级考试、病假规则、训练资料库、Gmail 通知以及师生私聊。', senseiPortal: '教练入口', studentPortal: '学员入口', senseiLogin: '教练登录', senseiSignup: '教练注册', studentLogin: '学员登录', tabAtt: '考勤', tabAna: '报告', tabStu: '学员', tabSch: '课表', tabLib: '资料库', tabTst: '考试', tabNot: '公告', tabChat: '聊天', tabDrv: '云盘' },
+  es: { home: 'Inicio', sensei: 'Sensei', signup: 'Registro', heroTitle: 'Disciplina, registrada con precisión.', heroSub: 'Gestiona asistencia diaria, progreso de cinturón, exámenes, biblioteca de entrenamiento, avisos por Gmail y chat privado.', senseiPortal: 'Portal del Sensei', studentPortal: 'Portal del Alumno', senseiLogin: 'Entrar Sensei', senseiSignup: 'Registro Sensei', studentLogin: 'Entrar Alumno', tabAtt: 'Asistencia', tabAna: 'Informes', tabStu: 'Alumnos', tabSch: 'Horario', tabLib: 'Biblioteca', tabTst: 'Exámenes', tabNot: 'Avisos', tabChat: 'Chat', tabDrv: 'Drive' },
+  fr: { home: 'Accueil', sensei: 'Sensei', signup: 'Inscription', heroTitle: 'La discipline, suivie avec précision.', heroSub: 'Gérez présences, grades, examens, bibliothèque vidéo, alertes Gmail et messagerie privée Sensei–Élève.', senseiPortal: 'Portail Sensei', studentPortal: 'Portail Élève', senseiLogin: 'Connexion Sensei', senseiSignup: 'Créer un Dojo', studentLogin: 'Connexion Élève', tabAtt: 'Présences', tabAna: 'Rapports', tabStu: 'Élèves', tabSch: 'Horaires', tabLib: 'Médiathèque', tabTst: 'Examens', tabNot: 'Annonces', tabChat: 'Chat', tabDrv: 'Drive' },
   pt: { home: 'Início', sensei: 'Sensei', signup: 'Cadastro', heroTitle: 'Disciplina, acompanhada com precisão.', heroSub: 'Gerencie presença diária, faixas, exames, biblioteca de treinos, avisos por Gmail e chat privado.', senseiPortal: 'Portal do Sensei', studentPortal: 'Portal do Aluno', senseiLogin: 'Entrar Sensei', senseiSignup: 'Cadastrar Dojo', studentLogin: 'Entrar Aluno', tabAtt: 'Presença', tabAna: 'Relatórios', tabStu: 'Alunos', tabSch: 'Horários', tabLib: 'Biblioteca', tabTst: 'Exames', tabNot: 'Avisos', tabChat: 'Chat', tabDrv: 'Drive' },
   de: { home: 'Start', sensei: 'Sensei', signup: 'Registrieren', heroTitle: 'Disziplin, präzise verfolgt.', heroSub: 'Verwalte Anwesenheit, Gürtelprüfungen, Mediathek, Gmail-Benachrichtigungen und privaten Sensei-Schüler-Chat.', senseiPortal: 'Sensei-Portal', studentPortal: 'Schüler-Portal', senseiLogin: 'Sensei Login', senseiSignup: 'Dojo erstellen', studentLogin: 'Schüler Login', tabAtt: 'Anwesenheit', tabAna: 'Berichte', tabStu: 'Schüler', tabSch: 'Zeitplan', tabLib: 'Mediathek', tabTst: 'Prüfungen', tabNot: 'Mitteilungen', tabChat: 'Chat', tabDrv: 'Drive' },
-  id: { home: 'Beranda', sensei: 'Sensei', signup: 'Daftar', heroTitle: 'Disiplin, Dicatat dengan Presisi.', heroSub: 'Kelola absensi harian, kenaikan sabuk, ujian online, perpustakaan latihan, pengingat Gmail, dan obrolan pribadi.', senseiPortal: 'Portal Sensei', studentPortal: 'Portal Murid', senseiLogin: 'Masuk Sensei', senseiSignup: 'Daftar Sensei', studentLogin: 'Masuk Murid', tabAtt: 'Absensi', tabAna: 'Analitik', tabStu: 'Murid', tabSch: 'Jadwal', tabLib: 'Pustaka', tabTst: 'Ujian', tabNot: 'Pengumuman', tabChat: 'Obrolan', tabDrv: 'Drive' }
+  id: { home: 'Beranda', sensei: 'Sensei', signup: 'Daftar', heroTitle: 'Disiplin, Dicatat dengan Presisi.', heroSub: 'Kelola absensi harian, kenaikan sabuk, ujian online, perpustakaan latihan, pengingat Gmail, dan obrolan pribadi.', senseiPortal: 'Portal Sensei', studentPortal: 'Portal Murid', senseiLogin: 'Masuk Sensei', senseiSignup: 'Daftar Sensei', studentLogin: 'Masuk Murid', tabAtt: 'Absensi', tabAna: 'Laporan', tabStu: 'Murid', tabSch: 'Jadwal', tabLib: 'Pustaka', tabTst: 'Ujian', tabNot: 'Pengumuman', tabChat: 'Obrolan', tabDrv: 'Drive' }
 };
 
 function loadLocale() {
@@ -9655,7 +9788,7 @@ const UI_FAST_DICT = {
     'No students enrolled yet.': 'ഇതുവരെ വിദ്യാർത്ഥികളെ ചേർത്തിട്ടില്ല.', 'Leave Dojo': 'ഡോജോ വിടുക', 'Drive Sync': 'ഡ്രൈവ് സിങ്ക്',
     'Today': 'ഇന്ന്', 'Yesterday': 'ഇന്നലെ', 'Online': 'ഓൺലൈൻ', 'Offline': 'ഓഫ്‌ലൈൻ',
     'Close': 'അടയ്ക്കുക', '✕ Close': '✕ അടയ്ക്കുക', 'Listen': 'കേൾക്കുക', '☆ Save for Revision': '☆ സേവ് ചെയ്യുക', '★ Saved': '★ സേവ് ചെയ്തു',
-    'Attendance Analytic Report': 'ഹാജർ അനലിറ്റിക് റിപ്പോർട്ട്', 'Dojo Messenger': 'ഡോജോ മെസഞ്ചർ', 'Write a message...': 'സന്ദേശം എഴുതുക...'
+    'Attendance Reports': 'ഹാജർ റിപ്പോർട്ടുകൾ', 'Dojo Messenger': 'ഡോജോ മെസഞ്ചർ', 'Write a message...': 'സന്ദേശം എഴുതുക...'
   },
   hi: {
     'Present': 'उपस्थित', 'PRESENT': 'उपस्थित', 'Late': 'देर से', 'LATE': 'देर से',
