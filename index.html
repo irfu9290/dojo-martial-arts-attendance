@@ -3409,14 +3409,12 @@ function validateEmailSyntax(raw) {
     }
   }
   const lettersOnly = cleanLocal.replace(/[^a-z]/g, '');
-  if (lettersOnly.length >= 10) {
+  if (lettersOnly.length >= 8) {
     const vowels = (lettersOnly.match(/[aeiouy]/g) || []).length;
-    const vowelRatio = vowels / lettersOnly.length;
-    const hasLongConsonantCluster = /[bcdfghjklmnpqrstvwxz]{5,}/.test(lettersOnly);
     const hasRepeatSpam = /(.)\1{4,}/.test(cleanLocal);
-    const hasKeyWalk = /(asdf|qwer|zxcv|hjkl|yuio|dfgh|cvbn|fghj|jklm|sdfg)/.test(lettersOnly);
-    const isUnbrokenLongGibberish = lettersOnly.length >= 18 && cleanLocal.indexOf('.') === -1 && vowelRatio < 0.34;
-    if (hasLongConsonantCluster || vowelRatio < 0.16 || hasRepeatSpam || hasKeyWalk || isUnbrokenLongGibberish) {
+    const hasKeyWalk = /(asdfgh|qwerty|zxcvbn|hjklm|dfghj|fghjk)/.test(lettersOnly);
+    const hasNoVowelsMash = vowels === 0 && lettersOnly.length >= 9;
+    if (hasRepeatSpam || hasKeyWalk || hasNoVowelsMash) {
       return { ok: false, err: 'This looks like a random or non-existent email address. Please enter a genuine email.' };
     }
   }
