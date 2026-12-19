@@ -22,23 +22,42 @@ function getProvider() {
   return null;
 }
 
+function safeParseJsonDeep(raw) {
+  let val = raw;
+  // Unwrap single or accidentally double-encoded JSON strings safely
+  for (let i = 0; i < 4 && typeof val === 'string'; i++) {
+    try {
+      val = JSON.parse(val);
+    } catch (e) {
+      break;
+    }
+  }
+  return val;
+}
+
 async function readCloudDB(provider) {
   if (provider.type === 'upstash') {
-    const r = await fetch(`${provider.url}/get/${encodeURIComponent(DB_KEY)}`, {
-      headers: { Authorization: `Bearer ${provider.token}` }
+    const r = await fetch(`${provider.url}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${provider.token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(['GET', DB_KEY])
     });
     if (!r.ok) throw new Error('Upstash read error ' + r.status);
     const data = await r.json();
+    if (data && data.error) throw new Error('Upstash GET error: ' + data.error);
     if (!data || !data.result) return { accts: [] };
-    const parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
-    return parsed && Array.isArray(parsed.accts) ? parsed : { accts: [] };
+    const parsed = safeParseJsonDeep(data.result);
+    return parsed && typeof parsed === 'object' && Array.isArray(parsed.accts) ? parsed : { accts: [] };
   }
   if (provider.type === 'firebase') {
     const authQ = provider.secret ? `?auth=${encodeURIComponent(provider.secret)}` : '';
     const r = await fetch(`${provider.url}/${DB_KEY}.json${authQ}`);
     if (!r.ok) throw new Error('Firebase read error ' + r.status);
-    const parsed = await r.json();
-    if (!parsed) return { accts: [] };
+    const parsed = safeParseJsonDeep(await r.json());
+    if (!parsed || typeof parsed !== 'object') return { accts: [] };
     if (Array.isArray(parsed.accts)) return parsed;
     if (parsed.accts && typeof parsed.accts === 'object') {
       return { accts: Object.values(parsed.accts).filter(Boolean) };
@@ -50,15 +69,21 @@ async function readCloudDB(provider) {
 
 async function writeCloudDB(provider, dbObj) {
   if (provider.type === 'upstash') {
-    const r = await fetch(`${provider.url}/set/${encodeURIComponent(DB_KEY)}`, {
+    // Official Upstash REST command format: POST / with ["SET", key, jsonString]
+    const r = await fetch(`${provider.url}`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${provider.token}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify(JSON.stringify(dbObj))
+      body: JSON.stringify(['SET', DB_KEY, JSON.stringify(dbObj)])
     });
-    if (!r.ok) throw new Error('Upstash write error ' + r.status);
+    if (!r.ok) {
+      const txt = await r.text().catch(() => '');
+      throw new Error('Upstash write error ' + r.status + (txt ? ': ' + txt.slice(0, 120) : ''));
+    }
+    const data = await r.json().catch(() => ({}));
+    if (data && data.error) throw new Error('Upstash SET error: ' + data.error);
     return true;
   }
   if (provider.type === 'firebase') {
@@ -97,6 +122,10 @@ function mergeAccounts(existingAccts, incomingAccts) {
   return Array.from(byId.values());
 }
 
+function countStudents(accts) {
+  return (Array.isArray(accts) ? accts : []).reduce((n, a) => n + ((a && Array.isArray(a.students)) ? a.students.length : 0), 0);
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -119,7 +148,14 @@ module.exports = async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const db = await readCloudDB(provider);
-      return res.status(200).json({ ok: true, configured: true, provider: provider.type, db });
+      return res.status(200).json({
+        ok: true,
+        configured: true,
+        provider: provider.type,
+        accountCount: db.accts.length,
+        studentCount: countStudents(db.accts),
+        db
+      });
     }
 
     if (req.method === 'POST') {
@@ -138,7 +174,8 @@ module.exports = async function handler(req, res) {
         ok: true,
         configured: true,
         provider: provider.type,
-        count: merged.accts.length
+        accountCount: merged.accts.length,
+        studentCount: countStudents(merged.accts)
       });
     }
 
