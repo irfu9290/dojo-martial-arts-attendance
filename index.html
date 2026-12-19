@@ -3298,6 +3298,55 @@ body.light-mode .stu-rep-select { background:#fffaf2; color:#2b1d14; border-colo
 body.light-mode .av-starter-btn { background:#fffaf2; border-color:rgba(130,92,62,0.2); }
 @media (max-width: 520px) { .av-starter-grid { grid-template-columns:repeat(2, 1fr); } }
 
+
+/* === v13: SHOW/HIDE PASSWORD TOGGLE & MARTIAL ARTS TEST MODULE STUDIO === */
+.pw-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+.pw-wrap > .input { width: 100%; padding-right: 40px !important; }
+.pw-eye {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 30px; height: 30px; border-radius: 8px; border: none;
+  background: transparent; color: var(--muted); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: color .15s ease, background .15s ease; padding: 0;
+}
+.pw-eye:hover { color: var(--gold); background: rgba(224,179,84,0.12); }
+body.light-mode .pw-eye { color: #785a43; }
+body.light-mode .pw-eye:hover { color: #9a3412; background: rgba(154,52,18,0.08); }
+
+.test-mod-card {
+  border: 1px solid var(--border); border-radius: 13px; padding: 12px 14px;
+  background: rgba(255,255,255,0.03); margin-bottom: 10px;
+}
+body.light-mode .test-mod-card { background: rgba(255,250,242,0.92); border-color: rgba(130,92,62,0.20); }
+.test-mod-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.test-mod-badge {
+  font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px; background: rgba(224,179,84,0.16); color: var(--gold);
+  border: 1px solid rgba(224,179,84,0.34);
+}
+body.light-mode .test-mod-badge { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+.test-mod-tasks { margin: 6px 0 0 0; padding-left: 18px; font-size: 12.5px; color: var(--text); }
+.test-mod-tasks li { margin-bottom: 3px; }
+.test-chk-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.test-chk-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+  border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--text);
+  transition: all .15s ease;
+}
+.test-chk-pill:hover { border-color: rgba(224,179,84,0.5); }
+.test-chk-pill.done {
+  background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.45); color: #4ade80;
+}
+body.light-mode .test-chk-pill { background: #fffaf2; border-color: rgba(130,92,62,0.22); color: #2b1d14; }
+body.light-mode .test-chk-pill.done { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+.test-prog-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+  background: rgba(255,255,255,0.025); margin-bottom: 8px;
+}
+body.light-mode .test-prog-row { background: #fffcf7; border-color: rgba(130,92,62,0.18); }
+
 </style>
 </head>
 <body>
@@ -3523,9 +3572,16 @@ async function pullFromCloudDB(silent) {
       const resp = await fetch('/api/dojo-db', { method: 'GET', cache: 'no-store' });
       if (resp.ok) {
         const data = await resp.json();
-        cloudDbStatus = { checked: true, connected: !!(data && data.configured && data.ok), provider: (data && data.provider) || '' };
+        cloudDbStatus = { checked: true, connected: !!(data && data.configured && data.ok), provider: (data && data.provider) || '', studentCount: (data && typeof data.studentCount === 'number') ? data.studentCount : 0 };
         if (data && data.ok && data.db && Array.isArray(data.db.accts)) {
+          const cloudStuCount = data.db.accts.reduce((n, a) => n + ((a && a.students) ? a.students.length : 0), 0);
           mergeAccountsIntoDB(data.db.accts);
+          const localStuCount = (DB.accts || []).reduce((n, a) => n + ((a && a.students) ? a.students.length : 0), 0);
+          cloudDbStatus.studentCount = Math.max(cloudStuCount, localStuCount);
+          // Auto-push local Sensei/Student accounts if Cloud DB has fewer accounts/students
+          if (DB.accts.length > data.db.accts.length || localStuCount > cloudStuCount) {
+            pushToCloudDB(true);
+          }
           pulledAny = true;
         }
       }
@@ -3549,9 +3605,9 @@ async function pushToCloudDB(silent) {
       });
       if (resp.ok) {
         const data = await resp.json();
-        cloudDbStatus = { checked: true, connected: !!(data && data.configured && data.ok), provider: (data && data.provider) || '' };
+        cloudDbStatus = { checked: true, connected: !!(data && data.configured && data.ok), provider: (data && data.provider) || '', studentCount: (data && typeof data.studentCount === 'number') ? data.studentCount : 0 };
         if (data && data.ok) {
-          if (!silent) toast('Saved to Cloud Database (' + (data.provider || 'cloud') + ')');
+          if (!silent) toast('Synced ' + (data.studentCount || 0) + ' student(s) to Cloud DB (' + (data.provider || 'cloud') + ')');
           return true;
         }
       }
@@ -3563,7 +3619,7 @@ async function pushToCloudDB(silent) {
 function renderCloudDbPill() {
   if (!cloudDbStatus.checked) return '';
   if (cloudDbStatus.connected) {
-    return '<div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.38);color:#86efac;font-size:11px;font-weight:700"><span style="width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block"></span>Cloud DB Connected (' + esc(cloudDbStatus.provider || 'Live') + ')</div>';
+    return '<div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.38);color:#86efac;font-size:11px;font-weight:700"><span style="width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block"></span>Cloud DB Connected (' + esc(cloudDbStatus.provider || 'Live') + (typeof cloudDbStatus.studentCount === 'number' ? (' · ' + cloudDbStatus.studentCount + ' students') : '') + ')</div>';
   }
   return '<div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.38);color:#fde68a;font-size:11px;font-weight:700" title="Add free Upstash Redis in Vercel Storage or FIREBASE_DB_URL for multi-device login">⚠ Local Device Mode · Connect Free Cloud DB in Vercel for Multi-Device Login</div>';
 }
@@ -4807,7 +4863,7 @@ function renderSenseiRegister() {
         '<button type="button" class="' + (D.pm === 'contact' ? 'active' : '') + '" onclick="D.pm=\'contact\';R()">Use Verified Email</button>' +
       '</div>' +
       (D.pm === 'own' ?
-        '<input class="input" type="password" id="r_pass" placeholder="Minimum 4 characters" value="' + esc(D.pass) + '" oninput="D.pass=this.value">' :
+        '<div class="pw-wrap"><input class="input" type="password" id="r_pass" placeholder="Minimum 4 characters" value="' + esc(D.pass) + '" oninput="D.pass=this.value">' + pwEyeBtn('r_pass') + '</div>' :
         '<div class="small muted">Your verified email address will be used as your login password.</div>') +
     '</div>' +
     '<button type="button" class="btn primary block mt-8" onclick="createSenseiAcct()">Create Verified Dojo Account</button>' +
@@ -4831,7 +4887,7 @@ function renderSenseiLogin() {
     (err ? '<div class="alert err">' + esc(err) + '</div>' : '') +
     (tLoginMode === 'pass' ? (
       '<div class="field"><label>Sensei Name or Email</label><input class="input" id="tl_name" placeholder="Enter your Sensei name or email"></div>' +
-      '<div class="field"><label>Password</label><input class="input" type="password" id="tl_pass" placeholder="Enter password" onkeydown="if(event.key===\'Enter\')loginSenseiPass()"></div>' +
+      '<div class="field"><label>Password</label><div class="pw-wrap"><input class="input" type="password" id="tl_pass" placeholder="Enter password" onkeydown="if(event.key===\'Enter\')loginSenseiPass()">' + pwEyeBtn('tl_pass') + '</div></div>' +
       '<button type="button" class="btn primary block" ' + (busy ? 'disabled' : '') + ' onclick="loginSenseiPass()">' + (busy ? 'Checking Cloud Accounts...' : 'Enter Dojo') + '</button>' +
       '<div style="margin-top:12px;text-align:center">' + renderCloudDbPill() + '</div>'
     ) : (
@@ -4863,7 +4919,7 @@ function renderStudentLogin() {
     '</div>' +
     (err ? '<div class="alert err">' + esc(err) + '</div>' : '') +
     '<div class="field"><label>Student Name or Email</label><input class="input" id="sl_name" placeholder="Enter your full name or email"></div>' +
-    '<div class="field"><label>Password</label><input class="input" type="password" id="sl_pass" placeholder="Enter password" onkeydown="if(event.key===\'Enter\')loginStudent()"></div>' +
+    '<div class="field"><label>Password</label><div class="pw-wrap"><input class="input" type="password" id="sl_pass" placeholder="Enter password" onkeydown="if(event.key===\'Enter\')loginStudent()">' + pwEyeBtn('sl_pass') + '</div></div>' +
     '<button type="button" class="btn gold block" ' + (busy ? 'disabled' : '') + ' onclick="loginStudent()">' + (busy ? 'Syncing Cloud Accounts...' : 'Open Student Portal') + '</button>' +
     '<div style="margin-top:12px;text-align:center">' + renderCloudDbPill() + '</div>' +
   '</div>';
@@ -5565,7 +5621,7 @@ function renderStuTab(acct) {
       (stuErr ? '<div class="alert err">' + esc(stuErr) + '</div>' : '') +
       '<div class="form-row">' +
         '<div class="field"><label>Student Name *</label><input class="input" id="ns_name" placeholder="Full name"></div>' +
-        '<div class="field"><label>Login Password *</label><input class="input" id="ns_pass" placeholder="e.g. dojo123"></div>' +
+        '<div class="field"><label>Login Password *</label><div class="pw-wrap"><input class="input" type="password" id="ns_pass" placeholder="e.g. dojo123">' + pwEyeBtn('ns_pass') + '</div></div>' +
       '</div>' +
       '<div class="form-row">' +
         '<div class="field"><label>Belt Rank</label><select class="input" id="ns_belt">' + BELTS.map(b => '<option value="' + b[0] + '">' + b[0] + ' Belt</option>').join('') + '</select></div>' +
@@ -5632,7 +5688,7 @@ function renderStuTab(acct) {
           '<div class="section-title">Dojo Roster (' + acct.students.length + ')</div>' +
           '<div class="section-sub">Verified student emails connected with Gmail</div>' +
         '</div>' +
-        '<button type="button" class="btn primary sm" onclick="addStuOpen=!addStuOpen;stuErr=\'\';R()">' + (addStuOpen ? 'Hide Form' : '+ Add Student') + '</button>' +
+        '<div class="inline-row"><button type="button" class="btn secondary sm" onclick="pushToCloudDB(false)" title="Sync all student logins to Cloud DB now">☁ Sync Cloud</button>' + '<button type="button" class="btn primary sm" onclick="addStuOpen=!addStuOpen;stuErr=\'\';R()">' + (addStuOpen ? 'Hide Form' : '+ Add Student') + '</button>' + '</div>' +
       '</div>' +
       '<div class="field"><input class="input" placeholder="Search by name, belt, or place..." value="' + esc(stuSearch) + '" oninput="stuSearch=this.value;R()"></div>' +
       cards +
@@ -6581,6 +6637,36 @@ function renderLibraryTab(acct, isSensei) {
 }
 
 // 5C. Martial Arts Tests, AI Exam Architect, Marking Rubrics & Student Progression Platform
+
+// === SHOW / HIDE PASSWORD UNIVERSAL HELPER ===
+const PW_EYE_OPEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const PW_EYE_OFF  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+function pwEyeBtn(id) {
+  return '<button type="button" class="pw-eye" onclick="togglePwVis(\'' + esc(id) + '\',this)" title="Show password" aria-label="Show password">' + PW_EYE_OPEN + '</button>';
+}
+
+function pwFieldHtml(id, placeholder, val, extraAttrs, wrapStyle) {
+  return '<div class="pw-wrap"' + (wrapStyle ? (' style="' + wrapStyle + '"') : '') + '>' +
+    '<input class="input" type="password" id="' + esc(id) + '" placeholder="' + esc(placeholder || '') + '"' +
+    (val ? (' value="' + esc(val) + '"') : '') +
+    (extraAttrs ? (' ' + extraAttrs) : '') + '>' +
+    '<button type="button" class="pw-eye" onclick="togglePwVis(\'' + esc(id) + '\',this)" title="Show password" aria-label="Show password">' + PW_EYE_OPEN + '</button>' +
+  '</div>';
+}
+
+function togglePwVis(id, btn) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const showing = el.type === 'text';
+  el.type = showing ? 'password' : 'text';
+  if (btn) {
+    btn.innerHTML = showing ? PW_EYE_OPEN : PW_EYE_OFF;
+    btn.title = showing ? 'Show password' : 'Hide password';
+    btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+  }
+}
+
 let testDraft = {
   title: '',
   date: '',
@@ -6589,8 +6675,10 @@ let testDraft = {
   passPct: 70,
   mode: 'both', // 'both' | 'theory' | 'practical'
   stylePreset: 'Traditional Belt Grading',
+  syllabusText: '',
   prompt: '',
   files: [],
+  modules: [],
   questions: [],
   rubric: [],
   aiNotes: ''
@@ -6599,12 +6687,13 @@ let testAiBusy = false;
 let testAiErr = '';
 let activeGradeTestId = null;
 let activeTakeTestId = null;
+let activeViewTestId = null;
 let studentExamAnswers = {};
 
 function resetTestDraft() {
   testDraft = {
     title: '', date: todayStr(), time: '09:00', targetBelt: 'Yellow Belt', passPct: 70,
-    mode: 'both', stylePreset: 'Traditional Belt Grading', prompt: '', files: [], questions: [], rubric: [], aiNotes: ''
+    mode: 'both', stylePreset: 'Traditional Belt Grading', syllabusText: '', prompt: '', files: [], modules: [], questions: [], rubric: [], aiNotes: ''
   };
   testAiErr = '';
 }
@@ -6624,7 +6713,7 @@ function saveTestGeminiKey() {
 }
 
 async function callGeminiExamArchitect(apiKey, systemText, userPrompt, attachedFiles) {
-  const preferredModels = ['gemini-3.8-pro', 'gemini-2.5-pro', 'gemini-3.8-flash', 'gemini-2.5-flash'];
+  const preferredModels = ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.0-flash'];
   const contents = [{ role: 'user', parts: buildGeminiParts(userPrompt, attachedFiles) }];
 
   async function tryExamModel(modelId) {
@@ -6694,6 +6783,147 @@ async function handleTestFiles(fileList) {
 }
 function removeTestDraftFile(idx) { testDraft.files.splice(idx, 1); R(); }
 
+
+// === MARTIAL-ART-SPECIFIC AUTHENTIC TEST MODULE BLUEPRINTS ===
+function getArtAuthenticModules(art, belt, syllabusText) {
+  const low = String(art || '').toLowerCase();
+  let mods = [];
+  if (/kalaripayattu|kalari/.test(low)) {
+    mods = [
+      { title: 'Meythari (Body Conditioning & Flexibility)', category: 'Physical Forms', duration: '15 min', tasks: ['Chuvadu (Stances: Gaja, Simha, Ashwa, Matsya)', 'Kalukal (High & Spinning Leg Swings)', 'Chattam (Leaps & Acrobatics)'], passingStandard: 'Fluid balance, breath control, and grounded posture' },
+      { title: 'Kolthari (Wooden Weapons Mastery)', category: 'Weaponry', duration: '15 min', tasks: ['Kettukari (Long Staff) 12-count flow', 'Muchan (Short Stick) blocks & counters', 'Otta (Curved Stick) marmam targeting'], passingStandard: 'Crisp weapon control with safe partner spacing' },
+      { title: 'Ankathari / Verumkai (Combat & Empty-Hand)', category: 'Application', duration: '12 min', tasks: ['Sword & Shield (Valum Parichayum) or Empty-Hand locks', 'Defense against grabs & strikes', 'Kalari Guruvandanam & Etiquette'], passingStandard: 'Explosive timing, sharp gaze (Drishti), and discipline' }
+    ];
+  } else if (/taekwondo|hapkido/.test(low)) {
+    mods = [
+      { title: 'Kibon Dongjak (Basic Stances, Blocks & Strikes)', category: 'Fundamentals', duration: '10 min', tasks: ['Ap Seogi, Ap Kubi, Dwit Kubi transitions', 'High/Middle/Low blocks with crisp hip snap', 'Combo kicks: Ap Chagi, Dollyo Chagi, Yop Chagi'], passingStandard: 'Clean chambering, recoil, and kiai timing' },
+      { title: 'Poomsae (Pattern / Form Execution)', category: 'Forms', duration: '12 min', tasks: ['Assigned Taegeuk / Palgwae Poomsae for ' + belt, 'Rhythm, power-to-relaxation contrast, and eye focus', 'Exact start-to-finish footwork alignment'], passingStandard: 'Zero sequence errors with sharp stances' },
+      { title: 'Kyorugi & Kyokpa (Sparring & Board Breaking)', category: 'Combat & Power', duration: '15 min', tasks: ['2-round controlled Kyorugi sparring with footwork', 'One-step sparring (Hanbon Kyorugi) counters', 'Power or jumping kick target/board break'], passingStandard: 'Controlled accuracy, guard discipline, and spirit' }
+    ];
+  } else if (/muay thai|kickboxing|boxing/.test(low)) {
+    mods = [
+      { title: 'Stance, Footwork & Shadowboxing', category: 'Fundamentals', duration: '10 min', tasks: ['Guard discipline, chin tuck, and rhythm step', 'Jab-Cross-Hook-Uppercut + defensive slips/checks', 'Wai Kru / Ring Etiquette & breathing'], passingStandard: 'Balanced stance with hands returning immediately to guard' },
+      { title: 'Padwork & Heavy Bag Combinations', category: 'Striking Power', duration: '15 min', tasks: ['8-limbs / 4-limbs power combinations on Thai pads', 'Teep (push kick), roundhouse kick, knee & elbow chains', '3 x 3-minute high-output conditioning rounds'], passingStandard: 'Hip rotation, shin/knuckle alignment, and cardio composure' },
+      { title: 'Clinch & Controlled Technical Sparring', category: 'Ring IQ', duration: '12 min', tasks: ['Plum clinch control, off-balancing & knee defense', 'Technical sparring showing distance & timing', 'Conditioning finish (push-ups, core, jump rope)'], passingStandard: 'Calm ring IQ, clean defense, and respectful control' }
+    ];
+  } else if (/jiu-jitsu|bjj|judo|sambo|wrestling/.test(low)) {
+    mods = [
+      { title: 'Ukemi & Takedown Entries', category: 'Stand-Up & Safety', duration: '12 min', tasks: ['Forward, backward & side breakfalls (Ukemi)', 'Primary throws / takedowns (Osoto Gari, Hip Throw, Single/Double Leg)', 'Grip fighting & posture breaking'], passingStandard: 'Safe breakfalls and clean kuzushi (off-balancing)' },
+      { title: 'Positional Control & Escapes', category: 'Ground Mechanics', duration: '15 min', tasks: ['Mount, Side Control & Back Control escapes', 'Guard retention & 2 clean guard passes', 'Transitions between dominant pins'], passingStandard: 'Tight frames, hip escapes (shrimping), and base control' },
+      { title: 'Submissions & Live Rolling / Randori', category: 'Live Sparring', duration: '15 min', tasks: ['Required submissions for ' + belt + ' (Armbar, Triangle, Chokes)', '2 x 5-minute controlled Randori / Live Rolling rounds', 'Tap safety & mat etiquette'], passingStandard: 'Controlled technique execution without reckless force' }
+    ];
+  } else if (/kung fu|wing chun|tai chi|sanda|jeet kune do/.test(low)) {
+    mods = [
+      { title: 'Ji Ben Gong (Stances, Root & Centerline)', category: 'Fundamentals', duration: '12 min', tasks: ['Horse, Bow, Cat & Yee Jee Kim Yeung Ma stances', 'Chain punches, Tan/Pak/Bong Sao or directional blocks', 'Relaxed speed & structural rooting'], passingStandard: 'Centered structure, relaxed shoulders, and crisp snap' },
+      { title: 'Taolu / Traditional Form Demonstration', category: 'Forms', duration: '12 min', tasks: ['Required empty-hand or weapon form for ' + belt, 'Breathing, Qi flow, and explosive Fa Jin bursts', 'Directional transitions and spirit'], passingStandard: 'Authentic form geometry with continuous energy' },
+      { title: 'Chi Sao / Sanda Application', category: 'Combat Flow', duration: '12 min', tasks: ['Sticky-hands sensitivity or Sanda kick-catch-throw drills', '2-person self-defense applications from the form', 'Salutation & Martial Virtue (Wu De)'], passingStandard: 'Immediate reflex adaptation and controlled follow-through' }
+    ];
+  } else if (/silambam|gatka|silat|eskrima|arnis|kendo|iaido/.test(low)) {
+    mods = [
+      { title: 'Footwork, Stance & Weapon Grip', category: 'Fundamentals', duration: '10 min', tasks: ['Triangular / circular footwork & low transitions', 'Proper grip, wrist flexibility, and guard posture', 'Traditional salutation & weapon respect'], passingStandard: 'Balanced footwork and fluid wrist mechanics' },
+      { title: 'Signature Drills, Sinawali & Forms', category: 'Weapon Forms', duration: '15 min', tasks: ['Double/single stick or staff/blade pattern for ' + belt, '12 angles of attack and matching defenses', 'Speed & precision figure-8 / whirl drills'], passingStandard: 'Clean strike planes, control, and rhythm' },
+      { title: 'Controlled Partner Sparring & Disarms', category: 'Application', duration: '12 min', tasks: ['Timed partner attack-block-counter exchange', 'Safe disarming & range-closing drills', 'Focus and sportsmanship'], passingStandard: 'Zero wild swings, crisp timing, and safety' }
+    ];
+  } else {
+    mods = [
+      { title: 'Kihon (Core Stances, Strikes & Blocks)', category: 'Fundamentals', duration: '12 min', tasks: ['Zenkutsu-dachi, Kokutsu-dachi & Kiba-dachi transitions', 'Gyaku-zuki, Oi-zuki, Age-uke, Gedan-barai combinations', 'Mae-geri, Mawashi-geri, Yoko-geri with full hikite'], passingStandard: 'Sharp kime (focus), hip rotation, and strong kiai' },
+      { title: 'Kata (Traditional Form & Bunkai)', category: 'Forms', duration: '15 min', tasks: ['Required Kata for ' + belt + ' performed at full spirit', '3 practical Bunkai self-defense applications', 'Embusen (floor pattern) accuracy & gaze'], passingStandard: 'Precise timing, powerful kime, and exact embusen' },
+      { title: 'Kumite, Conditioning & Reigi', category: 'Combat & Spirit', duration: '15 min', tasks: ['Ippon / Jiyu Kumite showing distance (Maai) & control', 'Dojo conditioning test (push-ups, squats, stance hold)', 'Reigi (bowing, Dojo Kun & martial discipline)'], passingStandard: 'Controlled scoring strikes, composure, and respect' }
+    ];
+  }
+
+  // If Sensei pasted custom syllabus lines, merge them cleanly into an extra Sensei Syllabus Module
+  const syl = String(syllabusText || '').trim();
+  if (syl) {
+    const lines = syl.split(/\r?\n/).map(x => x.replace(/^[-•*\d.)\s]+/, '').trim()).filter(Boolean).slice(0, 8);
+    if (lines.length) {
+      mods.unshift({
+        title: 'Sensei Custom Syllabus Module (' + belt + ')',
+        category: 'Syllabus Focus',
+        duration: '15 min',
+        tasks: lines,
+        passingStandard: 'Complete every syllabus requirement set by Sensei'
+      });
+    }
+  }
+  return mods;
+}
+
+function toggleStudentTestItem(testId, stuId, itemIdx) {
+  const acct = S(); if (!acct || !me || me.role !== 't') return;
+  const test = (acct.tests || []).find(t => t.id === testId);
+  if (!test) return;
+  test.submissions = test.submissions || {};
+  const sub = test.submissions[stuId] || {};
+  sub.completedModules = sub.completedModules || {};
+  sub.completedModules[itemIdx] = !sub.completedModules[itemIdx];
+  // Auto-sync practical mark if matching rubric item exists and was empty/0
+  const r = (test.rubric || [])[itemIdx];
+  if (r) {
+    sub.practical = sub.practical || {};
+    if (sub.completedModules[itemIdx] && (!sub.practical[itemIdx] || sub.practical[itemIdx] === 0)) {
+      sub.practical[itemIdx] = Math.round((Number(r.max) || 10) * 0.85);
+    } else if (!sub.completedModules[itemIdx] && sub.practical[itemIdx] === Math.round((Number(r.max) || 10) * 0.85)) {
+      sub.practical[itemIdx] = 0;
+    }
+  }
+  const totalItems = Math.max((test.modules || []).length, (test.rubric || []).length);
+  const doneCount = Object.keys(sub.completedModules).filter(k => sub.completedModules[k]).length;
+  sub.finished = totalItems > 0 && doneCount >= totalItems;
+  if (sub.finished) sub.finishedAt = Date.now();
+  const tot = calcSubmissionTotals(test, sub);
+  sub.pracScore = tot.pracScore; sub.pracMax = tot.pracMax;
+  sub.totalPct = tot.pct; sub.passed = tot.passed;
+  sub.gradedAt = Date.now();
+  test.submissions[stuId] = sub;
+  saveDB(true);
+  pushNotif(acct, stuId, 'test', 'Test Progress Updated: ' + test.title, doneCount + ' / ' + totalItems + ' modules marked finished by Sensei (' + tot.pct + '%).', 'tst');
+  toast('Updated test checklist (' + doneCount + '/' + totalItems + ' finished)');
+  R();
+}
+
+function markStudentTestFinished(testId, stuId) {
+  const acct = S(); if (!acct || !me || me.role !== 't') return;
+  const test = (acct.tests || []).find(t => t.id === testId);
+  if (!test) return;
+  test.submissions = test.submissions || {};
+  const sub = test.submissions[stuId] || {};
+  sub.completedModules = sub.completedModules || {};
+  sub.practical = sub.practical || {};
+  const totalItems = Math.max((test.modules || []).length, (test.rubric || []).length);
+  for (let i = 0; i < totalItems; i++) sub.completedModules[i] = true;
+  (test.rubric || []).forEach((r, idx) => {
+    const cur = Number(sub.practical[idx]);
+    if (!cur || cur < Math.ceil((Number(r.max) || 10) * ((test.passPct || 70) / 100))) {
+      sub.practical[idx] = Math.round((Number(r.max) || 10) * 0.9);
+    }
+  });
+  sub.finished = true;
+  sub.finishedAt = Date.now();
+  sub.gradedAt = Date.now();
+  const tot = calcSubmissionTotals(test, sub);
+  sub.pracScore = tot.pracScore; sub.pracMax = tot.pracMax;
+  sub.totalPct = Math.max(tot.pct, test.passPct || 70);
+  sub.passed = true;
+  test.submissions[stuId] = sub;
+  saveDB(true);
+  pushNotif(acct, stuId, 'test', 'Test Finished & Passed: ' + test.title, 'Sensei marked your test as Finished (' + sub.totalPct + '%). Check your Test Progress!', 'tst');
+  toast('Marked student test as Finished & synced to Test Progress!');
+  R();
+}
+
+function getStudentModuleProgress(test, sub) {
+  const items = (test.modules && test.modules.length) ? test.modules : (test.rubric || []);
+  const total = items.length;
+  if (!total) return { done: (sub && sub.finished) ? 1 : 0, total: 1, pct: (sub && sub.finished) ? 100 : 0 };
+  const map = (sub && sub.completedModules) || {};
+  let done = 0;
+  for (let i = 0; i < total; i++) {
+    if (map[i] || (sub && sub.finished)) done++;
+  }
+  return { done, total, pct: Math.round((done / total) * 100) };
+}
+
 function buildFallbackExam(art, belt, title, mode) {
   const theme = getArtAiTheme(art);
   const questions = (mode === 'practical') ? [] : [
@@ -6750,6 +6980,7 @@ async function generateExamWithAI() {
   testDraft.time = (testDraft.time || '09:00').trim();
   testDraft.targetBelt = (document.getElementById('tst_belt')?.value || testDraft.targetBelt || 'Yellow Belt').trim();
   testDraft.passPct = Math.max(10, Math.min(100, Number(document.getElementById('tst_pass')?.value || testDraft.passPct || 70)));
+  testDraft.syllabusText = (document.getElementById('tst_syllabus')?.value || testDraft.syllabusText || '').trim();
   testDraft.prompt = (document.getElementById('tst_prompt')?.value || testDraft.prompt || '').trim();
 
   testAiBusy = true;
@@ -6760,6 +6991,7 @@ async function generateExamWithAI() {
   if (!apiKey) {
     const fb = buildFallbackExam(art, testDraft.targetBelt, testDraft.title, testDraft.mode);
     testDraft.title = testDraft.title || fb.title;
+    testDraft.modules = getArtAuthenticModules(art, testDraft.targetBelt, testDraft.syllabusText);
     testDraft.questions = fb.questions;
     testDraft.rubric = fb.rubric;
     testDraft.aiNotes = fb.aiNotes + ' (Paste your free Google AI Studio Gemini key above so Gemini Pro/Flash reads your PDFs, images, and custom style!)';
@@ -6775,13 +7007,14 @@ async function generateExamWithAI() {
     'You are strictly specialized in ' + art + ' (its authentic terminology, stances, kata/forms, kumite/sparring, belt progression, philosophy, and official marking criteria). ' +
     'Carefully read any attached PDFs, images, or documents from Sensei and design a complete, professionally structured martial arts test matching Sensei\'s instructions. ' +
     'Return ONLY valid JSON (no markdown fences, no commentary outside JSON) with this exact schema:\n' +
-    '{"title":"string","aiNotes":"short overview of exam structure","questions":[{"q":"question text","opts":["A","B","C","D"],"ans":0,"exp":"short explanation"}],"rubric":[{"name":"criterion name","max":25,"desc":"what Sensei grades"}]}';
+    '{"title":"string","aiNotes":"short overview of exam structure","modules":[{"title":"Authentic module name","category":"Forms / Kihon / Combat / Conditioning","duration":"15 min","tasks":["Specific technique 1","Specific technique 2","Specific technique 3"],"passingStandard":"Clear passing standard"}],"questions":[{"q":"question text","opts":["A","B","C","D"],"ans":0,"exp":"short explanation"}],"rubric":[{"name":"criterion name","max":25,"desc":"what Sensei grades"}]}';
 
   const userReq =
     'Create a ' + art + ' examination for target level "' + testDraft.targetBelt + '".\n' +
     'Test Mode: ' + (testDraft.mode === 'both' ? 'Online Theory MCQs (6-8 questions) + Practical Marking Rubric (4-5 criteria totaling 100 marks)' : testDraft.mode === 'theory' ? 'Online Theory MCQs only (8-10 questions, empty rubric [])' : 'Practical Belt Grading Rubric only (5-6 criteria totaling 100 marks, empty questions [])') + '.\n' +
     (testDraft.title ? ('Title: ' + testDraft.title + '\n') : '') +
     'Exam Style Preset: ' + (testDraft.stylePreset || 'Traditional Belt Grading') + '\n' +
+    (testDraft.syllabusText ? ('Sensei Syllabus & Modules Text: ' + testDraft.syllabusText + '\n') : '') +
     (testDraft.prompt ? ('Sensei Custom Style & Instructions: ' + testDraft.prompt + '\n') : '') +
     (testDraft.files.length ? ('Base the questions and grading criteria directly on the ' + testDraft.files.length + ' attached file(s) where relevant.') : '');
 
@@ -6791,6 +7024,7 @@ async function generateExamWithAI() {
       testAiErr = 'AI error: ' + res.error + '. Loaded a ready-to-edit ' + art + ' template instead.';
       const fb = buildFallbackExam(art, testDraft.targetBelt, testDraft.title, testDraft.mode);
       testDraft.title = testDraft.title || fb.title;
+      testDraft.modules = getArtAuthenticModules(art, testDraft.targetBelt, testDraft.syllabusText);
       testDraft.questions = fb.questions;
       testDraft.rubric = fb.rubric;
       testDraft.aiNotes = fb.aiNotes;
@@ -6808,6 +7042,13 @@ async function generateExamWithAI() {
         ans: Math.max(0, Math.min(x.opts.length - 1, Number(x.ans) || 0)),
         exp: String(x.exp || '')
       })) : [];
+      testDraft.modules = (Array.isArray(parsed.modules) && parsed.modules.length) ? parsed.modules.filter(m => m && m.title).map(m => ({
+        title: String(m.title),
+        category: String(m.category || art),
+        duration: String(m.duration || '15 min'),
+        tasks: Array.isArray(m.tasks) ? m.tasks.map(x => String(x)).filter(Boolean) : [],
+        passingStandard: String(m.passingStandard || 'Demonstrate clean form, power, and control')
+      })) : getArtAuthenticModules(art, testDraft.targetBelt, testDraft.syllabusText);
       testDraft.rubric = Array.isArray(parsed.rubric) ? parsed.rubric.filter(x => x && x.name).map(x => ({
         name: String(x.name),
         max: Math.max(1, Number(x.max) || 20),
@@ -6872,6 +7113,9 @@ async function publishDojoTest(notifyStudents) {
     targetBelt: targetBelt,
     passPct: passPct,
     mode: testDraft.mode,
+    stylePreset: testDraft.stylePreset || 'Traditional Belt Grading',
+    syllabusText: testDraft.syllabusText || '',
+    modules: (testDraft.modules && testDraft.modules.length) ? JSON.parse(JSON.stringify(testDraft.modules)) : getArtAuthenticModules(acct.teacher.art || 'Martial Arts', targetBelt, testDraft.syllabusText),
     aiNotes: testDraft.aiNotes,
     refs: savedRefs,
     questions: JSON.parse(JSON.stringify(testDraft.questions)),
@@ -6959,7 +7203,7 @@ function saveSenseiGrade(testId, stuId) {
   sub.passed = tot.passed;
   sub.gradedAt = Date.now();
   test.submissions[stuId] = sub;
-  saveDB();
+  saveDB(true);
   pushNotif(acct, stuId, 'test', 'Test Graded: ' + test.title, 'Overall Score: ' + tot.pct + '% (' + (tot.passed ? 'PASSED' : 'Needs Retest') + ').', 'tst');
   toast('Saved marks (' + tot.pct + '% — ' + (tot.passed ? 'PASSED' : 'NEEDS RETEST') + ')');
   R();
@@ -6977,31 +7221,149 @@ function promoteStudentBelt(testId, stuId) {
   test.submissions[stuId].promoted = true;
   test.submissions[stuId].prevBelt = prevBelt;
   test.submissions[stuId].promotedAt = Date.now();
-  saveDB();
+  saveDB(true);
   pushNotif(acct, stuId, 'test', 'Belt Promotion: ' + stu.belt + '!', 'Congratulations! Sensei promoted you to ' + stu.belt + ' after ' + test.title + '.', 'tst');
   toast('🏅 ' + stu.name + ' promoted to ' + stu.belt + '!');
   R();
 }
 
-function printTestSheet(testId) {
+function printTestSheet(testId, stuId, isDraft) {
   const acct = S(); if (!acct) return;
-  const test = (acct.tests || []).find(t => t.id === testId);
+  const art = acct.teacher.art || 'Martial Arts';
+  const dojoName = acct.teacher.dojo || 'DOJO Academy';
+  const senseiName = acct.teacher.name || 'Sensei';
+  const test = isDraft ? {
+    title: testDraft.title || (art + ' ' + testDraft.targetBelt + ' Examination'),
+    targetBelt: testDraft.targetBelt || 'Yellow Belt',
+    date: testDraft.date || todayStr(),
+    time: testDraft.time || '09:00',
+    passPct: testDraft.passPct || 70,
+    stylePreset: testDraft.stylePreset || 'Traditional Belt Grading',
+    aiNotes: testDraft.aiNotes || '',
+    modules: (testDraft.modules && testDraft.modules.length) ? testDraft.modules : getArtAuthenticModules(art, testDraft.targetBelt, testDraft.syllabusText),
+    questions: testDraft.questions || [],
+    rubric: testDraft.rubric || []
+  } : (acct.tests || []).find(t => t.id === testId);
   if (!test) return;
-  const w = window.open('', '_blank');
-  if (!w) { toast('Allow popups to print exam sheet'); return; }
+
+  const stu = stuId ? (acct.students || []).find(x => x.id === stuId) : null;
+  const sub = (stu && test.submissions) ? (test.submissions[stu.id] || null) : null;
+  const tot = (stu && sub) ? calcSubmissionTotals(test, sub) : null;
+  const modProg = (stu && sub) ? getStudentModuleProgress(test, sub) : null;
+  const logoSrc = getDojoLogo(acct);
+
+  const mods = (test.modules && test.modules.length) ? test.modules : getArtAuthenticModules(art, test.targetBelt, test.syllabusText);
+  const modHtml = mods.map((m, mi) => {
+    const isDone = sub && ((sub.completedModules && sub.completedModules[mi]) || sub.finished);
+    return '<div class="mod-card">' +
+      '<div class="mod-top">' +
+        '<div><span class="mod-num">MODULE ' + (mi + 1) + '</span> <strong class="mod-title">' + esc(m.title) + '</strong></div>' +
+        '<div class="mod-meta">' + esc(m.category || art) + ' · ' + esc(m.duration || '15 min') + (stu ? (' · <span class="' + (isDone ? 'st-pass' : 'st-pend') + '">' + (isDone ? '✓ FINISHED' : '○ PENDING') + '</span>') : '') + '</div>' +
+      '</div>' +
+      (m.tasks && m.tasks.length ? ('<ul class="mod-list">' + m.tasks.map(tk => '<li><span class="chk">' + (isDone ? '☑' : '☐') + '</span> ' + esc(tk) + '</li>').join('') + '</ul>') : '') +
+      (m.passingStandard ? ('<div class="mod-std"><strong>Passing Standard:</strong> ' + esc(m.passingStandard) + '</div>') : '') +
+    '</div>';
+  }).join('');
+
   const qHtml = (test.questions || []).map((q, i) =>
-    '<div style="margin-bottom:12px"><strong>Q' + (i + 1) + '. ' + esc(q.q) + '</strong><ol type="A" style="margin:4px 0 0 20px">' +
-    q.opts.map(o => '<li>' + esc(o) + '</li>').join('') + '</ol></div>'
+    '<div class="q-item"><div class="q-title">Q' + (i + 1) + '. ' + esc(q.q) + '</div><div class="q-opts">' +
+    (q.opts || []).map((o, oi) => '<div><strong>' + String.fromCharCode(65 + oi) + '.</strong> ' + esc(o) + '</div>').join('') +
+    '</div></div>'
   ).join('');
-  const rHtml = (test.rubric || []).map((r, i) =>
-    '<tr><td style="border:1px solid #ccc;padding:6px">' + (i + 1) + '. ' + esc(r.name) + '</td><td style="border:1px solid #ccc;padding:6px">' + esc(r.desc) + '</td><td style="border:1px solid #ccc;padding:6px;text-align:center">/ ' + r.max + '</td></tr>'
-  ).join('');
-  w.document.write('<!doctype html><html><head><title>' + esc(test.title) + '</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#111}h1{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:10px}</style></head><body>' +
-    '<h1>' + esc(acct.teacher.dojo) + ' — ' + esc(test.title) + '</h1>' +
-    '<p><strong>Discipline:</strong> ' + esc(acct.teacher.art) + ' | <strong>Target Belt:</strong> ' + esc(test.targetBelt) + ' | <strong>Date:</strong> ' + esc(fmtDate(test.date)) + ' ' + esc(fmtTime(test.time)) + ' | <strong>Pass:</strong> ' + test.passPct + '%</p><hr>' +
-    (qHtml ? '<h2>Section A: Theory Questions</h2>' + qHtml : '') +
-    (rHtml ? '<h2>Section B: Practical Martial Arts Marking Rubric</h2><table><tr><th style="border:1px solid #ccc;padding:6px;text-align:left">Criterion</th><th style="border:1px solid #ccc;padding:6px;text-align:left">Standards</th><th style="border:1px solid #ccc;padding:6px">Marks</th></tr>' + rHtml + '</table>' : '') +
-    '<script>window.print();<\/script></body></html>');
+
+  const totalPracMax = (test.rubric || []).reduce((acc, r) => acc + (Number(r.max) || 0), 0);
+  const rHtml = (test.rubric || []).map((r, i) => {
+    const got = (sub && sub.practical && sub.practical[i] != null) ? sub.practical[i] : '';
+    const done = sub && ((sub.completedModules && sub.completedModules[i]) || sub.finished);
+    return '<tr>' +
+      '<td style="font-weight:700">' + (i + 1) + '. ' + esc(r.name) + '</td>' +
+      '<td>' + esc(r.desc || '') + '</td>' +
+      '<td style="text-align:center;font-weight:700">' + (got !== '' ? (got + ' / ' + r.max) : ('____ / ' + r.max)) + '</td>' +
+      '<td style="text-align:center">' + (done ? '<span class="st-pass">✓ Done</span>' : '☐') + '</td>' +
+    '</tr>';
+  }).join('');
+
+  const w = window.open('', '_blank');
+  if (!w) { toast('Allow popups to open & download the Styled Exam PDF'); return; }
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(test.title) + ' — ' + esc(dojoName) + '</title>' +
+    '<style>' +
+      '@page{size:A4;margin:14mm;}' +
+      '*{box-sizing:border-box}' +
+      'body{font-family:Georgia,"Times New Roman",serif;background:#f5efe4;color:#1c1410;margin:0;padding:24px;}' +
+      '.toolbar{max-width:820px;margin:0 auto 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1a1316;color:#f7efe2;padding:10px 16px;border-radius:10px;font-family:system-ui,sans-serif;}' +
+      '.tbtn{background:#b91c1c;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;}' +
+      '.sheet{max-width:820px;margin:0 auto;background:#fffdf8;border:3px double #9a3412;outline:1px solid #d4a348;outline-offset:-8px;padding:28px 32px;box-shadow:0 12px 32px rgba(28,20,16,0.14);}' +
+      '.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:2px solid #b91c1c;padding-bottom:14px;margin-bottom:16px;}' +
+      '.hero-left{display:flex;align-items:center;gap:14px;}' +
+      '.crest{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2.5px solid #c9942c;background:#140e12;}' +
+      '.kicker{font-family:system-ui,sans-serif;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#b91c1c;}' +
+      'h1{margin:2px 0 4px;font-size:22px;color:#1a110e;letter-spacing:.01em;}' +
+      '.sub{font-family:system-ui,sans-serif;font-size:12px;color:#5c4536;}' +
+      '.seal{text-align:center;border:2px solid #c9942c;border-radius:10px;padding:6px 12px;background:#fdf6e7;font-family:system-ui,sans-serif;}' +
+      '.seal-lbl{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#92400e;}' +
+      '.seal-val{font-size:14px;font-weight:900;color:#b91c1c;margin-top:2px;}' +
+      '.meta-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;font-family:system-ui,sans-serif;}' +
+      '.meta-box{background:#faf4e8;border:1px solid #e2cfa9;border-radius:8px;padding:7px 10px;}' +
+      '.meta-k{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:#7c5e46;font-weight:700;}' +
+      '.meta-v{font-size:12.5px;font-weight:800;color:#1f1510;margin-top:2px;}' +
+      '.cand-bar{display:grid;grid-template-columns:2fr 1.2fr 1fr;gap:12px;background:#fff8eb;border:1.5px solid #d4a348;border-radius:9px;padding:10px 14px;margin-bottom:16px;font-family:system-ui,sans-serif;font-size:12.5px;}' +
+      'h2{font-family:system-ui,sans-serif;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:#9a3412;border-left:4px solid #b91c1c;padding-left:9px;margin:18px 0 10px;}' +
+      '.mod-card{border:1px solid #dfd0b4;border-radius:9px;padding:10px 13px;margin-bottom:9px;background:#fffcf5;page-break-inside:avoid;}' +
+      '.mod-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:5px;font-family:system-ui,sans-serif;}' +
+      '.mod-num{display:inline-block;background:#b91c1c;color:#fff;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:4px;letter-spacing:.06em;margin-right:6px;}' +
+      '.mod-title{font-size:13.5px;color:#1b120e;}' +
+      '.mod-meta{font-size:11px;color:#6c523e;font-weight:600;}' +
+      '.mod-list{list-style:none;margin:5px 0 6px;padding:0;font-family:system-ui,sans-serif;font-size:12px;}' +
+      '.mod-list li{padding:2px 0;color:#2b1e16;}' +
+      '.chk{color:#b91c1c;font-weight:700;margin-right:5px;}' +
+      '.mod-std{font-family:system-ui,sans-serif;font-size:11px;color:#6e4f28;background:#f8eedb;padding:4px 8px;border-radius:5px;}' +
+      '.q-item{margin-bottom:10px;padding:8px 10px;border:1px solid #e7dac2;border-radius:7px;font-family:system-ui,sans-serif;font-size:12px;page-break-inside:avoid;}' +
+      '.q-title{font-weight:700;margin-bottom:5px;color:#1a120e;}' +
+      '.q-opts{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;color:#33241a;}' +
+      'table{width:100%;border-collapse:collapse;font-family:system-ui,sans-serif;font-size:12px;margin-top:6px;}' +
+      'th{background:#23181c;color:#f6e9d2;padding:7px 9px;text-align:left;font-size:11px;letter-spacing:.04em;text-transform:uppercase;}' +
+      'td{border:1px solid #d9c7a7;padding:7px 9px;vertical-align:top;}' +
+      '.st-pass{color:#15803d;font-weight:800;} .st-pend{color:#b45309;font-weight:700;}' +
+      '.sig-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:26px;padding-top:14px;border-top:1px dashed #c7b08a;font-family:system-ui,sans-serif;font-size:11.5px;text-align:center;}' +
+      '.sig-line{border-top:1.5px solid #3c2a1e;margin-top:34px;padding-top:5px;font-weight:700;color:#2b1d14;}' +
+      '@media print{body{background:#fff;padding:0}.toolbar{display:none!important}.sheet{box-shadow:none;max-width:none;border-width:2px;}}' +
+    '</style></head><body>' +
+    '<div class="toolbar"><span><strong>Official ' + esc(art) + ' Examination Sheet</strong> — Ready to Save as PDF or Print</span><button class="tbtn" onclick="window.print()">⬇ Download / Print PDF</button></div>' +
+    '<div class="sheet">' +
+      '<div class="hero">' +
+        '<div class="hero-left">' +
+          '<img class="crest" src="' + logoSrc + '" alt="">' +
+          '<div>' +
+            '<div class="kicker">OFFICIAL ' + esc(art.toUpperCase()) + ' GRADING EXAMINATION</div>' +
+            '<h1>' + esc(test.title) + '</h1>' +
+            '<div class="sub">' + esc(dojoName) + ' · Chief Examiner: Sensei ' + esc(senseiName) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="seal"><div class="seal-lbl">Target Rank</div><div class="seal-val">' + esc(test.targetBelt) + '</div></div>' +
+      '</div>' +
+      '<div class="meta-grid">' +
+        '<div class="meta-box"><div class="meta-k">Discipline</div><div class="meta-v">' + esc(art) + '</div></div>' +
+        '<div class="meta-box"><div class="meta-k">Exam Date</div><div class="meta-v">' + esc(fmtDate(test.date)) + ' · ' + esc(fmtTime(test.time)) + '</div></div>' +
+        '<div class="meta-box"><div class="meta-k">Exam Style</div><div class="meta-v">' + esc(test.stylePreset || 'Belt Grading') + '</div></div>' +
+        '<div class="meta-box"><div class="meta-k">Pass Mark</div><div class="meta-v">' + (test.passPct || 70) + '% Minimum</div></div>' +
+      '</div>' +
+      '<div class="cand-bar">' +
+        '<div><strong>Candidate Name:</strong> ' + (stu ? esc(stu.name) : '____________________________') + '</div>' +
+        '<div><strong>Current Rank:</strong> ' + (stu ? esc(stu.belt || 'White Belt') : '__________________') + '</div>' +
+        '<div><strong>Result:</strong> ' + (stu && tot ? ('<span class="' + ((tot.passed || (sub && sub.finished)) ? 'st-pass' : 'st-pend') + '">' + ((tot.passed || (sub && sub.finished)) ? ('✓ PASSED (' + tot.pct + '%)') : (tot.pct + '%')) + '</span>') : '☐ PASS  ☐ RETEST') + '</div>' +
+      '</div>' +
+      (test.aiNotes ? '<div style="font-family:system-ui,sans-serif;font-size:12px;color:#4e3a2b;background:#faf4e8;border-left:3px solid #c9942c;padding:8px 11px;border-radius:6px;margin-bottom:12px"><strong>Examiner Brief:</strong> ' + esc(test.aiNotes) + '</div>' : '') +
+      (modHtml ? ('<h2>Section I · ' + esc(art) + ' Test Modules &amp; Syllabus Checklist' + (modProg ? (' (' + modProg.done + '/' + modProg.total + ' Finished)') : '') + '</h2>' + modHtml) : '') +
+      (qHtml ? ('<h2>Section II · Written Theory &amp; Philosophy Assessment (' + test.questions.length + ' Questions)</h2>' + qHtml) : '') +
+      (rHtml ? ('<h2>Section III · Practical Evaluation Rubric (' + totalPracMax + ' Total Marks)</h2><table><thead><tr><th>Criterion</th><th>Grading Standards</th><th style="width:110px;text-align:center">Score</th><th style="width:76px;text-align:center">Status</th></tr></thead><tbody>' + rHtml + '</tbody></table>') : '') +
+      (sub && sub.feedback ? '<div style="margin-top:12px;font-family:system-ui,sans-serif;font-size:12px;padding:9px 12px;border:1px solid #d4a348;border-radius:7px;background:#fff8eb"><strong>Sensei Remarks:</strong> ' + esc(sub.feedback) + '</div>' : '') +
+      '<div class="sig-row">' +
+        '<div><div class="sig-line">Candidate Signature</div></div>' +
+        '<div><div class="sig-line">Sensei ' + esc(senseiName) + ' (Examiner)</div></div>' +
+        '<div><div class="sig-line">Official Dojo Seal &amp; Date</div></div>' +
+      '</div>' +
+    '</div>' +
+    '</body></html>');
   w.document.close();
 }
 
@@ -7044,12 +7406,11 @@ function renderTestsTab(acct, isSensei) {
   const tests = acct.tests || [];
   const art = acct.teacher.art || 'Martial Arts';
 
-  // === STUDENT VIEW ===
+  // === STUDENT VIEW: MY TESTS & LIVE TEST PROGRESS ===
   if (!isSensei) {
     const stu = acct.students.find(x => x.id === me.id);
     if (!stu) return '';
 
-    // Active online test-taking interface
     if (activeTakeTestId) {
       const t = tests.find(x => x.id === activeTakeTestId);
       if (!t) { activeTakeTestId = null; } else {
@@ -7078,42 +7439,52 @@ function renderTestsTab(acct, isSensei) {
               '</div>'
             ).join('') +
             '<button type="button" class="btn primary block mt-12" onclick="submitStudentTest(\'' + t.id + '\')">Submit Online Test</button>'
-          ) : '<div class="empty">This is a Practical Mat Test. Review the marking criteria below and prepare for Sensei\'s evaluation!</div>') +
+          ) : '<div class="empty">This is a Practical Mat Test. Review your test modules below and prepare for Sensei\'s evaluation!</div>') +
         '</div>';
       }
     }
 
-    // Student Test Progression Summary
-    let completedN = 0, passedN = 0, sumPct = 0;
+    let completedN = 0, passedN = 0, sumPct = 0, totalModDone = 0, totalModAll = 0;
     tests.forEach(t => {
       const sub = (t.submissions || {})[stu.id];
-      if (sub && (sub.submittedAt || sub.gradedAt)) {
+      const mp = getStudentModuleProgress(t, sub);
+      totalModDone += mp.done; totalModAll += mp.total;
+      if (sub && (sub.finished || sub.submittedAt || sub.gradedAt)) {
         completedN++;
         const tot = calcSubmissionTotals(t, sub);
-        sumPct += tot.pct;
-        if (tot.passed) passedN++;
+        const effPct = sub.finished ? Math.max(tot.pct, t.passPct || 70) : tot.pct;
+        sumPct += effPct;
+        if (tot.passed || sub.finished) passedN++;
       }
     });
     const avgPct = completedN ? Math.round(sumPct / completedN) : 0;
+    const overallModPct = totalModAll ? Math.round((totalModDone / totalModAll) * 100) : 0;
 
     return '<div class="card">' +
       '<div class="card-header">' +
         '<div>' +
-          '<div class="section-title">My ' + esc(art) + ' Tests &amp; Belt Progression</div>' +
+          '<div class="section-title">My ' + esc(art) + ' Tests &amp; Progress</div>' +
           '<div class="section-sub">Current Rank: <strong style="color:var(--gold)">' + esc(stu.belt || 'White Belt') + '</strong> · Attendance: <strong>' + calcStats(acct, stu.id).pct + '%</strong> (' + esc(testEligText(calcStats(acct, stu.id))) + ')</div>' +
         '</div>' +
       '</div>' +
-      '<div class="stats-grid" style="margin-bottom:0">' +
-        '<div class="stat-box"><div class="stat-val">' + tests.length + '</div><div class="stat-lbl">Scheduled Tests</div></div>' +
-        '<div class="stat-box"><div class="stat-val">' + completedN + '</div><div class="stat-lbl">Completed</div></div>' +
-        '<div class="stat-box"><div class="stat-val" style="color:var(--green)">' + passedN + '</div><div class="stat-lbl">Passed</div></div>' +
+      '<div class="stats-grid" style="margin-bottom:10px">' +
+        '<div class="stat-box"><div class="stat-val">' + tests.length + '</div><div class="stat-lbl">Assigned Tests</div></div>' +
+        '<div class="stat-box"><div class="stat-val" style="color:var(--green)">' + passedN + '</div><div class="stat-lbl">Finished / Passed</div></div>' +
+        '<div class="stat-box"><div class="stat-val">' + totalModDone + '/' + totalModAll + '</div><div class="stat-lbl">Modules Done</div></div>' +
         '<div class="stat-box"><div class="stat-val" style="color:var(--gold)">' + avgPct + '%</div><div class="stat-lbl">Avg Score</div></div>' +
       '</div>' +
+      (totalModAll ? (
+        '<div class="small muted mb-6">Overall Syllabus &amp; Test Module Completion: <strong>' + overallModPct + '%</strong></div>' +
+        '<div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:' + overallModPct + '%"></div></div>'
+      ) : '') +
     '</div>' +
     (tests.length ? tests.map(t => {
       const sub = (t.submissions || {})[stu.id];
       const tot = sub ? calcSubmissionTotals(t, sub) : null;
-      const statusBadge = !sub ? '<span class="pend-pill">Upcoming / Open</span>' : (tot.passed ? '<span class="pass-pill">✓ Passed · ' + tot.pct + '%</span>' : '<span class="fail-pill">Needs Retest · ' + tot.pct + '%</span>');
+      const mp = getStudentModuleProgress(t, sub);
+      const isFin = Boolean(sub && (sub.finished || (tot && tot.passed)));
+      const mods = (t.modules && t.modules.length) ? t.modules : [];
+      const statusBadge = !sub ? '<span class="pend-pill">Upcoming / Open</span>' : (isFin ? '<span class="pass-pill">✓ Finished &amp; Passed · ' + Math.max(tot.pct, sub.finished ? (t.passPct || 70) : 0) + '%</span>' : (mp.done > 0 ? '<span class="pend-pill">In Progress · ' + mp.done + '/' + mp.total + ' Modules</span>' : '<span class="fail-pill">Needs Retest · ' + tot.pct + '%</span>'));
       return '<div class="test-card">' +
         '<div class="flex-between" style="gap:8px;flex-wrap:wrap">' +
           '<div>' +
@@ -7123,67 +7494,123 @@ function renderTestsTab(acct, isSensei) {
           statusBadge +
         '</div>' +
         (t.aiNotes ? '<div class="small muted mt-8">' + esc(t.aiNotes) + '</div>' : '') +
+        (mods.length ? (
+          '<div style="margin-top:10px">' +
+            '<div class="small" style="color:var(--gold);font-weight:700;margin-bottom:6px">' + esc(art) + ' Test Modules (' + mp.done + '/' + mp.total + ' Finished)</div>' +
+            mods.map((m, mi) => {
+              const done = Boolean(sub && ((sub.completedModules && sub.completedModules[mi]) || sub.finished));
+              return '<div class="test-mod-card" style="padding:9px 12px">' +
+                '<div class="test-mod-head">' +
+                  '<strong style="font-size:13px">' + (done ? '<span style="color:var(--green)">✓</span> ' : '○ ') + esc(m.title) + '</strong>' +
+                  '<span class="test-mod-badge">' + esc(m.category || art) + ' · ' + esc(m.duration || '15 min') + '</span>' +
+                '</div>' +
+                (m.tasks && m.tasks.length ? ('<ul class="test-mod-tasks">' + m.tasks.map(tk => '<li>' + esc(tk) + '</li>').join('') + '</ul>') : '') +
+                (m.passingStandard ? '<div class="small muted mt-6"><strong>Standard:</strong> ' + esc(m.passingStandard) + '</div>' : '') +
+              '</div>';
+            }).join('') +
+          '</div>'
+        ) : '') +
         ((t.rubric || []).length ? (
-          '<div class="otp-panel mt-12" style="margin-bottom:10px">' +
+          '<div class="otp-panel mt-10" style="margin-bottom:10px">' +
             '<div class="small" style="color:var(--gold);font-weight:700;margin-bottom:4px">Practical Marking Criteria</div>' +
-            t.rubric.map((r, ri) =>
-              '<div class="small" style="display:flex;justify-content:space-between;gap:8px;padding:3px 0">' +
-                '<span>' + (ri + 1) + '. <strong>' + esc(r.name) + '</strong> — ' + esc(r.desc) + '</span>' +
+            t.rubric.map((r, ri) => {
+              const done = Boolean(sub && ((sub.completedModules && sub.completedModules[ri]) || sub.finished));
+              return '<div class="small" style="display:flex;justify-content:space-between;gap:8px;padding:3px 0">' +
+                '<span>' + (done ? '<span style="color:var(--green)">✓</span> ' : (ri + 1) + '. ') + '<strong>' + esc(r.name) + '</strong> — ' + esc(r.desc) + '</span>' +
                 '<span style="color:var(--gold);white-space:nowrap">' + (sub && sub.practical && sub.practical[ri] != null ? (sub.practical[ri] + ' / ' + r.max) : (r.max + ' pts')) + '</span>' +
-              '</div>'
-            ).join('') +
+              '</div>';
+            }).join('') +
           '</div>'
         ) : '') +
-        (sub ? (
-          '<div style="margin-top:8px">' +
-            '<div class="small"><strong>Your Progress:</strong> ' +
-              (tot.theoryMax ? ('Theory ' + tot.theoryScore + '/' + tot.theoryMax + ' · ') : '') +
-              (tot.pracMax ? ('Practical ' + tot.pracScore + '/' + tot.pracMax + ' · ') : '') +
-              '<strong>Overall ' + tot.pct + '%</strong>' +
-              (sub.promoted ? ' · <span style="color:var(--green)">🏅 Promoted to ' + esc(t.targetBelt) + '!</span>' : '') +
-            '</div>' +
-            '<div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:' + tot.pct + '%"></div></div>' +
-            (sub.feedback ? '<div class="small mt-8" style="color:var(--amber)"><strong>Sensei Feedback:</strong> ' + esc(sub.feedback) + '</div>' : '') +
-          '</div>'
-        ) : '') +
+        '<div style="margin-top:8px">' +
+          '<div class="small"><strong>Module Progress:</strong> ' + mp.done + '/' + mp.total + ' (' + mp.pct + '%)' +
+            (sub && tot ? (' · <strong>Score: ' + Math.max(tot.pct, sub.finished ? (t.passPct || 70) : 0) + '%</strong>') : '') +
+            (sub && sub.promoted ? ' · <span style="color:var(--green)">🏅 Promoted to ' + esc(t.targetBelt) + '!</span>' : '') +
+          '</div>' +
+          '<div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:' + Math.max(mp.pct, (sub && tot) ? tot.pct : 0) + '%"></div></div>' +
+          (sub && sub.feedback ? '<div class="small mt-8" style="color:var(--amber)"><strong>Sensei Feedback:</strong> ' + esc(sub.feedback) + '</div>' : '') +
+        '</div>' +
         '<div class="inline-row mt-12">' +
           ((t.questions || []).length && (!sub || !sub.submittedAt) ? '<button type="button" class="btn primary sm" onclick="startStudentTest(\'' + t.id + '\')">Take Online Test →</button>' : '') +
+          '<button type="button" class="btn secondary sm" onclick="printTestSheet(\'' + t.id + '\',\'' + stu.id + '\',false)">📄 Download My Test PDF</button>' +
           ((t.refs || []).map(rf => rf.viewUrl ? '<a class="btn ghost xs" href="' + esc(rf.viewUrl) + '" target="_blank" rel="noopener">📄 ' + esc(rf.name) + '</a>' : '').join('')) +
         '</div>' +
       '</div>';
     }).join('') : '<div class="card"><div class="empty">No belt tests scheduled yet. When Sensei publishes an exam, it will appear here.</div></div>');
   }
 
-  // === SENSEI VIEW: AI EXAM ARCHITECT + GRADING & PROGRESSION ===
+  // === SENSEI VIEW: AI EXAM ARCHITECT + MODULE CHECK-OFF + PDF STUDIO + PROGRESS ===
   if (!testDraft.date) testDraft.date = todayStr();
   const hasGemini = Boolean(getUserGeminiKey());
   const gradingTest = activeGradeTestId ? tests.find(t => t.id === activeGradeTestId) : null;
+  const viewingTest = activeViewTestId ? tests.find(t => t.id === activeViewTestId) : null;
+
+  let viewBlueprintPanel = '';
+  if (viewingTest) {
+    const vMods = (viewingTest.modules && viewingTest.modules.length) ? viewingTest.modules : getArtAuthenticModules(art, viewingTest.targetBelt, viewingTest.syllabusText);
+    viewBlueprintPanel =
+      '<div class="card" style="border-color:rgba(224,179,84,0.45)">' +
+        '<div class="card-header">' +
+          '<div>' +
+            '<div class="section-title">📖 ' + esc(viewingTest.title) + ' — In-App Exam Sheet</div>' +
+            '<div class="section-sub">' + esc(art) + ' · Target: ' + esc(viewingTest.targetBelt) + ' · ' + esc(fmtDate(viewingTest.date)) + ' · Pass: ' + viewingTest.passPct + '%</div>' +
+          '</div>' +
+          '<div class="inline-row">' +
+            '<button type="button" class="btn primary sm" onclick="printTestSheet(\'' + viewingTest.id + '\',null,false)">📄 Download Styled PDF</button>' +
+            '<button type="button" class="btn secondary sm" onclick="activeGradeTestId=\'' + viewingTest.id + '\';activeViewTestId=null;R()">✓ Mark Students Finished</button>' +
+            '<button type="button" class="btn ghost sm" onclick="activeViewTestId=null;R()">Close</button>' +
+          '</div>' +
+        '</div>' +
+        (viewingTest.aiNotes ? '<div class="alert ok mb-12">' + esc(viewingTest.aiNotes) + '</div>' : '') +
+        vMods.map((m, mi) =>
+          '<div class="test-mod-card">' +
+            '<div class="test-mod-head"><strong>Module ' + (mi + 1) + ': ' + esc(m.title) + '</strong><span class="test-mod-badge">' + esc(m.category || art) + ' · ' + esc(m.duration || '15 min') + '</span></div>' +
+            (m.tasks && m.tasks.length ? ('<ul class="test-mod-tasks">' + m.tasks.map(tk => '<li>' + esc(tk) + '</li>').join('') + '</ul>') : '') +
+            (m.passingStandard ? '<div class="small muted mt-6"><strong>Passing Standard:</strong> ' + esc(m.passingStandard) + '</div>' : '') +
+          '</div>'
+        ).join('') +
+      '</div>';
+  }
 
   let gradingPanel = '';
   if (gradingTest) {
+    const gMods = (gradingTest.modules && gradingTest.modules.length) ? gradingTest.modules : (gradingTest.rubric || []);
     gradingPanel =
       '<div class="card" style="border-color:rgba(224,179,84,0.45)">' +
         '<div class="card-header">' +
           '<div>' +
-            '<div class="section-title">📝 Grade Students · ' + esc(gradingTest.title) + '</div>' +
-            '<div class="section-sub">Target Belt: ' + esc(gradingTest.targetBelt) + ' · Pass Mark: ' + gradingTest.passPct + '% · Enter practical marks &amp; promote passing students.</div>' +
+            '<div class="section-title">✓ Mark Finished &amp; Grade · ' + esc(gradingTest.title) + '</div>' +
+            '<div class="section-sub">Check off each module as the student finishes it or click Mark Test Finished — updates Student Test Progress live!</div>' +
           '</div>' +
           '<div class="inline-row">' +
-            '<button type="button" class="btn secondary sm" onclick="printTestSheet(\'' + gradingTest.id + '\')">🖨 Print Paper</button>' +
+            '<button type="button" class="btn secondary sm" onclick="printTestSheet(\'' + gradingTest.id + '\',null,false)">📄 Download Exam PDF</button>' +
             '<button type="button" class="btn ghost sm" onclick="activeGradeTestId=null;R()">Close</button>' +
           '</div>' +
         '</div>' +
         (acct.students.length ? acct.students.map(s => {
           const sub = (gradingTest.submissions || {})[s.id] || {};
           const tot = calcSubmissionTotals(gradingTest, sub);
+          const mp = getStudentModuleProgress(gradingTest, sub);
+          const isFin = Boolean(sub.finished || tot.passed);
           return '<div class="test-q-box">' +
             '<div class="flex-between mb-8" style="flex-wrap:wrap;gap:6px">' +
               '<div><strong>' + esc(s.name) + '</strong> <span class="small muted">(' + esc(s.belt || 'White Belt') + ')</span></div>' +
               '<div class="inline-row">' +
+                '<span class="small muted">Modules: <strong>' + mp.done + '/' + mp.total + '</strong></span>' +
                 (tot.theoryMax ? '<span class="small muted">Theory: <strong>' + tot.theoryScore + '/' + tot.theoryMax + '</strong></span>' : '') +
-                (sub.gradedAt || sub.submittedAt ? (tot.passed ? '<span class="pass-pill">✓ ' + tot.pct + '% PASS</span>' : '<span class="fail-pill">' + tot.pct + '%</span>') : '<span class="pend-pill">Not Graded</span>') +
+                (isFin ? '<span class="pass-pill">✓ FINISHED · ' + Math.max(tot.pct, sub.finished ? (gradingTest.passPct || 70) : 0) + '%</span>' : (mp.done > 0 ? '<span class="pend-pill">In Progress · ' + mp.pct + '%</span>' : '<span class="pend-pill">Pending</span>')) +
+                '<button type="button" class="btn ghost xs" onclick="printTestSheet(\'' + gradingTest.id + '\',\'' + s.id + '\',false)" title="Download Student Progress PDF">📄 PDF</button>' +
               '</div>' +
             '</div>' +
+            (gMods.length ? (
+              '<div class="test-chk-grid">' +
+                gMods.map((gm, gi) => {
+                  const done = Boolean((sub.completedModules && sub.completedModules[gi]) || sub.finished);
+                  const lbl = gm.title || gm.name || ('Module ' + (gi + 1));
+                  return '<button type="button" class="test-chk-pill' + (done ? ' done' : '') + '" onclick="toggleStudentTestItem(\'' + gradingTest.id + '\',\'' + s.id + '\',' + gi + ')">' + (done ? '✓ ' : '○ ') + esc(lbl) + '</button>';
+                }).join('') +
+              '</div>'
+            ) : '') +
             ((gradingTest.rubric || []).length ? (
               '<div class="form-row">' +
                 gradingTest.rubric.map((r, ri) =>
@@ -7195,21 +7622,52 @@ function renderTestsTab(acct, isSensei) {
             ) : '') +
             '<div class="inline-row mt-8">' +
               '<input class="input" id="gr_fb_' + s.id + '" style="flex:1" placeholder="Sensei feedback for ' + esc(s.name) + '..." value="' + esc(sub.feedback || '') + '">' +
+              (!sub.finished ? '<button type="button" class="btn success sm" onclick="markStudentTestFinished(\'' + gradingTest.id + '\',\'' + s.id + '\')">✓ Mark Finished</button>' : '') +
               '<button type="button" class="btn primary sm" onclick="saveSenseiGrade(\'' + gradingTest.id + '\',\'' + s.id + '\')">Save Marks</button>' +
-              (tot.passed && !sub.promoted ? '<button type="button" class="btn success sm" onclick="promoteStudentBelt(\'' + gradingTest.id + '\',\'' + s.id + '\')">🏅 Promote to ' + esc(gradingTest.targetBelt) + '</button>' : '') +
+              ((tot.passed || sub.finished) && !sub.promoted ? '<button type="button" class="btn gold sm" onclick="promoteStudentBelt(\'' + gradingTest.id + '\',\'' + s.id + '\')">🏅 Promote to ' + esc(gradingTest.targetBelt) + '</button>' : '') +
               (sub.promoted ? '<span class="pass-pill">🏅 Promoted</span>' : '') +
             '</div>' +
           '</div>';
-        }).join('') : '<div class="empty">Add students in the Students tab first to record test marks.</div>') +
+        }).join('') : '<div class="empty">Add students in the Students tab first to track test completion and marks.</div>') +
       '</div>';
   }
 
-  return gradingPanel +
+  // Sensei All-Students Test Progress Summary
+  let stuProgressCard = '';
+  if (tests.length && acct.students.length) {
+    stuProgressCard = '<div class="card">' +
+      '<div class="card-header">' +
+        '<div>' +
+          '<div class="section-title">Student Test Progress Overview</div>' +
+          '<div class="section-sub">Live completion status across all ' + tests.length + ' published ' + esc(art) + ' test(s) — synced automatically to each student\'s portal.</div>' +
+        '</div>' +
+      '</div>' +
+      acct.students.map(s => {
+        let doneTests = 0, modDone = 0, modAll = 0;
+        tests.forEach(t => {
+          const sub = (t.submissions || {})[s.id];
+          const mp = getStudentModuleProgress(t, sub);
+          modDone += mp.done; modAll += mp.total;
+          if (sub && (sub.finished || calcSubmissionTotals(t, sub).passed)) doneTests++;
+        });
+        const pct = modAll ? Math.round((modDone / modAll) * 100) : 0;
+        return '<div class="test-prog-row">' +
+          '<div style="min-width:160px"><strong>' + esc(s.name) + '</strong> <span class="small muted">(' + esc(s.belt || 'White Belt') + ')</span></div>' +
+          '<div style="flex:1;min-width:150px">' +
+            '<div class="small muted" style="display:flex;justify-content:space-between"><span>' + doneTests + '/' + tests.length + ' Tests Finished · ' + modDone + '/' + modAll + ' Modules</span><strong>' + pct + '%</strong></div>' +
+            '<div class="prog-bar-wrap" style="margin-top:4px"><div class="prog-bar-fill" style="width:' + pct + '%"></div></div>' +
+          '</div>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+  }
+
+  return viewBlueprintPanel + gradingPanel +
     '<div class="card">' +
       '<div class="card-header">' +
         '<div>' +
-          '<div class="section-title">' + esc(art) + ' Test &amp; Belt Grading Studio</div>' +
-          '<div class="section-sub">Attach any PDFs, syllabus documents, or images, choose your exam style, and let Gemini (Pro / Flash) build a beautifully structured ' + esc(art) + ' exam &amp; marking rubric for your dojo.</div>' +
+          '<div class="section-title">' + esc(art) + ' AI Test &amp; Syllabus Studio</div>' +
+          '<div class="section-sub">Provide your syllabus (files or text) &amp; custom instructions — Gemini AI designs an authentic ' + esc(art) + ' test blueprint for your app AND a gorgeous downloadable Exam PDF.</div>' +
         '</div>' +
         '<button type="button" class="btn ' + (hasGemini ? 'success' : 'secondary') + ' xs" onclick="testGeminiKeyOpen=!testGeminiKeyOpen;R()">' + (hasGemini ? '✓ Gemini AI Connected' : '⚙ Connect Free Gemini AI') + '</button>' +
       '</div>' +
@@ -7218,7 +7676,7 @@ function renderTestsTab(acct, isSensei) {
           '<div style="font-size:13px;font-weight:700;margin-bottom:4px">Connect Sensei\'s Free Gemini AI Key (Google AI Studio)</div>' +
           '<div class="small muted mb-8">Get a free key at <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener" style="color:var(--gold)">Google AI Studio</a> and paste it once—shared automatically with your floating 3D AI orb.</div>' +
           '<div class="inline-row">' +
-            '<input class="input" type="password" id="tst_gem_key" style="flex:1" placeholder="AIzaSy..." value="' + esc(getUserGeminiKey()) + '">' +
+            '<div class="pw-wrap" style="flex:1"><input class="input" type="password" id="tst_gem_key" placeholder="AIzaSy..." value="' + esc(getUserGeminiKey()) + '">' + pwEyeBtn('tst_gem_key') + '</div>' +
             '<button type="button" class="btn primary sm" onclick="saveTestGeminiKey()">Save Gemini Key</button>' +
           '</div>' +
         '</div>'
@@ -7244,26 +7702,44 @@ function renderTestsTab(acct, isSensei) {
       '</div>' +
       '<div class="field"><label>Test Format</label>' +
         '<div class="seg">' +
-          '<button type="button" class="' + (testDraft.mode === 'both' ? 'active' : '') + '" onclick="testDraft.mode=\'both\';R()">Theory + Practical Rubric</button>' +
+          '<button type="button" class="' + (testDraft.mode === 'both' ? 'active' : '') + '" onclick="testDraft.mode=\'both\';R()">Modules + Theory + Practical</button>' +
           '<button type="button" class="' + (testDraft.mode === 'theory' ? 'active' : '') + '" onclick="testDraft.mode=\'theory\';R()">Online MCQ Only</button>' +
-          '<button type="button" class="' + (testDraft.mode === 'practical' ? 'active' : '') + '" onclick="testDraft.mode=\'practical\';R()">Practical Grading Only</button>' +
+          '<button type="button" class="' + (testDraft.mode === 'practical' ? 'active' : '') + '" onclick="testDraft.mode=\'practical\';R()">Practical Modules Only</button>' +
         '</div>' +
       '</div>' +
-      '<div class="field"><label>Attach Syllabus PDFs, Images, or Documents for AI (Optional)</label>' +
+      '<div class="field"><label>Syllabus &amp; Test Modules Text (Paste syllabus topics, forms, drills, or rules)</label>' +
+        '<textarea class="input" id="tst_syllabus" style="min-height:74px" placeholder="Paste your ' + esc(art) + ' syllabus here (e.g. Heian Shodan, 50 pushups, Gyaku-Zuki combos, 2-round Kumite...)" oninput="testDraft.syllabusText=this.value">' + esc(testDraft.syllabusText || '') + '</textarea>' +
+      '</div>' +
+      '<div class="field"><label>Attach Syllabus PDFs, Images, or Documents for Gemini AI (Optional)</label>' +
         '<input class="input" type="file" multiple accept="image/*,.pdf,.txt,.csv,.md,.doc,.docx" onchange="handleTestFiles(this.files)">' +
         (testDraft.files.length ? '<div class="attach-tray" style="border-radius:10px;margin-top:8px">' +
           testDraft.files.map((f, fi) => '<div class="attach-chip">' + (f.isImg ? '<img src="' + f.dataUrl + '" alt="">' : '<span>📄</span>') + '<span>' + esc(f.name) + '</span><button type="button" class="attach-rm" onclick="removeTestDraftFile(' + fi + ')">✕</button></div>').join('') +
         '</div>' : '') +
       '</div>' +
-      '<div class="field"><label>Sensei Custom Test Style &amp; Instructions for AI</label>' +
-        '<textarea class="input" id="tst_prompt" style="min-height:68px" placeholder="e.g. Create 8 challenging ' + esc(art) + ' MCQs from my attached syllabus PDF + a 100-mark practical rubric weighting Kata 40%, Kihon 30%, Kumite 20%, Reigi 10%." oninput="testDraft.prompt=this.value">' + esc(testDraft.prompt) + '</textarea>' +
+      '<div class="field"><label>Sensei Design &amp; Evaluation Instructions for Gemini AI</label>' +
+        '<textarea class="input" id="tst_prompt" style="min-height:64px" placeholder="Tell Gemini AI how to style and structure this ' + esc(art) + ' test (e.g. strict traditional grading, 4 modules, 75% pass mark, include safety & etiquette)..." oninput="testDraft.prompt=this.value">' + esc(testDraft.prompt) + '</textarea>' +
       '</div>' +
       '<div class="inline-row">' +
-        '<button type="button" class="btn primary" ' + (testAiBusy ? 'disabled' : '') + ' onclick="generateExamWithAI()">' + (testAiBusy ? '✨ Gemini AI Designing Exam & Rubric...' : '✨ Generate Exam &amp; Marking Criteria with Gemini AI') + '</button>' +
+        '<button type="button" class="btn primary" ' + (testAiBusy ? 'disabled' : '') + ' onclick="generateExamWithAI()">' + (testAiBusy ? '✨ Gemini AI Designing ' + esc(art) + ' Test...' : '✨ Design Test &amp; PDF with Gemini AI') + '</button>' +
         '<button type="button" class="btn secondary sm" onclick="addManualQuestion()">+ Add Question</button>' +
         '<button type="button" class="btn secondary sm" onclick="addManualRubric()">+ Add Rubric Item</button>' +
       '</div>' +
       (testDraft.aiNotes ? '<div class="alert ok mt-12">' + esc(testDraft.aiNotes) + '</div>' : '') +
+      ((testDraft.modules && testDraft.modules.length) ? (
+        '<div style="margin-top:14px">' +
+          '<div class="flex-between mb-8" style="gap:8px;flex-wrap:wrap">' +
+            '<div style="font-weight:800;font-size:14.5px;color:var(--gold)">' + esc(art) + ' Test Modules Blueprint (' + testDraft.modules.length + ' Modules)</div>' +
+            '<button type="button" class="btn gold sm" onclick="printTestSheet(null,null,true)">📄 Download Styled Exam PDF</button>' +
+          '</div>' +
+          testDraft.modules.map((m, mi) =>
+            '<div class="test-mod-card">' +
+              '<div class="test-mod-head"><strong>Module ' + (mi + 1) + ': ' + esc(m.title) + '</strong><span class="test-mod-badge">' + esc(m.category || art) + ' · ' + esc(m.duration || '15 min') + '</span></div>' +
+              (m.tasks && m.tasks.length ? ('<ul class="test-mod-tasks">' + m.tasks.map(tk => '<li>' + esc(tk) + '</li>').join('') + '</ul>') : '') +
+              (m.passingStandard ? '<div class="small muted mt-6"><strong>Passing Standard:</strong> ' + esc(m.passingStandard) + '</div>' : '') +
+            '</div>'
+          ).join('') +
+        '</div>'
+      ) : '') +
       (testDraft.questions.length ? (
         '<div style="margin-top:14px">' +
           '<div style="font-weight:800;font-size:14.5px;margin-bottom:8px;color:var(--gold)">Section A: Online Theory Questions (' + testDraft.questions.length + ')</div>' +
@@ -7298,31 +7774,35 @@ function renderTestsTab(acct, isSensei) {
           ).join('') +
         '</div>'
       ) : '') +
-      ((testDraft.questions.length || testDraft.rubric.length) ? (
+      (((testDraft.modules && testDraft.modules.length) || testDraft.questions.length || testDraft.rubric.length) ? (
         '<div class="inline-row mt-12">' +
           '<button type="button" class="btn success" onclick="publishDojoTest(false)">Publish Test to Students</button>' +
-          '<button type="button" class="btn primary" onclick="publishDojoTest(true)">Publish + Auto-Email All Students</button>' +
+          '<button type="button" class="btn primary" onclick="publishDojoTest(true)">Publish + Email All Students</button>' +
+          '<button type="button" class="btn gold" onclick="printTestSheet(null,null,true)">📄 Download Styled Exam PDF</button>' +
         '</div>'
       ) : '') +
     '</div>' +
+    stuProgressCard +
     '<div class="card">' +
-      '<div class="section-title mb-12">Scheduled &amp; Past Tests (' + tests.length + ')</div>' +
+      '<div class="section-title mb-12">Published &amp; Past Tests (' + tests.length + ')</div>' +
       (tests.length ? tests.map(t => {
-        const subCount = Object.keys(t.submissions || {}).length;
+        const subs = Object.values(t.submissions || {});
+        const finCount = subs.filter(x => x && (x.finished || x.passed)).length;
         return '<div class="test-card">' +
           '<div class="flex-between" style="gap:8px;flex-wrap:wrap">' +
             '<div>' +
               '<div style="font-weight:800;font-size:15px">' + esc(t.title) + '</div>' +
-              '<div class="small muted">Target: <strong>' + esc(t.targetBelt) + '</strong> · ' + esc(fmtDate(t.date)) + ' ' + esc(fmtTime(t.time)) + ' · ' + (t.questions || []).length + ' MCQs · ' + (t.rubric || []).length + ' Practical Criteria · ' + subCount + ' student(s) graded/submitted</div>' +
+              '<div class="small muted">Target: <strong>' + esc(t.targetBelt) + '</strong> · ' + esc(fmtDate(t.date)) + ' ' + esc(fmtTime(t.time)) + ' · ' + ((t.modules || []).length) + ' Modules · ' + (t.questions || []).length + ' MCQs · ' + finCount + '/' + acct.students.length + ' Finished</div>' +
             '</div>' +
             '<div class="inline-row">' +
-              '<button type="button" class="btn primary sm" onclick="activeGradeTestId=\'' + t.id + '\';R()">📝 Grade &amp; Promote</button>' +
-              '<button type="button" class="btn secondary xs" onclick="printTestSheet(\'' + t.id + '\')">🖨 Print</button>' +
+              '<button type="button" class="btn primary sm" onclick="activeGradeTestId=\'' + t.id + '\';activeViewTestId=null;R()">✓ Mark Finished &amp; Grade</button>' +
+              '<button type="button" class="btn secondary xs" onclick="activeViewTestId=\'' + t.id + '\';activeGradeTestId=null;R()">📖 View In App</button>' +
+              '<button type="button" class="btn gold xs" onclick="printTestSheet(\'' + t.id + '\',null,false)">📄 Exam PDF</button>' +
               '<button type="button" class="btn ghost xs" onclick="deleteDojoTest(\'' + t.id + '\')">🗑</button>' +
             '</div>' +
           '</div>' +
         '</div>';
-      }).join('') : '<div class="empty">No tests published yet. Use the AI Exam Studio above to create your first belt test!</div>') +
+      }).join('') : '<div class="empty">No tests published yet. Use the AI Test &amp; Syllabus Studio above to design your first martial arts test!</div>') +
     '</div>';
 }
 
@@ -7392,7 +7872,7 @@ function renderStudentDash() {
     const pwHtml = '<div class="card" style="max-width:460px">' +
       '<div class="section-title">Change Password</div>' +
       '<div class="section-sub mb-12">Update your student login password.</div>' +
-      '<div class="field"><label>New Password (min 4 chars)</label><input class="input" type="password" id="spw_new" placeholder="Enter new password"></div>' +
+      '<div class="field"><label>New Password (min 4 chars)</label><div class="pw-wrap"><input class="input" type="password" id="spw_new" placeholder="Enter new password">' + pwEyeBtn('spw_new') + '</div></div>' +
       '<button type="button" class="btn gold" onclick="changeStuPass()">Update Password</button>' +
     '</div>';
     return renderLoggedShell(acct, tabs, pwHtml);
@@ -9283,7 +9763,7 @@ function renderAiDock() {
           '<div style="font-size:12.5px;font-weight:700;margin-bottom:4px">Connect Your Personal Gemini AI Account</div>' +
           '<div class="small muted mb-8">Sign in with your Google account at <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener" style="color:var(--gold)">Google AI Studio</a>, copy your free Gemini API Key, and paste it below. Stored privately for your login only.</div>' +
           '<div class="inline-row">' +
-            '<input class="input" type="password" id="ai_gem_key" style="flex:1" placeholder="AIzaSy..." value="' + esc(getUserGeminiKey()) + '">' +
+            '<div class="pw-wrap" style="flex:1"><input class="input" type="password" id="ai_gem_key" placeholder="AIzaSy..." value="' + esc(getUserGeminiKey()) + '">' + pwEyeBtn('ai_gem_key') + '</div>' +
             '<button type="button" class="btn primary sm" onclick="saveUserGeminiKey()">Save</button>' +
           '</div>' +
         '</div>'
