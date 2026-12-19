@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dojo-app-v14-cloudfix';
+const CACHE_NAME = 'dojo-app-v15-settings';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

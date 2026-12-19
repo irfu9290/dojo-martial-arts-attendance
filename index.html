@@ -3347,6 +3347,38 @@ body.light-mode .test-chk-pill.done { background: #dcfce7; border-color: #22c55e
 }
 body.light-mode .test-prog-row { background: #fffcf7; border-color: rgba(130,92,62,0.18); }
 
+
+/* === v15: UNIFIED SETTINGS HUB === */
+.set-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
+.set-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.set-row:last-child { border-bottom: none; padding-bottom: 0; }
+.set-row-title { font-weight: 700; font-size: 13.8px; color: var(--text); }
+.set-row-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.set-theme-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.set-theme-card {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 12px; border-radius: 11px; border: 1.5px solid var(--border);
+  background: rgba(255,255,255,0.03); color: var(--text); font-weight: 700; font-size: 13px;
+  cursor: pointer; transition: all .16s ease;
+}
+.set-theme-card.active {
+  border-color: var(--gold); background: rgba(224,179,84,0.14); color: var(--gold);
+}
+body.light-mode .set-theme-card { background: #fffaf2; border-color: rgba(130,92,62,0.22); color: #2b1d14; }
+body.light-mode .set-theme-card.active { border-color: #b91c1c; background: rgba(185,28,28,0.10); color: #b91c1c; }
+.set-gear-btn {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: rgba(255,255,255,0.06); color: var(--text); font-size: 12.5px; font-weight: 700;
+  cursor: pointer; transition: all .15s ease;
+}
+.set-gear-btn:hover, .set-gear-btn.active { border-color: rgba(224,179,84,0.55); color: var(--gold); background: rgba(224,179,84,0.12); }
+body.light-mode .set-gear-btn { background: rgba(130,92,62,0.08); border-color: rgba(130,92,62,0.22); color: #2b1d14; }
+body.light-mode .set-gear-btn.active { background: rgba(185,28,28,0.10); border-color: #b91c1c; color: #b91c1c; }
+
 </style>
 </head>
 <body>
@@ -4602,11 +4634,7 @@ function renderHeader() {
         '</div>' +
       '</div>' +
       '<div class="topbar-actions">' +
-        '<button type="button" class="notif-btn" onclick="toggleThemeMode()" title="Switch Light / Dark Mode">' + (isLightMode() ? '🌙' : '☀️') + '</button>' +
-      '<button type="button" class="locale-pill" onclick="openLocaleSetup()" title="Language &amp; Location">🌐 ' + esc(LOCALE.lang.toUpperCase()) + (LOCALE.countryCode ? ' · ' + esc(LOCALE.countryCode) : '') + '</button>' +
-        '<button type="button" class="gift-btn" onclick="openWisdomVaultModal()" title="Daily Knowledge Gift &amp; Vault">🎁' + (hasUnreadDailyWisdom(acct) ? '<span class="notif-badge">1</span>' : '') + '</button>' +
-        '<button type="button" class="notif-btn" onclick="toggleNotifPanel()" title="Notifications">🔔' + (getUnreadNotifCount(acct) ? '<span class="notif-badge">' + getUnreadNotifCount(acct) + '</span>' : '') + '</button>' +
-        '<button type="button" class="cloud-pill" onclick="syncFromDojoDrive(false)" title="Sync attendance, chat &amp; Drive files">' + (cloudSyncing ? '☁ Syncing...' : '☁ Drive Sync') + '</button>' +
+        '<button type="button" class="set-gear-btn' + (tab === 'set' ? ' active' : '') + '" onclick="navSelectTab(\'set\')" title="Settings (Theme, Language, Notifications, AI Key, Sync)">⚙ Settings' + (getUnreadNotifCount(acct) ? '<span class="notif-badge">' + getUnreadNotifCount(acct) + '</span>' : '') + '</button>' +
         '<button type="button" class="prof-av-btn" onclick="openAvatarPicker()" title="Change Your Profile Picture"><img src="' + getUserAvatar(acct, me.role, me.id) + '" alt="Profile"></button>' +
         '<button class="btn ghost sm" onclick="signOut()">Leave Dojo</button>' +
       '</div>' +
@@ -4937,7 +4965,7 @@ function renderSenseiDash() {
     ['tst', tr('tabTst'), (acct.tests || []).length || ''],
     ['not', tr('tabNot'), acct.notices.length || ''],
     ['chat', tr('tabChat'), acct.chat.length || ''],
-    ['drv', tr('tabDrv'), '']
+    ['set', 'Settings', '']
   ];
   let body = '';
   if (tab === 'att') body = renderAttTab(acct);
@@ -4948,7 +4976,7 @@ function renderSenseiDash() {
   else if (tab === 'chat') body = renderChatTab(acct, true);
   else if (tab === 'lib') body = renderLibraryTab(acct, true);
   else if (tab === 'tst') body = renderTestsTab(acct, true);
-  else if (tab === 'drv') body = renderDriveTab(acct);
+  else if (tab === 'set' || tab === 'drv') body = renderSettingsTab(acct, true);
   return renderLoggedShell(acct, tabs, body);
 }
 
@@ -5741,28 +5769,7 @@ function renderSchTab(acct) {
       '<div class="history-row"><div><strong>' + fmtDate(x.d) + '</strong> · ' + fmtTime(x.t) + '</div><button type="button" class="btn danger xs" onclick="delSpecial(' + idx + ')">Remove</button></div>'
     ).join('') : '<div class="small muted">No special classes scheduled.</div>') +
   '</div>' +
-  '<div class="card">' +
-    '<div class="card-header">' +
-      '<div>' +
-        '<div class="section-title">Automatic Class Email Alarm</div>' +
-        '<div class="section-sub">Automatically email all students before each scheduled class begins, or email the full updated schedule now.</div>' +
-      '</div>' +
-      '<button type="button" class="btn ' + (acct.alarmEnabled !== false ? 'success' : 'secondary') + ' sm" onclick="toggleClassAlarm()">' + (acct.alarmEnabled !== false ? '⏰ Alarm ON' : 'Alarm OFF') + '</button>' +
-    '</div>' +
-    '<div class="form-row">' +
-      '<div class="field"><label>Auto-Email Students Before Class Starts</label>' +
-        '<select class="input" onchange="setAlarmLead(this.value)">' +
-          [[15, '15 minutes before class'], [30, '30 minutes before class'], [60, '1 hour before class'], [120, '2 hours before class']].map(x =>
-            '<option value="' + x[0] + '"' + ((acct.alarmLeadMin || 30) === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'
-          ).join('') +
-        '</select>' +
-      '</div>' +
-      '<div class="field" style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">' +
-        '<button type="button" class="btn primary sm" ' + (busy ? 'disabled' : '') + ' onclick="emailScheduleToStudents()">Email Schedule to Students</button>' +
-        '<button type="button" class="btn secondary sm" ' + (busy ? 'disabled' : '') + ' onclick="sendNextClassAlarmNow()">Send Next Class Alarm Now</button>' +
-      '</div>' +
-    '</div>' +
-  '</div>' +
+
   '<div class="card card-compact">' +
     '<div class="section-title" style="font-size:16px;margin-bottom:10px">Upcoming Classes</div>' +
     (upcoming.length ? upcoming.map(c =>
@@ -7669,9 +7676,9 @@ function renderTestsTab(acct, isSensei) {
           '<div class="section-title">' + esc(art) + ' AI Test &amp; Syllabus Studio</div>' +
           '<div class="section-sub">Provide your syllabus (files or text) &amp; custom instructions — Gemini AI designs an authentic ' + esc(art) + ' test blueprint for your app AND a gorgeous downloadable Exam PDF.</div>' +
         '</div>' +
-        '<button type="button" class="btn ' + (hasGemini ? 'success' : 'secondary') + ' xs" onclick="testGeminiKeyOpen=!testGeminiKeyOpen;R()">' + (hasGemini ? '✓ Gemini AI Connected' : '⚙ Connect Free Gemini AI') + '</button>' +
+        '<button type="button" class="btn ' + (hasGemini ? 'success' : 'secondary') + ' xs" onclick="navSelectTab(\'set\')">' + (hasGemini ? '✓ Gemini AI Connected' : '⚙ Set Gemini Key in Settings') + '</button>' +
       '</div>' +
-      (testGeminiKeyOpen || !hasGemini ? (
+      (testGeminiKeyOpen ? (
         '<div class="otp-panel mb-12">' +
           '<div style="font-size:13px;font-weight:700;margin-bottom:4px">Connect Sensei\'s Free Gemini AI Key (Google AI Studio)</div>' +
           '<div class="small muted mb-8">Get a free key at <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener" style="color:var(--gold)">Google AI Studio</a> and paste it once—shared automatically with your floating 3D AI orb.</div>' +
@@ -7806,6 +7813,167 @@ function renderTestsTab(acct, isSensei) {
     '</div>';
 }
 
+
+function saveSettingsGeminiKey() {
+  const k = aiUserKeyId();
+  const val = (document.getElementById('set_gem_key')?.value || '').trim();
+  if (!k) return;
+  safeSet(k, val);
+  toast(val ? 'Gemini AI Key saved — active for Tests & AI Coach!' : 'Gemini API key cleared');
+  R();
+  renderAiDock();
+  renderNotifPanel();
+}
+
+function setThemeDirect(mode) {
+  safeSet(THEME_KEY, mode === 'light' ? 'light' : 'dark');
+  applyThemeMode();
+  toast(mode === 'light' ? 'Switched to Light Mode' : 'Switched to Dark Mode');
+  R();
+}
+
+function renderSettingsTab(acct, isSensei) {
+  const light = isLightMode();
+  const hasGemini = Boolean(getUserGeminiKey());
+  const unreadNf = getUnreadNotifCount(acct);
+  const unreadWis = hasUnreadDailyWisdom(acct);
+  const langLabel = (LOCALE.lang || 'en').toUpperCase() + (LOCALE.countryCode ? (' · ' + LOCALE.countryCode) : '');
+  const stu = !isSensei ? (acct.students || []).find(x => x.id === me.id) : null;
+
+  const alarmSection = isSensei ? (
+    '<div class="card">' +
+      '<div class="card-header">' +
+        '<div>' +
+          '<div class="section-title">Automatic Class Email Alarm</div>' +
+          '<div class="section-sub">Auto-email students before each scheduled class begins or send the schedule now.</div>' +
+        '</div>' +
+        '<button type="button" class="btn ' + (acct.alarmEnabled !== false ? 'success' : 'secondary') + ' sm" onclick="toggleClassAlarm()">' + (acct.alarmEnabled !== false ? '⏰ Alarm ON' : 'Alarm OFF') + '</button>' +
+      '</div>' +
+      '<div class="form-row">' +
+        '<div class="field"><label>Auto-Email Lead Time</label>' +
+          '<select class="input" onchange="setAlarmLead(this.value)">' +
+            [[15, '15 minutes before class'], [30, '30 minutes before class'], [60, '1 hour before class'], [120, '2 hours before class']].map(x =>
+              '<option value="' + x[0] + '"' + ((acct.alarmLeadMin || 30) === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'
+            ).join('') +
+          '</select>' +
+        '</div>' +
+        '<div class="field" style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">' +
+          '<button type="button" class="btn primary sm" ' + (busy ? 'disabled' : '') + ' onclick="emailScheduleToStudents()">Email Schedule Now</button>' +
+          '<button type="button" class="btn secondary sm" ' + (busy ? 'disabled' : '') + ' onclick="sendNextClassAlarmNow()">Send Next Class Alarm</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>'
+  ) : '';
+
+  const studentPassSection = !isSensei ? (
+    '<div class="card">' +
+      '<div class="section-title">Account Security &amp; Password</div>' +
+      '<div class="section-sub mb-12">Update your student login password anytime.</div>' +
+      '<div class="field"><label>New Password (min 4 chars)</label><div class="pw-wrap"><input class="input" type="password" id="spw_new" placeholder="Enter new password">' + pwEyeBtn('spw_new') + '</div></div>' +
+      '<button type="button" class="btn gold" onclick="changeStuPass()">Update Password</button>' +
+    '</div>'
+  ) : '';
+
+  const portalLinksSection = isSensei ? (
+    '<div class="set-row">' +
+      '<div><div class="set-row-title">Student &amp; Sensei Portal Links</div><div class="set-row-sub">Share the dedicated /student login link with your students.</div></div>' +
+      '<div class="inline-row">' +
+        '<button type="button" class="btn secondary sm" onclick="copyPortalLink(\'student\')">Copy /student Link</button>' +
+        '<button type="button" class="btn ghost sm" onclick="copyPortalLink(\'admin\')">Copy /admin Link</button>' +
+      '</div>' +
+    '</div>'
+  ) : '';
+
+  return '<div class="card">' +
+    '<div class="card-header" style="margin-bottom:4px">' +
+      '<div>' +
+        '<div class="section-title">Settings</div>' +
+        '<div class="section-sub">Manage appearance, language, notifications, class alarms, Gemini AI, Cloud DB, and Drive sync in one clean place.</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>' +
+  '<div class="set-grid">' +
+    // 1. Appearance & Language
+    '<div class="card">' +
+      '<div class="section-title">Appearance &amp; Language</div>' +
+      '<div class="section-sub mb-8">Customize how DOJO looks and which language it uses.</div>' +
+      '<div class="small muted" style="font-weight:700">Theme Mode</div>' +
+      '<div class="set-theme-pair">' +
+        '<button type="button" class="set-theme-card' + (!light ? ' active' : '') + '" onclick="setThemeDirect(\'dark\')">🌙 Dark Mode</button>' +
+        '<button type="button" class="set-theme-card' + (light ? ' active' : '') + '" onclick="setThemeDirect(\'light\')">☀️ Light Mode</button>' +
+      '</div>' +
+      '<div class="set-row" style="margin-top:12px">' +
+        '<div><div class="set-row-title">App Language &amp; Region</div><div class="set-row-sub">Current: <strong>' + esc(langLabel) + '</strong></div></div>' +
+        '<button type="button" class="btn secondary sm" onclick="openLocaleSetup()">🌐 Change Language</button>' +
+      '</div>' +
+    '</div>' +
+    // 2. Notifications & Daily Knowledge
+    '<div class="card">' +
+      '<div class="section-title">Notifications &amp; Knowledge</div>' +
+      '<div class="section-sub mb-8">Check dojo alerts and your daily martial arts knowledge vault.</div>' +
+      '<div class="set-row">' +
+        '<div><div class="set-row-title">Notification Center</div><div class="set-row-sub">' + (unreadNf ? ('<strong>' + unreadNf + '</strong> unread notification(s)') : 'All caught up') + '</div></div>' +
+        '<button type="button" class="btn primary sm" onclick="toggleNotifPanel()">🔔 Open Notifications</button>' +
+      '</div>' +
+      '<div class="set-row">' +
+        '<div><div class="set-row-title">Daily Knowledge Vault</div><div class="set-row-sub">' + (unreadWis ? 'New daily martial arts wisdom waiting' : 'Browse saved martial arts wisdom &amp; insights') + '</div></div>' +
+        '<button type="button" class="btn secondary sm" onclick="openWisdomVaultModal()">🎁 Open Vault</button>' +
+      '</div>' +
+    '</div>' +
+  '</div>' +
+  // 3. Gemini AI Configuration
+  '<div class="card">' +
+    '<div class="card-header">' +
+      '<div>' +
+        '<div class="section-title">Gemini AI Configuration</div>' +
+        '<div class="section-sub">Connect your free <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener" style="color:var(--gold)">Google AI Studio</a> key — shared automatically with the Tests Studio &amp; floating AI Coach.</div>' +
+      '</div>' +
+      '<span class="' + (hasGemini ? 'pass-pill' : 'pend-pill') + '">' + (hasGemini ? '✓ Connected' : 'Not Connected') + '</span>' +
+    '</div>' +
+    '<div class="inline-row">' +
+      '<div class="pw-wrap" style="flex:1"><input class="input" type="password" id="set_gem_key" placeholder="AIzaSy..." value="' + esc(getUserGeminiKey()) + '">' + pwEyeBtn('set_gem_key') + '</div>' +
+      '<button type="button" class="btn primary sm" onclick="saveSettingsGeminiKey()">Save Gemini Key</button>' +
+    '</div>' +
+  '</div>' +
+  // 4. Class Alarm (Sensei)
+  alarmSection +
+  // 5. Cloud DB & Sync
+  '<div class="card">' +
+    '<div class="card-header">' +
+      '<div>' +
+        '<div class="section-title">Cloud Database Sync</div>' +
+        '<div class="section-sub">Keeps Sensei &amp; Student logins, attendance, tests, and chat synced across all devices.</div>' +
+      '</div>' +
+      renderCloudDbPill() +
+    '</div>' +
+    '<div class="inline-row">' +
+      '<button type="button" class="btn primary sm" onclick="pushToCloudDB(false)">☁ Push to Cloud Now</button>' +
+      '<button type="button" class="btn secondary sm" onclick="pullFromCloudDB(false)">↻ Pull Latest from Cloud</button>' +
+      (isSensei ? '<button type="button" class="btn ghost sm" onclick="syncFromDojoDrive(false)">' + (cloudSyncing ? '☁ Syncing Drive...' : '☁ Sync Google Drive') + '</button>' : '') +
+    '</div>' +
+  '</div>' +
+  // 6. Sensei Full Google Drive Storage & Backup Panel
+  (isSensei ? renderDriveTab(acct) : '') +
+  // 7. Student Password Security
+  studentPassSection +
+  // 8. Profile & Account Actions
+  '<div class="card">' +
+    '<div class="section-title">Profile &amp; Account</div>' +
+    '<div class="set-row">' +
+      '<div style="display:flex;align-items:center;gap:12px">' +
+        '<img src="' + getUserAvatar(acct, me.role, me.id) + '" alt="Profile" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)">' +
+        '<div><div class="set-row-title">' + esc(isSensei ? ('Sensei ' + acct.teacher.name) : (stu ? stu.name : 'Student')) + '</div><div class="set-row-sub">' + esc(acct.teacher.dojo || 'DOJO') + ' · ' + esc(acct.teacher.art) + '</div></div>' +
+      '</div>' +
+      '<button type="button" class="btn secondary sm" onclick="openAvatarPicker()">Change Profile Photo</button>' +
+    '</div>' +
+    portalLinksSection +
+    '<div class="set-row">' +
+      '<div><div class="set-row-title">Sign Out</div><div class="set-row-sub">Leave this Dojo session on this device (your cloud data stays safe).</div></div>' +
+      '<button type="button" class="btn ghost sm" onclick="signOut()">Leave Dojo</button>' +
+    '</div>' +
+  '</div>';
+}
+
 // 6. Sensei Google Drive Storage Tab
 function renderDriveTab(acct) {
   const hasPersonal = Boolean(acct.teacher.driveApiUrl && acct.teacher.driveApiUrl.trim());
@@ -7862,21 +8030,13 @@ function renderStudentDash() {
     ['tst', 'Tests', (acct.tests || []).length || ''],
     ['lib', 'Library', (acct.library || []).length || ''],
     ['chat', 'Chat', acct.chat.length || ''],
-    ['pw', 'Password', '']
+    ['set', 'Settings', '']
   ];
 
   if (tab === 'tst') return renderLoggedShell(acct, tabs, renderTestsTab(acct, false));
   if (tab === 'lib') return renderLoggedShell(acct, tabs, renderLibraryTab(acct, false));
   if (tab === 'chat') return renderLoggedShell(acct, tabs, renderChatTab(acct, false));
-  if (tab === 'pw') {
-    const pwHtml = '<div class="card" style="max-width:460px">' +
-      '<div class="section-title">Change Password</div>' +
-      '<div class="section-sub mb-12">Update your student login password.</div>' +
-      '<div class="field"><label>New Password (min 4 chars)</label><div class="pw-wrap"><input class="input" type="password" id="spw_new" placeholder="Enter new password">' + pwEyeBtn('spw_new') + '</div></div>' +
-      '<button type="button" class="btn gold" onclick="changeStuPass()">Update Password</button>' +
-    '</div>';
-    return renderLoggedShell(acct, tabs, pwHtml);
-  }
+  if (tab === 'set' || tab === 'pw') return renderLoggedShell(acct, tabs, renderSettingsTab(acct, false));
 
   const stats = calcStats(acct, stu.id);
   const bc = beltColor(stu.belt);
@@ -11676,9 +11836,8 @@ function renderLoggedShell(acct, tabs, bodyHtml) {
         '</div>' +
       '</div>' +
       '<div class="mob-right">' +
+        '<button type="button" class="notif-btn" style="width:34px;height:34px;font-size:16px" onclick="navSelectTab(\'set\')" title="Settings">⚙' + (unreadNf ? '<span class="notif-badge">' + unreadNf + '</span>' : '') + '</button>' +
         '<button type="button" class="prof-av-btn" style="width:34px;height:34px" onclick="openAvatarPicker()" title="Change Profile Picture"><img src="' + getUserAvatar(acct, me.role, me.id) + '" alt="Profile"></button>' +
-        '<button type="button" class="gift-btn" style="width:34px;height:34px;font-size:16px" onclick="openWisdomVaultModal()" title="Daily Knowledge Gift">🎁' + (unreadWis ? '<span class="notif-badge">1</span>' : '') + '</button>' +
-        '<button type="button" class="notif-btn" style="width:34px;height:34px;font-size:15px" onclick="toggleNotifPanel()" title="Notifications">🔔' + (unreadNf ? '<span class="notif-badge">' + unreadNf + '</span>' : '') + '</button>' +
       '</div>' +
     '</div>';
 
@@ -11702,13 +11861,7 @@ function renderLoggedShell(acct, tabs, bodyHtml) {
         ).join('') +
       '</nav>' +
       '<div class="side-foot">' +
-        '<div class="side-tools-row">' +
-          '<button type="button" class="notif-btn" onclick="toggleThemeMode()" title="Switch Light / Dark Mode">' + (isLightMode() ? '🌙' : '☀️') + '</button>' +
-          '<button type="button" class="locale-pill" onclick="toggleMobileMenu(false);openLocaleSetup()" title="Language &amp; Location">🌐 ' + esc(LOCALE.lang.toUpperCase()) + (LOCALE.countryCode ? ' · ' + esc(LOCALE.countryCode) : '') + '</button>' +
-          '<button type="button" class="gift-btn" style="width:36px;height:36px" onclick="toggleMobileMenu(false);openWisdomVaultModal()" title="Daily Knowledge Gift">🎁' + (unreadWis ? '<span class="notif-badge">1</span>' : '') + '</button>' +
-          '<button type="button" class="notif-btn" onclick="toggleMobileMenu(false);toggleNotifPanel()" title="Notifications">🔔' + (unreadNf ? '<span class="notif-badge">' + unreadNf + '</span>' : '') + '</button>' +
-        '</div>' +
-        '<button type="button" class="cloud-pill" style="justify-content:center;padding:7px 10px" onclick="syncFromDojoDrive(false)">' + (cloudSyncing ? '☁ Syncing...' : '☁ Drive Sync') + '</button>' +
+        '<button type="button" class="btn secondary sm" style="width:100%" onclick="navSelectTab(\'set\')">⚙ Settings' + (unreadNf ? ' (' + unreadNf + ')' : '') + '</button>' +
         '<button type="button" class="btn ghost sm" style="width:100%" onclick="signOut()">Leave Dojo</button>' +
       '</div>' +
     '</aside>';
