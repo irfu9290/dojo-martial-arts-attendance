@@ -3379,6 +3379,406 @@ body.light-mode .set-theme-card.active { border-color: #b91c1c; background: rgba
 body.light-mode .set-gear-btn { background: rgba(130,92,62,0.08); border-color: rgba(130,92,62,0.22); color: #2b1d14; }
 body.light-mode .set-gear-btn.active { background: rgba(185,28,28,0.10); border-color: #b91c1c; color: #b91c1c; }
 
+/* === DOJO v19: ADAPTIVE MULTI-PLATFORM UI (DESKTOP / ANDROID MATERIAL / iOS GLASS) === */
+html[data-platform="desktop"] .topbar {
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+html[data-platform="desktop"] .card {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+html[data-platform="desktop"] .card:hover {
+  border-color: rgba(224,179,84,0.28);
+}
+html[data-platform="desktop"] .nav-tab {
+  position: relative;
+  transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html[data-platform="desktop"] .nav-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 3px;
+  height: 2.5px;
+  border-radius: 99px;
+  background: var(--gold);
+  opacity: 0.9;
+}
+html[data-platform="desktop"] ::-webkit-scrollbar { width: 8px; height: 8px; }
+html[data-platform="desktop"] ::-webkit-scrollbar-thumb { background: rgba(224,179,84,0.28); border-radius: 99px; }
+html[data-platform="desktop"] ::-webkit-scrollbar-track { background: transparent; }
+
+/* Android Material You Style */
+html[data-platform="android"] { --radius: 22px; }
+html[data-platform="android"] .card,
+html[data-platform="android"] .portal-card {
+  border-radius: 24px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.24), 0 1px 3px rgba(0,0,0,0.16);
+}
+html[data-platform="android"] .btn {
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+  transition: transform 0.12s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+html[data-platform="android"] .btn:active,
+html[data-platform="android"] .st-btn:active { transform: scale(0.96); }
+html[data-platform="android"] .input,
+html[data-platform="android"] select.input { border-radius: 16px; }
+html[data-platform="android"] .mobile-appbar {
+  border-radius: 0 0 20px 20px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+}
+
+/* iOS Apple HIG Frosted Glass Style */
+html[data-platform="ios"] {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Plus Jakarta Sans', sans-serif;
+}
+html[data-platform="ios"] .card,
+html[data-platform="ios"] .portal-card {
+  border-radius: 20px;
+  border-width: 0.5px;
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.22), inset 0 0.5px 0 rgba(255,255,255,0.16);
+}
+html[data-platform="ios"] .btn {
+  border-radius: 13px;
+  font-weight: 600;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
+}
+html[data-platform="ios"] .btn:active { transform: scale(0.97); opacity: 0.85; }
+html[data-platform="ios"] .input,
+html[data-platform="ios"] select.input { border-radius: 12px; border-width: 0.5px; }
+html[data-platform="ios"] .mobile-appbar {
+  backdrop-filter: blur(30px) saturate(190%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  border-bottom-width: 0.5px;
+}
+
+/* Mobile Adaptive Bottom Navigation Bar (Android Material 3 Pill vs iOS Frosted Tab Bar) */
+.plat-bottom-nav { display: none; }
+@media (max-width: 900px) {
+  .plat-bottom-nav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 920;
+    align-items: center;
+    justify-content: space-around;
+    gap: 2px;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: rgba(15, 13, 21, 0.94);
+    border-top: 1px solid rgba(255,255,255,0.10);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
+  body.light-mode .plat-bottom-nav {
+    background: rgba(255, 250, 242, 0.94);
+    border-top-color: rgba(130, 92, 62, 0.18);
+  }
+  html[data-platform="android"] .plat-bottom-nav {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    border-radius: 26px;
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 7px 10px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.42);
+  }
+  html[data-platform="android"] body.light-mode .plat-bottom-nav {
+    border-color: rgba(130, 92, 62, 0.22);
+    box-shadow: 0 8px 24px rgba(80,50,20,0.16);
+  }
+  html[data-platform="ios"] .plat-bottom-nav {
+    border-top-width: 0.5px;
+    background: rgba(18, 16, 24, 0.82);
+    backdrop-filter: blur(32px) saturate(200%);
+    -webkit-backdrop-filter: blur(32px) saturate(200%);
+  }
+  html[data-platform="ios"] body.light-mode .plat-bottom-nav {
+    background: rgba(255, 252, 246, 0.84);
+  }
+  .dojo-main { padding-bottom: 92px !important; }
+}
+.pbn-btn {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: 16px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.16s ease;
+}
+.pbn-btn .pbn-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  transition: all 0.18s ease;
+}
+html[data-platform="android"] .pbn-btn.active { color: #fff; }
+html[data-platform="android"] .pbn-btn.active .pbn-pill {
+  background: linear-gradient(135deg, rgba(220,38,38,0.88), rgba(180,83,9,0.88));
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(220,38,38,0.34);
+}
+html[data-platform="ios"] .pbn-btn.active { color: var(--gold); }
+html[data-platform="ios"] .pbn-btn.active::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  margin-top: 1px;
+}
+html[data-platform="desktop"] .pbn-btn.active { color: var(--gold); }
+html[data-platform="desktop"] .pbn-btn.active .pbn-pill { background: rgba(224,179,84,0.16); color: var(--gold); }
+html[data-platform="ios"] body.light-mode .pbn-btn.active,
+html[data-platform="desktop"] body.light-mode .pbn-btn.active { color: #b91c1c; }
+html[data-platform="ios"] body.light-mode .pbn-btn.active::after { background: #b91c1c; }
+.pbn-dot {
+  position: absolute;
+  top: 4px;
+  right: 12px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Platform Style Selector Grid in Settings */
+.plat-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.plat-card {
+  padding: 10px 11px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.03);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.plat-card:hover { border-color: rgba(224,179,84,0.45); }
+.plat-card.active {
+  border-color: var(--gold);
+  background: rgba(224,179,84,0.13);
+  box-shadow: 0 4px 14px rgba(224,179,84,0.14);
+}
+.plat-card-t { font-size: 12.5px; font-weight: 800; }
+.plat-card-s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+body.light-mode .plat-card { background: #fffaf2; border-color: rgba(130,92,62,0.22); color: #2b1d14; }
+body.light-mode .plat-card.active { border-color: #b91c1c; background: rgba(185,28,28,0.10); color: #991b1b; }
+
+/* Retention / AWOL Radar Strip */
+.awol-card {
+  border: 1px solid rgba(245,158,11,0.42);
+  background: linear-gradient(135deg, rgba(245,158,11,0.10), rgba(220,38,38,0.07));
+  border-radius: 16px;
+  padding: 13px 15px;
+  margin-bottom: 14px;
+}
+body.light-mode .awol-card {
+  background: linear-gradient(135deg, #fffbeb, #fef2f2);
+  border-color: rgba(217,119,6,0.42);
+}
+.awol-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: rgba(0,0,0,0.20);
+  margin-top: 8px;
+}
+body.light-mode .awol-item {
+  background: rgba(255,255,255,0.85);
+  border: 1px solid rgba(180,83,9,0.16);
+}
+
+/* Mat-Side Kiosk Check-In Modal */
+.kiosk-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  background: rgba(9, 8, 14, 0.96);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 18px;
+}
+body.light-mode .kiosk-overlay {
+  background: rgba(248, 243, 234, 0.98);
+  color: #1f1712;
+}
+.kiosk-shell {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.kiosk-banner {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(34,197,94,0.22), rgba(16,185,129,0.12));
+  border: 1px solid rgba(34,197,94,0.48);
+  color: #86efac;
+  font-weight: 800;
+  font-size: 14.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+body.light-mode .kiosk-banner { background: #dcfce7; color: #15803d; border-color: #22c55e; }
+.kiosk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+.kiosk-tile {
+  position: relative;
+  border: 1.5px solid var(--border);
+  background: rgba(255,255,255,0.04);
+  border-radius: 18px;
+  padding: 14px 12px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text);
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.kiosk-tile:hover { transform: translateY(-2px); border-color: var(--gold); }
+.kiosk-tile:active { transform: scale(0.97); }
+.kiosk-tile.checked {
+  border-color: #22c55e;
+  background: rgba(34,197,94,0.14);
+  box-shadow: 0 6px 20px rgba(34,197,94,0.18);
+}
+body.light-mode .kiosk-tile { background: #fffcf7; border-color: rgba(130,92,62,0.24); color: #2b1d14; }
+body.light-mode .kiosk-tile.checked { background: #dcfce7; border-color: #16a34a; }
+.kiosk-av {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid var(--gold);
+  margin: 0 auto 8px;
+  display: block;
+}
+.kiosk-tile.checked .kiosk-av { border-color: #22c55e; }
+.kiosk-chk-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #16a34a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+/* Engagement Streaks, Badges & Leaderboard */
+.eng-streak-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.eng-stat-pill {
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.035);
+  text-align: center;
+}
+body.light-mode .eng-stat-pill { background: #fffaf2; border-color: rgba(130,92,62,0.18); }
+.eng-stat-num { font-size: 22px; font-weight: 900; line-height: 1.1; }
+.eng-stat-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 9px;
+}
+.dojo-badge-chip {
+  padding: 10px 11px;
+  border-radius: 13px;
+  border: 1px solid rgba(224,179,84,0.36);
+  background: linear-gradient(135deg, rgba(224,179,84,0.12), rgba(220,38,38,0.06));
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.dojo-badge-chip.locked {
+  opacity: 0.44;
+  filter: grayscale(0.9);
+  border-color: var(--border);
+  background: rgba(255,255,255,0.02);
+}
+body.light-mode .dojo-badge-chip { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #f59e0b; color: #2b1d14; }
+body.light-mode .dojo-badge-chip.locked { background: #f5f0e6; border-color: rgba(130,92,62,0.18); }
+.lb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.025);
+  margin-bottom: 7px;
+}
+body.light-mode .lb-row { background: #fffcf7; border-color: rgba(130,92,62,0.18); }
+.lb-rank {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 12.5px;
+  background: rgba(224,179,84,0.16);
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.lb-rank.r1 { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #1a1206; }
+.lb-rank.r2 { background: linear-gradient(135deg, #94a3b8, #cbd5e1); color: #0f172a; }
+.lb-rank.r3 { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; }
+
 </style>
 </head>
 <body>
@@ -4380,6 +4780,309 @@ function testEligText(stats) {
   return 'Needs +' + stats.shortfallPct + '% · Attend ' + stats.classesNeeded + ' ' + (stats.classesNeeded === 1 ? 'class' : 'classes') + ' without absence to join belt tests';
 }
 
+// === DOJO v19: ADAPTIVE PLATFORM UI, ENGAGEMENT ENGINE, AWOL RADAR & KIOSK MODE ===
+const PLATFORM_STYLE_KEY = 'dojo_platform_style_v1';
+let kioskOpen = false;
+let kioskQuery = '';
+let kioskLastCheckin = null;
+
+function detectDevicePlatform() {
+  try {
+    const ua = navigator.userAgent || '';
+    const plt = navigator.platform || '';
+    if (/iPhone|iPad|iPod/i.test(ua) || (plt === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+  } catch (_) {}
+  return 'desktop';
+}
+function getPlatformPref() {
+  const v = safeGet(PLATFORM_STYLE_KEY);
+  return (v === 'desktop' || v === 'android' || v === 'ios') ? v : 'auto';
+}
+function getEffectivePlatform() {
+  const p = getPlatformPref();
+  return p === 'auto' ? detectDevicePlatform() : p;
+}
+function applyPlatformStyle() {
+  const eff = getEffectivePlatform();
+  document.documentElement.setAttribute('data-platform', eff);
+  if (document.body) document.body.setAttribute('data-platform', eff);
+}
+function setPlatformStyle(val) {
+  safeSet(PLATFORM_STYLE_KEY, val);
+  applyPlatformStyle();
+  const labels = { auto: 'Auto Detect (' + detectDevicePlatform().toUpperCase() + ')', desktop: 'Desktop Pro (Win/Mac/Linux)', android: 'Android (Material)', ios: 'iOS (Apple Glass)' };
+  toast('UI Style: ' + (labels[val] || val));
+  R();
+}
+
+function playKioskChime() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.06);
+      g.gain.setValueAtTime(0.001, now + i * 0.06);
+      g.gain.exponentialRampToValueAtTime(0.11, now + i * 0.06 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.22);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now + i * 0.06);
+      osc.stop(now + i * 0.06 + 0.24);
+    });
+  } catch (_) {}
+}
+
+function calcEngagement(acct, stuId) {
+  const allDates = Object.keys(acct.att || {}).sort();
+  let totalAttended = 0;
+  let currentStreak = 0;
+  let bestStreak = 0;
+  let running = 0;
+  let lastPresentDate = '';
+  let consecutiveMissed = 0;
+
+  allDates.forEach(ds => {
+    const dayRec = acct.att[ds] || {};
+    const st = dayRec[stuId];
+    if (!st) return;
+    if (st === 'P' || st === 'O') {
+      totalAttended++;
+      running++;
+      if (running > bestStreak) bestStreak = running;
+      lastPresentDate = ds;
+      consecutiveMissed = 0;
+    } else if (st === 'A' || st === 'L') {
+      running = 0;
+      if (st === 'A') consecutiveMissed++;
+    }
+  });
+  currentStreak = running;
+  const stats = calcStats(acct, stuId);
+
+  const badgeDefs = [
+    { id: 'first', icon: '🥋', name: 'First Bow', desc: '1+ class attended', unlocked: totalAttended >= 1 },
+    { id: 'c10', icon: '🔥', name: '10 Classes Club', desc: '10+ classes attended', unlocked: totalAttended >= 10 },
+    { id: 'c25', icon: '⚡', name: '25 Classes Warrior', desc: '25+ classes attended', unlocked: totalAttended >= 25 },
+    { id: 'c50', icon: '🏆', name: '50 Classes Master', desc: '50+ classes attended', unlocked: totalAttended >= 50 },
+    { id: 'c100', icon: '👑', name: 'Centurion 100', desc: '100+ classes attended', unlocked: totalAttended >= 100 },
+    { id: 'streak5', icon: '🎯', name: 'Iron Streak', desc: '5+ classes in a row', unlocked: bestStreak >= 5 },
+    { id: 'disc90', icon: '💎', name: '90% Discipline', desc: '90%+ AY attendance', unlocked: stats.pct >= 90 && stats.den >= 5 },
+    { id: 'testok', icon: '🎖️', name: 'Belt Test Ready', desc: 'Meets grading rule', unlocked: stats.eligible && stats.den >= 3 }
+  ];
+  const unlockedCount = badgeDefs.filter(b => b.unlocked).length;
+  const nextMilestones = [1, 10, 25, 50, 100, 200];
+  const nextTarget = nextMilestones.find(m => m > totalAttended) || 250;
+  const score = (stats.pct * 2) + (totalAttended * 3) + (currentStreak * 5) + (unlockedCount * 10);
+  return { totalAttended, currentStreak, bestStreak, lastPresentDate, consecutiveMissed, badges: badgeDefs, unlockedCount, nextTarget, score, stats };
+}
+
+function getAwolStudents(acct) {
+  const td = todayStr();
+  const list = [];
+  (acct.students || []).forEach(s => {
+    const eng = calcEngagement(acct, s.id);
+    let daysSince = 0;
+    if (eng.lastPresentDate) {
+      const d1 = new Date(eng.lastPresentDate + 'T00:00:00');
+      const d2 = new Date(td + 'T00:00:00');
+      daysSince = Math.max(0, Math.round((d2 - d1) / 86400000));
+    }
+    if (eng.consecutiveMissed >= 3 || (eng.lastPresentDate && daysSince >= 10)) {
+      list.push({ stu: s, consecutiveMissed: eng.consecutiveMissed, daysSince, lastPresentDate: eng.lastPresentDate, pct: eng.stats.pct });
+    }
+  });
+  return list.sort((a, b) => b.consecutiveMissed - a.consecutiveMissed || b.daysSince - a.daysSince);
+}
+
+function openAwolGmailCheckIn(stuId) {
+  const acct = S();
+  const s = (acct.students || []).find(x => x.id === stuId);
+  if (!s) return;
+  if (!s.em) { toast('No email address saved for ' + s.name); return; }
+  const subj = 'We missed you at ' + (acct.teacher.dojo || 'DOJO') + '!';
+  const body = 'Hello ' + s.name + ',\n\nWe noticed you have missed a few recent ' + (acct.teacher.art || 'martial arts') + ' classes at ' + (acct.teacher.dojo || 'our Dojo') + '. Hope everything is going well with you!\n\nWe look forward to seeing you back on the mat in our next class.\n\nBest regards,\nSensei ' + (acct.teacher.name || '');
+  window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(s.em) + '&su=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body), '_blank', 'noopener');
+}
+
+function openKioskModal() {
+  kioskOpen = true;
+  kioskQuery = '';
+  kioskLastCheckin = null;
+  R();
+}
+function closeKioskModal() {
+  kioskOpen = false;
+  R();
+}
+function kioskCheckInStudent(stuId, modeType) {
+  const acct = S();
+  const s = (acct.students || []).find(x => x.id === stuId);
+  if (!s) return;
+  if (!acct.att[date]) acct.att[date] = {};
+  const cur = acct.att[date][stuId];
+  if (modeType === 'observer') {
+    acct.att[date][stuId] = 'O';
+    if (!acct.rem) acct.rem = {};
+    acct.rem[date + '|' + stuId] = 'Observer (Mat-side Kiosk)';
+    kioskLastCheckin = { name: s.name, status: 'Observer', belt: s.belt || 'White', at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
+  } else if (cur === 'P') {
+    delete acct.att[date][stuId];
+    kioskLastCheckin = null;
+  } else {
+    acct.att[date][stuId] = 'P';
+    kioskLastCheckin = { name: s.name, status: 'Present', belt: s.belt || 'White', at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
+  }
+  playKioskChime();
+  saveAndSync();
+  R();
+}
+function kioskPinSubmit() {
+  const inp = document.getElementById('kiosk_search_inp');
+  const q = (inp ? inp.value : kioskQuery || '').trim().toLowerCase();
+  if (!q) return;
+  const acct = S();
+  const match = (acct.students || []).find(s =>
+    (s.pw && String(s.pw).trim().toLowerCase() === q) ||
+    (s.name && s.name.trim().toLowerCase() === q)
+  );
+  if (match) {
+    kioskCheckInStudent(match.id, 'present');
+    kioskQuery = '';
+  } else {
+    toast('No student matched "' + q + '"');
+  }
+}
+
+function renderKioskModal(acct) {
+  if (!kioskOpen) return '';
+  const dayRec = (acct.att && acct.att[date]) || {};
+  const q = (kioskQuery || '').trim().toLowerCase();
+  const list = (acct.students || []).filter(s =>
+    !q ||
+    (s.name || '').toLowerCase().indexOf(q) !== -1 ||
+    (s.pw && String(s.pw).toLowerCase().indexOf(q) !== -1) ||
+    (s.belt || '').toLowerCase().indexOf(q) !== -1
+  );
+  const checkedCnt = (acct.students || []).filter(s => dayRec[s.id] === 'P' || dayRec[s.id] === 'O').length;
+  return '<div class="kiosk-overlay">' +
+    '<div class="kiosk-shell">' +
+      '<div class="flex-between" style="flex-wrap:wrap;gap:12px">' +
+        '<div style="display:flex;align-items:center;gap:12px">' +
+          emb(acct.teacher.glyph, acct.teacher.art, 46, acct.teacher.customLogo) +
+          '<div>' +
+            '<div style="font-size:21px;font-weight:900;letter-spacing:-0.01em">Mat-Side Check-In Kiosk</div>' +
+            '<div class="small muted">' + esc(acct.teacher.dojo || 'DOJO') + ' · ' + fmtDate(date) + ' · <strong>' + checkedCnt + ' / ' + (acct.students || []).length + '</strong> checked in</div>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="btn secondary sm" onclick="closeKioskModal()">✕ Exit Kiosk</button>' +
+      '</div>' +
+      (kioskLastCheckin ? (
+        '<div class="kiosk-banner">' +
+          '<span>✓ Welcome to the mat, ' + esc(kioskLastCheckin.name) + ' (' + esc(kioskLastCheckin.belt) + ' Belt) — Marked ' + esc(kioskLastCheckin.status) + ' at ' + esc(kioskLastCheckin.at) + '!</span>' +
+          '<button type="button" class="btn ghost xs" onclick="kioskLastCheckin=null;R()">Dismiss</button>' +
+        '</div>'
+      ) : '') +
+      '<div class="inline-row" style="gap:8px">' +
+        '<input id="kiosk_search_inp" class="input" style="flex:1;font-size:15px;padding:12px 14px" placeholder="Tap your card below, or enter your Name / 4-digit Passcode..." value="' + esc(kioskQuery) + '" oninput="kioskQuery=this.value;R()" onkeydown="if(event.key===\'Enter\')kioskPinSubmit()">' +
+        '<button type="button" class="btn primary" onclick="kioskPinSubmit()">Check In</button>' +
+      '</div>' +
+      '<div class="kiosk-grid">' +
+        (list.length ? list.map(s => {
+          const st = dayRec[s.id] || '';
+          const isChecked = (st === 'P' || st === 'O');
+          const bc = beltColor(s.belt);
+          return '<div class="kiosk-tile' + (isChecked ? ' checked' : '') + '" onclick="kioskCheckInStudent(\'' + s.id + '\',\'present\')">' +
+            (isChecked ? '<span class="kiosk-chk-badge">' + (st === 'O' ? 'Observer' : '✓ In') + '</span>' : '') +
+            '<img class="kiosk-av" src="' + getUserAvatar(acct, 's', s.id) + '" alt="' + esc(s.name) + '">' +
+            '<div style="font-weight:800;font-size:14px">' + esc(s.name) + '</div>' +
+            '<div class="inline-row" style="justify-content:center;margin-top:5px">' +
+              '<span class="belt-pill" style="font-size:11px"><span class="belt-swatch" style="background:' + bc + '"></span>' + esc(s.belt || 'White') + '</span>' +
+            '</div>' +
+            '<div style="margin-top:8px">' +
+              '<button type="button" class="btn ghost xs" onclick="event.stopPropagation();kioskCheckInStudent(\'' + s.id + '\',\'observer\')" title="Mark injured/watching student as Observer">👁 Observer</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') : '<div class="empty" style="grid-column:1/-1">No matching student found.</div>') +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderDojoLeaderboardCard(acct) {
+  if (!acct.students || !acct.students.length) return '';
+  const ranked = acct.students.map(s => ({ stu: s, eng: calcEngagement(acct, s.id) }))
+    .sort((a, b) => b.eng.score - a.eng.score || b.eng.stats.pct - a.eng.stats.pct);
+  return '<div class="card">' +
+    '<div class="card-header">' +
+      '<div>' +
+        '<div class="section-title">Dojo Engagement Leaderboard &amp; Badges</div>' +
+        '<div class="section-sub">Ranked by consistency, active training streak, total classes, and unlocked milestone badges.</div>' +
+      '</div>' +
+    '</div>' +
+    ranked.slice(0, 10).map((item, idx) => {
+      const rankCls = idx === 0 ? 'r1' : idx === 1 ? 'r2' : idx === 2 ? 'r3' : '';
+      const topBadges = item.eng.badges.filter(b => b.unlocked).slice(0, 4).map(b => '<span title="' + esc(b.name) + '" style="font-size:14px">' + b.icon + '</span>').join('');
+      return '<div class="lb-row">' +
+        '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
+          '<div class="lb-rank ' + rankCls + '">' + (idx + 1) + '</div>' +
+          '<img class="stu-av-sm" src="' + getUserAvatar(acct, 's', item.stu.id) + '" alt="' + esc(item.stu.name) + '">' +
+          '<div style="min-width:0">' +
+            '<div style="font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(item.stu.name) + '</div>' +
+            '<div class="small muted">' + esc(item.stu.belt || 'White') + ' Belt · ' + item.eng.totalAttended + ' classes · 🔥 ' + item.eng.currentStreak + ' streak</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="inline-row" style="gap:8px;flex-shrink:0">' +
+          (topBadges ? '<div style="display:flex;gap:3px">' + topBadges + '</div>' : '') +
+          '<span class="pct-pill ' + pctClass(item.eng.stats.pct, acct) + '">' + item.eng.stats.pct + '%</span>' +
+        '</div>' +
+      '</div>';
+    }).join('') +
+  '</div>';
+}
+
+function renderStudentEngagementCard(acct, stu) {
+  const eng = calcEngagement(acct, stu.id);
+  const allRanked = (acct.students || []).map(s => ({ id: s.id, score: calcEngagement(acct, s.id).score }))
+    .sort((a, b) => b.score - a.score);
+  const myRank = Math.max(1, allRanked.findIndex(x => x.id === stu.id) + 1);
+  const nextPct = Math.min(100, Math.round((eng.totalAttended / eng.nextTarget) * 100));
+  return '<div class="card">' +
+    '<div class="card-header">' +
+      '<div>' +
+        '<div class="section-title">Training Streak &amp; Achievements</div>' +
+        '<div class="section-sub">Stay consistent on the mat to unlock milestone badges and climb the Dojo Leaderboard.</div>' +
+      '</div>' +
+      '<span class="belt-pill" style="border-color:var(--gold);color:var(--gold);font-weight:800">Rank #' + myRank + ' of ' + Math.max(1, (acct.students || []).length) + '</span>' +
+    '</div>' +
+    '<div class="eng-streak-row">' +
+      '<div class="eng-stat-pill"><div class="eng-stat-num" style="color:#f59e0b">🔥 ' + eng.currentStreak + '</div><div class="eng-stat-lbl">Active Streak</div></div>' +
+      '<div class="eng-stat-pill"><div class="eng-stat-num" style="color:var(--gold)">' + eng.bestStreak + '</div><div class="eng-stat-lbl">Best Streak</div></div>' +
+      '<div class="eng-stat-pill"><div class="eng-stat-num" style="color:var(--green)">' + eng.totalAttended + '</div><div class="eng-stat-lbl">Total Classes</div></div>' +
+      '<div class="eng-stat-pill"><div class="eng-stat-num" style="color:var(--sky)">' + eng.unlockedCount + ' / ' + eng.badges.length + '</div><div class="eng-stat-lbl">Badges Earned</div></div>' +
+    '</div>' +
+    '<div class="small muted" style="margin-bottom:6px">Next Class Milestone: <strong>' + eng.totalAttended + ' / ' + eng.nextTarget + ' classes</strong> (' + nextPct + '%)</div>' +
+    '<div class="bar-track" style="margin-bottom:14px"><div class="bar-fill" style="width:' + nextPct + '%;background:linear-gradient(90deg, var(--crimson), var(--gold))"></div></div>' +
+    '<div class="badge-grid">' +
+      eng.badges.map(b =>
+        '<div class="dojo-badge-chip' + (b.unlocked ? '' : ' locked') + '">' +
+          '<div style="font-size:22px;line-height:1">' + b.icon + '</div>' +
+          '<div style="min-width:0">' +
+            '<div style="font-weight:800;font-size:12px">' + esc(b.name) + '</div>' +
+            '<div class="small muted" style="font-size:10.5px">' + esc(b.desc) + '</div>' +
+          '</div>' +
+        '</div>'
+      ).join('') +
+    '</div>' +
+  '</div>';
+}
+
+
 // === HEADER ===
 
 // === MARTIAL ARTS PROFILE PICTURE SYSTEM (8 STUDIO STARTER AVATARS + GALLERY / CAMERA / URL) ===
@@ -5204,7 +5907,7 @@ function renderAnalyticsTab(acct) {
   });
 
   const stuStudioHtml = detailStuId ? renderStudentReportStudio(acct, detailStuId) : '';
-  return stuStudioHtml +
+  return stuStudioHtml + renderDojoLeaderboardCard(acct) +
   '<div class="card">' +
     '<div class="flex-between mb-12" style="gap:12px;flex-wrap:wrap">' +
       '<div>' +
@@ -5609,7 +6312,31 @@ function renderAttTab(acct) {
       '</div>';
   }
 
-  return '<div class="card">' +
+  const awolList = getAwolStudents(acct);
+  const awolHtml = awolList.length ? (
+    '<div class="awol-card">' +
+      '<div class="flex-between" style="flex-wrap:wrap;gap:6px">' +
+        '<div>' +
+          '<div style="font-weight:800;font-size:14px;color:var(--gold)">Retention Radar · ' + awolList.length + ' Student' + (awolList.length > 1 ? 's' : '') + ' Gone Quiet</div>' +
+          '<div class="small muted">Students who missed 3+ consecutive classes or 10+ days — reach out with 1 click to keep them motivated.</div>' +
+        '</div>' +
+      '</div>' +
+      awolList.slice(0, 5).map(a =>
+        '<div class="awol-item">' +
+          '<div style="display:flex;align-items:center;gap:9px">' +
+            '<img class="stu-av-sm" src="' + getUserAvatar(acct, 's', a.stu.id) + '" alt="' + esc(a.stu.name) + '">' +
+            '<div>' +
+              '<div style="font-weight:800;font-size:13px">' + esc(a.stu.name) + ' <span class="small muted">(' + esc(a.stu.belt || 'White') + ')</span></div>' +
+              '<div class="small" style="color:#fbbf24">' + (a.consecutiveMissed >= 3 ? (a.consecutiveMissed + ' consecutive absences') : (a.daysSince + ' days since last class')) + ' · ' + a.pct + '% AY</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="btn gmail xs" onclick="openAwolGmailCheckIn(\'' + a.stu.id + '\')">Email Check-In</button>' +
+        '</div>'
+      ).join('') +
+    '</div>'
+  ) : '';
+
+  return awolHtml + '<div class="card">' +
     '<div class="card-header">' +
       '<div>' +
         '<div class="section-title">' + fmtDate(date) + '</div>' +
@@ -5617,6 +6344,7 @@ function renderAttTab(acct) {
       '</div>' +
       '<div class="inline-row">' +
         '<input type="date" class="input" style="width:auto;padding:7px 11px;font-size:13px" value="' + esc(date) + '" onchange="if(this.value){date=this.value;R()}">' +
+        (showAttendanceSystem && acct.students.length ? '<button type="button" class="btn gold sm" onclick="openKioskModal()">Kiosk Check-In</button>' : '') +
         (showAttendanceSystem && acct.students.length ? '<button type="button" class="btn success sm" onclick="markAllPresent()">✓ All Present</button>' : '') +
       '</div>' +
     '</div>' +
@@ -5629,7 +6357,7 @@ function renderAttTab(acct) {
         '<button type="button" class="btn secondary sm" onclick="addSpecialForDate(\'' + date + '\')">+ Schedule Special Class on This Date</button>' +
       '</div>'
     )) +
-  '</div>' + summaryCard;
+  '</div>' + summaryCard + renderKioskModal(acct);
 }
 
 // 2. Students Tab (Email Only — Real Email Validation, No OTP Required for Students)
@@ -7935,6 +8663,20 @@ function renderSettingsTab(acct, isSensei) {
         '<button type="button" class="set-theme-card' + (!light ? ' active' : '') + '" onclick="setThemeDirect(\'dark\')">🌙 Dark Mode</button>' +
         '<button type="button" class="set-theme-card' + (light ? ' active' : '') + '" onclick="setThemeDirect(\'light\')">☀️ Light Mode</button>' +
       '</div>' +
+      '<div class="small muted" style="font-weight:700;margin-top:12px">Platform UI Style <span style="opacity:0.75">(Active: ' + getEffectivePlatform().toUpperCase() + ')</span></div>' +
+      '<div class="plat-picker-grid">' +
+        [
+          ['auto', 'Auto Detect', 'Matches your OS'],
+          ['desktop', 'Desktop Pro', 'Win / Mac / Linux'],
+          ['android', 'Android', 'Material 3 Pill'],
+          ['ios', 'iOS', 'Apple Glass Bar']
+        ].map(p =>
+          '<button type="button" class="plat-card' + (getPlatformPref() === p[0] ? ' active' : '') + '" onclick="setPlatformStyle(\'' + p[0] + '\')">' +
+            '<div class="plat-card-t">' + p[1] + '</div>' +
+            '<div class="plat-card-s">' + p[2] + '</div>' +
+          '</button>'
+        ).join('') +
+      '</div>' +
       '<div class="set-row" style="margin-top:12px">' +
         '<div><div class="set-row-title">App Language &amp; Region</div><div class="set-row-sub">Current: <strong>' + esc(langLabel) + '</strong></div></div>' +
         '<button type="button" class="btn secondary sm" onclick="openLocaleSetup()">🌐 Change Language</button>' +
@@ -8124,6 +8866,7 @@ function renderStudentDash() {
         ).join('') +
       '</div>' +
     '</div>' +
+    renderStudentEngagementCard(acct, stu) +
     (acct.notices.length ? (
       '<div class="card">' +
         '<div class="section-title mb-12">Sensei Notices</div>' +
@@ -11636,6 +12379,7 @@ function restoreSession() {
 const THEME_KEY = 'dojo_theme_v1';
 function isLightMode() { return safeGet(THEME_KEY) === 'light'; }
 function applyThemeMode() {
+  if (typeof applyPlatformStyle === 'function') applyPlatformStyle();
   if (isLightMode()) {
     document.body.classList.add('light-mode');
     document.documentElement.setAttribute('data-theme', 'light');
@@ -11911,7 +12655,21 @@ function renderLoggedShell(acct, tabs, bodyHtml) {
       '</nav>' +
     '</div>';
 
-  return desktopChrome + mobileBar + sidebar + '<main class="dojo-main">' + bodyHtml + '</main>';
+  const primaryMobTabs = tabs.slice(0, 4);
+  const bottomNav =
+    '<nav class="plat-bottom-nav" aria-label="Quick Navigation">' +
+      primaryMobTabs.map(t =>
+        '<button type="button" class="pbn-btn' + (tab === t[0] ? ' active' : '') + '" onclick="navSelectTab(\'' + t[0] + '\')">' +
+          '<span class="pbn-pill">' + esc(t[1]) + '</span>' +
+          (t[2] !== '' && t[2] != null && Number(t[2]) > 0 ? '<span class="pbn-dot">' + t[2] + '</span>' : '') +
+        '</button>'
+      ).join('') +
+      '<button type="button" class="pbn-btn' + (mobileMenuOpen ? ' active' : '') + '" onclick="toggleMobileMenu(true)">' +
+        '<span class="pbn-pill">More</span>' +
+      '</button>' +
+    '</nav>';
+
+  return desktopChrome + mobileBar + sidebar + '<main class="dojo-main">' + bodyHtml + '</main>' + bottomNav;
 }
 
 // === MASTER RENDER ===
