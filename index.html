@@ -4049,6 +4049,103 @@ body.light-mode .cert-preview-card {
   border-color: #b45309;
 }
 
+/* === DOJO v22 WAVE 4: ADMISSION FORM, DAILY DRILLS, FITNESS & TOURNAMENT TRACKER === */
+.adm-req-card {
+  border: 1.5px solid rgba(34,197,94,0.45);
+  background: linear-gradient(135deg, rgba(34,197,94,0.09), rgba(224,179,84,0.07));
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+body.light-mode .adm-req-card {
+  background: linear-gradient(135deg, #f0fdf4, #fffbeb);
+  border-color: #22c55e;
+}
+.adm-req-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(0,0,0,0.22);
+  margin-top: 8px;
+}
+body.light-mode .adm-req-row { background: #fff; border: 1px solid rgba(21,128,61,0.18); }
+
+.trn-subtabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.drill-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.03);
+  margin-bottom: 8px;
+  transition: all 0.16s ease;
+}
+.drill-item.done {
+  border-color: rgba(34,197,94,0.45);
+  background: rgba(34,197,94,0.09);
+}
+body.light-mode .drill-item { background: #fffcf7; border-color: rgba(130,92,62,0.2); }
+body.light-mode .drill-item.done { background: #f0fdf4; border-color: #22c55e; }
+.drill-chk-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 2px solid var(--gold);
+  background: transparent;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.drill-item.done .drill-chk-btn {
+  background: #16a34a;
+  border-color: #16a34a;
+}
+.medal-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.medal-box {
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.035);
+  text-align: center;
+}
+body.light-mode .medal-box { background: #fffaf2; border-color: rgba(130,92,62,0.2); }
+.fit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.fit-pill {
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+body.light-mode .fit-pill { background: #fffaf2; border-color: rgba(130,92,62,0.18); }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </head>
@@ -4212,9 +4309,13 @@ let DB = loadStore();
 // === DEDICATED PORTAL URL ROUTING (/admin, /sensei, /student) ===
 const DOJO_PATH = (typeof window !== 'undefined' && window.location && window.location.pathname)
   ? window.location.pathname.toLowerCase().replace(/\/+$/, '') : '';
-const PORTAL_LOCK = (DOJO_PATH === '/student' || DOJO_PATH.startsWith('/student/'))
-  ? 'student'
-  : ((DOJO_PATH === '/admin' || DOJO_PATH.startsWith('/admin/') || DOJO_PATH === '/sensei' || DOJO_PATH.startsWith('/sensei/')) ? 'sensei' : '');
+const DOJO_QS = (typeof window !== 'undefined' && window.location && window.location.search) ? new URLSearchParams(window.location.search) : null;
+const JOIN_PARAM = DOJO_QS ? (DOJO_QS.get('join') || DOJO_QS.get('dojo') || '') : '';
+const PORTAL_LOCK = (DOJO_PATH === '/join' || DOJO_PATH.startsWith('/join/') || Boolean(JOIN_PARAM))
+  ? 'join'
+  : ((DOJO_PATH === '/student' || DOJO_PATH.startsWith('/student/'))
+    ? 'student'
+    : ((DOJO_PATH === '/admin' || DOJO_PATH.startsWith('/admin/') || DOJO_PATH === '/sensei' || DOJO_PATH.startsWith('/sensei/')) ? 'sensei' : ''));
 
 function getPortalOrigin() {
   try {
@@ -4224,11 +4325,15 @@ function getPortalOrigin() {
 }
 
 function copyPortalLink(kind) {
-  const url = getPortalOrigin() + (kind === 'student' ? '/student' : '/admin');
+  const acct = curAcct();
+  const url = kind === 'join'
+    ? (getPortalOrigin() + '/join' + (acct && acct.id ? ('?dojo=' + encodeURIComponent(acct.id)) : ''))
+    : (getPortalOrigin() + (kind === 'student' ? '/student' : '/admin'));
+  const lbl = kind === 'join' ? 'Online Admission' : (kind === 'student' ? 'Student Portal' : 'Sensei Portal');
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(() => toast('Copied ' + (kind === 'student' ? 'Student' : 'Sensei') + ' Portal link: ' + url)).catch(() => toast('Portal link: ' + url));
+    navigator.clipboard.writeText(url).then(() => toast('Copied ' + lbl + ' link: ' + url)).catch(() => toast(lbl + ' link: ' + url));
   } else {
-    toast('Portal link: ' + url);
+    toast(lbl + ' link: ' + url);
   }
 }
 
@@ -5052,6 +5157,398 @@ function testEligText(stats) {
 }
 
 
+
+
+// === DOJO v22 WAVE 4: OPTIONAL FEES TOGGLE, ONLINE ADMISSION FORM, DAILY DRILLS, FITNESS & TOURNAMENTS ===
+let trnSubTab = 'drills'; // drills | fitness | tournaments
+let joinPreviewOpen = false;
+let joinSubmitOk = '';
+let joinSubmitErr = '';
+
+function isFeesEnabled(acct) {
+  return Boolean(acct && acct.feesEnabled === true);
+}
+function toggleFeesModule() {
+  const acct = S(); if (!acct) return;
+  acct.feesEnabled = !isFeesEnabled(acct);
+  if (!acct.feesEnabled && tab === 'fee') tab = 'set';
+  saveDB(true);
+  toast(acct.feesEnabled ? 'Tuition Fees module enabled' : 'Free Dojo Mode active (Fees hidden)');
+  R();
+}
+
+// --- PUBLIC ONLINE ADMISSION FORM & SENSEI APPROVAL ---
+function getJoinTargetAcct() {
+  if (me && curAcct()) return curAcct();
+  if (JOIN_PARAM) {
+    const found = (DB.accts || []).find(a => a.id === JOIN_PARAM);
+    if (found) return found;
+  }
+  return (DB.accts && DB.accts.length) ? DB.accts[0] : null;
+}
+
+function submitPublicAdmission(targetId) {
+  const acct = (DB.accts || []).find(a => a.id === targetId) || getJoinTargetAcct();
+  if (!acct) { joinSubmitErr = 'Dojo not found. Please ask your Sensei for a valid link.'; R(); return; }
+  const name = (document.getElementById('ja_name')?.value || '').trim();
+  const em = (document.getElementById('ja_em')?.value || '').trim();
+  const pass = (document.getElementById('ja_pass')?.value || '').trim();
+  const place = (document.getElementById('ja_place')?.value || '').trim();
+  const batch = document.getElementById('ja_batch')?.value || 'Evening Batch';
+  const belt = document.getElementById('ja_belt')?.value || 'White';
+  const note = (document.getElementById('ja_note')?.value || '').trim();
+
+  if (!name || !pass || pass.length < 4) {
+    joinSubmitErr = 'Please enter your Full Name and a Login Password (min 4 characters).';
+    R(); return;
+  }
+  if (!em || em.indexOf('@') === -1 || em.indexOf('.') === -1) {
+    joinSubmitErr = 'Please enter a valid Gmail / Email address.';
+    R(); return;
+  }
+  if (!Array.isArray(acct.applications)) acct.applications = [];
+  acct.applications.unshift({
+    id: 'app_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+    name, em, pass, place, batch, belt, note,
+    at: new Date().toISOString()
+  });
+  pushNotif(acct, 't', 'admission', 'New Online Admission Request', name + ' applied to join ' + (acct.teacher.dojo || 'DOJO') + ' (' + batch + ').', 'stu');
+  saveDB(true);
+  joinSubmitErr = '';
+  joinSubmitOk = 'Application submitted to Sensei ' + (acct.teacher.name || '') + '! Once approved, you can log in at /student using your name and password.';
+  R();
+}
+
+function approveAdmission(appId) {
+  const acct = S(); if (!acct || !Array.isArray(acct.applications)) return;
+  const idx = acct.applications.findIndex(x => x.id === appId);
+  if (idx === -1) return;
+  const ap = acct.applications[idx];
+  const newStu = {
+    id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+    name: ap.name,
+    pass: ap.pass,
+    belt: ap.belt || 'White',
+    place: ap.place || '',
+    batch: ap.batch || 'Evening Batch',
+    em: ap.em || '',
+    emv: true
+  };
+  acct.students.push(newStu);
+  acct.applications.splice(idx, 1);
+  saveDB(true);
+  toast(ap.name + ' approved & enrolled into Dojo Roster!');
+  R();
+}
+
+function declineAdmission(appId) {
+  const acct = S(); if (!acct || !Array.isArray(acct.applications)) return;
+  acct.applications = acct.applications.filter(x => x.id !== appId);
+  saveDB(true);
+  toast('Admission request removed');
+  R();
+}
+
+function renderPublicJoinForm(previewAcct) {
+  const acct = previewAcct || getJoinTargetAcct();
+  if (!acct) {
+    return '<div class="card" style="max-width:540px;margin:24px auto;text-align:center">' +
+      '<div class="section-title">Online Dojo Admission</div>' +
+      '<div class="small muted mt-8">Loading dojo details from Cloud DB... If this persists, ask your Sensei to share their direct Admission link.</div>' +
+      '<div class="mt-12"><button type="button" class="btn secondary sm" onclick="goHome()">Back to Home</button></div>' +
+    '</div>';
+  }
+  const batches = getDojoBatches(acct);
+  return '<div class="card" style="max-width:580px;margin:18px auto;border-color:rgba(224,179,84,0.45)">' +
+    '<div class="flex-between mb-12">' +
+      '<div style="display:flex;align-items:center;gap:12px">' +
+        emb(acct.teacher.glyph, acct.teacher.art, 48, acct.teacher.customLogo) +
+        '<div>' +
+          '<div class="section-title" style="font-size:20px">Join ' + esc(acct.teacher.dojo || 'DOJO') + '</div>' +
+          '<div class="small muted">' + esc(acct.teacher.art) + ' · Sensei ' + esc(acct.teacher.name || '') + (isFeesEnabled(acct) ? '' : ' · Free Training Dojo') + '</div>' +
+        '</div>' +
+      '</div>' +
+      (joinPreviewOpen ? '<button type="button" class="btn ghost sm" onclick="joinPreviewOpen=false;joinSubmitOk=\'\';joinSubmitErr=\'\';R()">Close Preview</button>' : '') +
+    '</div>' +
+    (joinSubmitErr ? '<div class="alert err">' + esc(joinSubmitErr) + '</div>' : '') +
+    (joinSubmitOk ? (
+      '<div class="alert ok">' + esc(joinSubmitOk) + '</div>' +
+      '<div class="mt-12"><button type="button" class="btn primary sm" onclick="joinSubmitOk=\'\';joinPreviewOpen=false;R()">Done</button></div>'
+    ) : (
+      '<div class="form-row">' +
+        '<div class="field"><label>Student Full Name *</label><input class="input" id="ja_name" placeholder="Enter full name"></div>' +
+        '<div class="field"><label>Create Student Password *</label><div class="pw-wrap"><input class="input" type="password" id="ja_pass" placeholder="Min 4 chars (e.g. 4321)">' + pwEyeBtn('ja_pass') + '</div></div>' +
+      '</div>' +
+      '<div class="form-row">' +
+        '<div class="field"><label>Gmail / Email Address *</label><input class="input" id="ja_em" placeholder="student@gmail.com"></div>' +
+        '<div class="field"><label>Place / Town</label><input class="input" id="ja_place" placeholder="City or town"></div>' +
+      '</div>' +
+      '<div class="form-row">' +
+        '<div class="field"><label>Preferred Batch</label><select class="input" id="ja_batch">' + batches.map(b => '<option value="' + esc(b) + '">' + esc(b) + '</option>').join('') + '</select></div>' +
+        '<div class="field"><label>Current Belt Rank</label><select class="input" id="ja_belt">' + BELTS.map(b => '<option value="' + b[0] + '">' + b[0] + ' Belt</option>').join('') + '</select></div>' +
+      '</div>' +
+      '<div class="field"><label>Age / Experience Note (Optional)</label><input class="input" id="ja_note" placeholder="e.g. Age 14, beginner"></div>' +
+      '<button type="button" class="btn primary" style="width:100%" onclick="submitPublicAdmission(\'' + acct.id + '\')">Submit Admission Application</button>'
+    )) +
+  '</div>';
+}
+
+function renderPendingAdmissionsCard(acct) {
+  const apps = Array.isArray(acct.applications) ? acct.applications : [];
+  if (!apps.length) return '';
+  return '<div class="adm-req-card">' +
+    '<div style="font-weight:900;font-size:15px;color:var(--green)">Pending Online Admission Requests (' + apps.length + ')</div>' +
+    '<div class="small muted">Review new student applications submitted via your Admission Form link.</div>' +
+    apps.map(a =>
+      '<div class="adm-req-row">' +
+        '<div>' +
+          '<div style="font-weight:800;font-size:14px">' + esc(a.name) + ' <span class="belt-pill" style="font-size:11px;margin-left:4px">' + esc(a.belt || 'White') + '</span> <span class="belt-pill" style="font-size:11px">' + esc(a.batch || 'Evening Batch') + '</span></div>' +
+          '<div class="small muted">' + esc(a.em || '') + (a.place ? ' · ' + esc(a.place) : '') + (a.note ? ' · ' + esc(a.note) : '') + '</div>' +
+        '</div>' +
+        '<div class="inline-row" style="gap:6px">' +
+          '<button type="button" class="btn success xs" onclick="approveAdmission(\'' + a.id + '\')">✓ Approve &amp; Enroll</button>' +
+          '<button type="button" class="btn ghost xs" onclick="declineAdmission(\'' + a.id + '\')">Decline</button>' +
+        '</div>' +
+      '</div>'
+    ).join('') +
+  '</div>';
+}
+
+// --- DAILY PRACTICE HOMEWORK, FITNESS BENCHMARKS & TOURNAMENT MEDAL LOG ---
+function addDailyDrill() {
+  const acct = S(); if (!acct) return;
+  const title = (document.getElementById('dr_title')?.value || '').trim();
+  const reps = (document.getElementById('dr_reps')?.value || '').trim() || '15 mins';
+  const batch = document.getElementById('dr_batch')?.value || 'All';
+  if (!title) { toast('Enter a drill or Kata name'); return; }
+  if (!Array.isArray(acct.drills)) acct.drills = [];
+  acct.drills.unshift({ id: 'dr_' + Date.now(), title, reps, batch, at: todayStr() });
+  pushNotif(acct, 'all', 'drills', 'New Daily Practice Assigned', title + ' (' + reps + ') — check off in Training tab!', 'trn');
+  saveDB(true);
+  toast('Daily practice drill added');
+  R();
+}
+function delDailyDrill(id) {
+  const acct = S(); if (!acct || !Array.isArray(acct.drills)) return;
+  acct.drills = acct.drills.filter(x => x.id !== id);
+  saveDB(true);
+  R();
+}
+function toggleStudentDrillDone(drillId) {
+  const acct = S(); if (!acct || !me || me.role !== 's') return;
+  const td = todayStr();
+  if (!acct.drillLogs) acct.drillLogs = {};
+  if (!acct.drillLogs[td]) acct.drillLogs[td] = {};
+  if (!acct.drillLogs[td][me.id]) acct.drillLogs[td][me.id] = {};
+  acct.drillLogs[td][me.id][drillId] = !acct.drillLogs[td][me.id][drillId];
+  saveDB(true);
+  R();
+}
+function getStudentDrillDays(acct, stuId) {
+  const logs = acct.drillLogs || {};
+  let days = 0;
+  Object.keys(logs).forEach(d => {
+    const rec = logs[d] && logs[d][stuId];
+    if (rec && Object.values(rec).some(Boolean)) days++;
+  });
+  return days;
+}
+
+function addFitnessLog() {
+  const acct = S(); if (!acct) return;
+  const stuId = document.getElementById('fit_stu')?.value;
+  if (!stuId) { toast('Select a student first'); return; }
+  const pushups = Math.max(0, Number(document.getElementById('fit_push')?.value) || 0);
+  const plank = Math.max(0, Number(document.getElementById('fit_plank')?.value) || 0);
+  const flex = Math.min(10, Math.max(1, Number(document.getElementById('fit_flex')?.value) || 7));
+  const kata = Math.min(10, Math.max(1, Number(document.getElementById('fit_kata')?.value) || 7));
+  if (!Array.isArray(acct.fitness)) acct.fitness = [];
+  acct.fitness.unshift({ id: 'ft_' + Date.now(), stuId, date: todayStr(), pushups, plank, flex, kata });
+  saveDB(true);
+  toast('Fitness benchmark saved');
+  R();
+}
+function delFitnessLog(id) {
+  const acct = S(); if (!acct || !Array.isArray(acct.fitness)) return;
+  acct.fitness = acct.fitness.filter(x => x.id !== id);
+  saveDB(true);
+  R();
+}
+
+function addTournamentEntry() {
+  const acct = S(); if (!acct) return;
+  const event = (document.getElementById('tr_ev')?.value || '').trim();
+  const stuId = document.getElementById('tr_stu')?.value;
+  const cat = document.getElementById('tr_cat')?.value || 'Kata';
+  const medal = document.getElementById('tr_med')?.value || 'Gold';
+  const dt = document.getElementById('tr_dt')?.value || todayStr();
+  if (!event || !stuId) { toast('Enter tournament name and select student'); return; }
+  if (!Array.isArray(acct.tournaments)) acct.tournaments = [];
+  acct.tournaments.unshift({ id: 'tn_' + Date.now(), event, stuId, cat, medal, date: dt });
+  const s = (acct.students || []).find(x => x.id === stuId);
+  if (s) pushNotif(acct, s.id, 'tournament', 'Tournament Record Added · ' + medal, event + ' (' + cat + ') — ' + medal + ' recorded by Sensei!', 'trn');
+  saveDB(true);
+  toast('Tournament record added');
+  R();
+}
+function delTournamentEntry(id) {
+  const acct = S(); if (!acct || !Array.isArray(acct.tournaments)) return;
+  acct.tournaments = acct.tournaments.filter(x => x.id !== id);
+  saveDB(true);
+  R();
+}
+
+function renderTrainingTab(acct, isSensei) {
+  const td = todayStr();
+  const batches = ['All'].concat(getDojoBatches(acct));
+  const stuSelf = !isSensei ? (acct.students || []).find(x => x.id === me.id) : null;
+  const allDrills = Array.isArray(acct.drills) ? acct.drills : [];
+  const visDrills = isSensei
+    ? allDrills
+    : allDrills.filter(d => !d.batch || d.batch === 'All' || d.batch === (stuSelf?.batch || 'Evening Batch'));
+
+  const subTabs =
+    '<div class="trn-subtabs">' +
+      [['drills', 'Daily Practice Drills (' + visDrills.length + ')'], ['fitness', 'Fitness Benchmarks'], ['tournaments', 'Tournaments & Medals']].map(x =>
+        '<button type="button" class="pill-btn' + (trnSubTab === x[0] ? ' active' : '') + '" onclick="trnSubTab=\'' + x[0] + '\';R()">' + x[1] + '</button>'
+      ).join('') +
+    '</div>';
+
+  let content = '';
+  if (trnSubTab === 'drills') {
+    const todayLog = (!isSensei && acct.drillLogs && acct.drillLogs[td] && acct.drillLogs[td][me.id]) || {};
+    const doneCnt = visDrills.filter(d => todayLog[d.id]).length;
+    const practiceDays = !isSensei ? getStudentDrillDays(acct, me.id) : 0;
+
+    const senseiForm = isSensei ? (
+      '<div class="card">' +
+        '<div class="section-title">Assign Daily Home Practice</div>' +
+        '<div class="section-sub mb-12">Assign Kata, conditioning, or flexibility drills — students tick them off daily in their portal.</div>' +
+        '<div class="form-row">' +
+          '<div class="field"><label>Drill / Kata Name *</label><input class="input" id="dr_title" placeholder="e.g. Heian Shodan Kata × 5"></div>' +
+          '<div class="field"><label>Reps / Duration</label><input class="input" id="dr_reps" placeholder="e.g. 15 mins / 3 sets"></div>' +
+        '</div>' +
+        '<div class="inline-row" style="gap:8px">' +
+          '<select id="dr_batch" class="input" style="max-width:220px">' + batches.map(b => '<option value="' + esc(b) + '">' + esc(b === 'All' ? 'All Batches' : b) + '</option>').join('') + '</select>' +
+          '<button type="button" class="btn primary sm" onclick="addDailyDrill()">+ Assign Drill</button>' +
+        '</div>' +
+      '</div>'
+    ) : (
+      '<div class="card">' +
+        '<div class="flex-between" style="flex-wrap:wrap;gap:8px">' +
+          '<div><div class="section-title">Today\'s Home Practice</div><div class="small muted">' + fmtDate(td) + ' · ' + doneCnt + ' of ' + visDrills.length + ' drills completed today</div></div>' +
+          '<span class="belt-pill" style="border-color:var(--gold);color:var(--gold);font-weight:800">🔥 ' + practiceDays + ' Practice Day' + (practiceDays === 1 ? '' : 's') + ' Logged</span>' +
+        '</div>' +
+        '<div class="bar-track mt-12"><div class="bar-fill" style="width:' + (visDrills.length ? Math.round(doneCnt * 100 / visDrills.length) : 0) + '%;background:var(--green)"></div></div>' +
+      '</div>'
+    );
+
+    const listHtml = '<div class="card">' +
+      '<div class="section-title mb-12">Active Practice Drills</div>' +
+      (visDrills.length ? visDrills.map(d => {
+        const isDone = !isSensei && Boolean(todayLog[d.id]);
+        const todayCompletions = isSensei
+          ? (acct.students || []).filter(s => acct.drillLogs && acct.drillLogs[td] && acct.drillLogs[td][s.id] && acct.drillLogs[td][s.id][d.id]).length
+          : 0;
+        return '<div class="drill-item' + (isDone ? ' done' : '') + '">' +
+          '<div style="display:flex;align-items:center;gap:12px">' +
+            (!isSensei ? '<button type="button" class="drill-chk-btn" onclick="toggleStudentDrillDone(\'' + d.id + '\')">' + (isDone ? '✓' : '') + '</button>' : '') +
+            '<div>' +
+              '<div style="font-weight:800;font-size:14.5px">' + esc(d.title) + '</div>' +
+              '<div class="small muted">' + esc(d.reps) + ' · ' + esc(d.batch === 'All' ? 'All Batches' : d.batch) + (isSensei ? (' · <strong>' + todayCompletions + '</strong> completed today') : '') + '</div>' +
+            '</div>' +
+          '</div>' +
+          (isSensei ? '<button type="button" class="btn ghost xs" onclick="delDailyDrill(\'' + d.id + '\')">Remove</button>' : '<span class="' + (isDone ? 'pass-pill' : 'pend-pill') + '">' + (isDone ? 'Done' : 'Pending') + '</span>') +
+        '</div>';
+      }).join('') : '<div class="empty">No daily practice drills assigned yet.</div>') +
+    '</div>';
+    content = senseiForm + listHtml;
+  } else if (trnSubTab === 'fitness') {
+    const allFit = Array.isArray(acct.fitness) ? acct.fitness : [];
+    const visFit = isSensei ? allFit : allFit.filter(f => f.stuId === me.id);
+    const senseiForm = isSensei ? (
+      '<div class="card">' +
+        '<div class="section-title">Record Fitness &amp; Kata Benchmark</div>' +
+        '<div class="section-sub mb-12">Track student strength, stamina, flexibility, and Kata form over time.</div>' +
+        '<div class="form-row">' +
+          '<div class="field"><label>Student</label><select id="fit_stu" class="input">' + (acct.students || []).map(s => '<option value="' + s.id + '">' + esc(s.name) + ' (' + esc(s.belt || 'White') + ')</option>').join('') + '</select></div>' +
+          '<div class="field"><label>Push-Ups (1 min)</label><input id="fit_push" type="number" min="0" class="input" placeholder="e.g. 35"></div>' +
+        '</div>' +
+        '<div class="form-row">' +
+          '<div class="field"><label>Plank Stamina (sec)</label><input id="fit_plank" type="number" min="0" class="input" placeholder="e.g. 90"></div>' +
+          '<div class="field"><label>Flexibility (1–10)</label><input id="fit_flex" type="number" min="1" max="10" class="input" value="8"></div>' +
+          '<div class="field"><label>Kata Score (1–10)</label><input id="fit_kata" type="number" min="1" max="10" class="input" value="8"></div>' +
+        '</div>' +
+        '<button type="button" class="btn primary sm" onclick="addFitnessLog()">Save Fitness Record</button>' +
+      '</div>'
+    ) : '';
+    const logHtml = '<div class="card">' +
+      '<div class="section-title mb-12">Fitness Progress History (' + visFit.length + ')</div>' +
+      (visFit.length ? visFit.slice(0, 20).map(f => {
+        const s = (acct.students || []).find(x => x.id === f.stuId);
+        return '<div class="att-row">' +
+          '<div class="flex-between"><strong>' + esc(s ? s.name : 'Student') + ' · ' + fmtDate(f.date) + '</strong>' +
+          (isSensei ? '<button type="button" class="btn ghost xs" onclick="delFitnessLog(\'' + f.id + '\')">Remove</button>' : '') + '</div>' +
+          '<div class="fit-grid">' +
+            '<div class="fit-pill"><div style="font-weight:900;font-size:16px;color:var(--gold)">' + f.pushups + '</div><div class="small muted">Push-Ups</div></div>' +
+            '<div class="fit-pill"><div style="font-weight:900;font-size:16px;color:var(--sky)">' + f.plank + 's</div><div class="small muted">Plank</div></div>' +
+            '<div class="fit-pill"><div style="font-weight:900;font-size:16px;color:var(--green)">' + f.flex + '/10</div><div class="small muted">Flexibility</div></div>' +
+            '<div class="fit-pill"><div style="font-weight:900;font-size:16px;color:var(--crimson-bright)">' + f.kata + '/10</div><div class="small muted">Kata Form</div></div>' +
+          '</div>' +
+        '</div>';
+      }).join('') : '<div class="empty">No fitness benchmarks logged yet.</div>') +
+    '</div>';
+    content = senseiForm + logHtml;
+  } else {
+    const allTr = Array.isArray(acct.tournaments) ? acct.tournaments : [];
+    const visTr = isSensei ? allTr : allTr.filter(t => t.stuId === me.id);
+    const gCnt = visTr.filter(t => t.medal === 'Gold').length;
+    const sCnt = visTr.filter(t => t.medal === 'Silver').length;
+    const bCnt = visTr.filter(t => t.medal === 'Bronze').length;
+    const medalTally =
+      '<div class="medal-strip">' +
+        '<div class="medal-box"><div style="font-size:24px">🥇</div><div style="font-weight:900;font-size:20px;color:#fbbf24">' + gCnt + '</div><div class="small muted">Gold Medals</div></div>' +
+        '<div class="medal-box"><div style="font-size:24px">🥈</div><div style="font-weight:900;font-size:20px;color:#cbd5e1">' + sCnt + '</div><div class="small muted">Silver Medals</div></div>' +
+        '<div class="medal-box"><div style="font-size:24px">🥉</div><div style="font-weight:900;font-size:20px;color:#d97706">' + bCnt + '</div><div class="small muted">Bronze Medals</div></div>' +
+        '<div class="medal-box"><div style="font-size:24px">🏆</div><div style="font-weight:900;font-size:20px;color:var(--gold)">' + visTr.length + '</div><div class="small muted">Total Events</div></div>' +
+      '</div>';
+    const senseiForm = isSensei ? (
+      '<div class="card">' +
+        '<div class="section-title">Log Tournament Result &amp; Medal</div>' +
+        '<div class="form-row mt-8">' +
+          '<div class="field"><label>Tournament / Championship Name *</label><input id="tr_ev" class="input" placeholder="e.g. Kerala State Karate Open"></div>' +
+          '<div class="field"><label>Student *</label><select id="tr_stu" class="input">' + (acct.students || []).map(s => '<option value="' + s.id + '">' + esc(s.name) + '</option>').join('') + '</select></div>' +
+        '</div>' +
+        '<div class="form-row">' +
+          '<div class="field"><label>Category</label><select id="tr_cat" class="input"><option>Kata</option><option>Kumite / Sparring</option><option>Team Kata</option><option>Weapons / Kobudo</option></select></div>' +
+          '<div class="field"><label>Result / Medal</label><select id="tr_med" class="input"><option value="Gold">🥇 Gold Medal</option><option value="Silver">🥈 Silver Medal</option><option value="Bronze">🥉 Bronze Medal</option><option value="Participated">Participated</option></select></div>' +
+          '<div class="field"><label>Date</label><input id="tr_dt" type="date" class="input" value="' + td + '"></div>' +
+        '</div>' +
+        '<button type="button" class="btn primary sm" onclick="addTournamentEntry()">+ Save Tournament Result</button>' +
+      '</div>'
+    ) : '';
+    const listHtml = '<div class="card">' +
+      '<div class="section-title mb-12">Tournament &amp; Medal Wall</div>' +
+      medalTally +
+      (visTr.length ? visTr.map(t => {
+        const s = (acct.students || []).find(x => x.id === t.stuId);
+        const icon = t.medal === 'Gold' ? '🥇' : t.medal === 'Silver' ? '🥈' : t.medal === 'Bronze' ? '🥉' : '🎖️';
+        return '<div class="history-row">' +
+          '<div><strong>' + icon + ' ' + esc(t.event) + '</strong><div class="small muted">' + esc(s ? s.name : 'Student') + ' · ' + esc(t.cat) + ' · ' + fmtDate(t.date) + '</div></div>' +
+          '<div class="inline-row" style="gap:6px"><span class="belt-pill">' + esc(t.medal) + '</span>' +
+          (isSensei ? '<button type="button" class="btn ghost xs" onclick="delTournamentEntry(\'' + t.id + '\')">Remove</button>' : '') + '</div>' +
+        '</div>';
+      }).join('') : '<div class="empty">No tournament records yet.</div>') +
+    '</div>';
+    content = senseiForm + listHtml;
+  }
+
+  return '<div class="card">' +
+    '<div class="section-title">Training, Homework &amp; Tournaments</div>' +
+    '<div class="section-sub mb-12">Manage daily home practice drills, physical fitness progress, and championship medals.</div>' +
+    subTabs +
+  '</div>' + content;
+}
 
 // === DOJO v21 WAVE 3: FEES TRACKER, PDF RECEIPTS, BELT PROMOTION & CERTIFICATES ===
 let feeMonth = '';
@@ -6751,7 +7248,8 @@ function renderSenseiDash() {
     ['att', tr('tabAtt'), ''],
     ['ana', tr('tabAna'), ''],
     ['stu', tr('tabStu'), acct.students.length],
-    ['fee', 'Fees', getPendingFeeCount(acct) || ''],
+    ...(isFeesEnabled(acct) ? [['fee', 'Fees', getPendingFeeCount(acct) || '']] : []),
+    ['trn', 'Training', ''],
     ['sch', tr('tabSch'), ''],
     ['lib', tr('tabLib'), (acct.library || []).length || ''],
     ['tst', tr('tabTst'), (acct.tests || []).length || ''],
@@ -6763,7 +7261,8 @@ function renderSenseiDash() {
   if (tab === 'att') body = renderAttTab(acct);
   else if (tab === 'ana') body = renderAnalyticsTab(acct);
   else if (tab === 'stu') body = renderStuTab(acct);
-  else if (tab === 'fee') body = renderFeesTab(acct);
+  else if (tab === 'fee') body = isFeesEnabled(acct) ? renderFeesTab(acct) : renderSettingsTab(acct, true);
+  else if (tab === 'trn') body = renderTrainingTab(acct, true);
   else if (tab === 'sch') body = renderSchTab(acct);
   else if (tab === 'not') body = renderNotTab(acct);
   else if (tab === 'chat') body = renderChatTab(acct, true);
@@ -7538,14 +8037,14 @@ function renderStuTab(acct) {
     '</div>';
   }).join('');
 
-  return addForm +
+  return (joinPreviewOpen ? renderPublicJoinForm(acct) : '') + renderPendingAdmissionsCard(acct) + addForm +
     '<div class="card">' +
       '<div class="card-header">' +
         '<div>' +
           '<div class="section-title">Dojo Roster (' + acct.students.length + ')</div>' +
           '<div class="section-sub">Verified student emails connected with Gmail</div>' +
         '</div>' +
-        '<div class="inline-row"><button type="button" class="btn secondary sm" onclick="pushToCloudDB(false)" title="Sync all student logins to Cloud DB now">☁ Sync Cloud</button>' + '<button type="button" class="btn primary sm" onclick="addStuOpen=!addStuOpen;stuErr=\'\';R()">' + (addStuOpen ? 'Hide Form' : '+ Add Student') + '</button>' + '</div>' +
+        '<div class="inline-row">' + '<button type="button" class="btn gold sm" onclick="copyPortalLink(\'join\')" title="Share public online admission form link">🔗 Admission Link</button>' + '<button type="button" class="btn ghost sm" onclick="joinPreviewOpen=!joinPreviewOpen;joinSubmitOk=\'\';joinSubmitErr=\'\';R()">' + (joinPreviewOpen ? 'Close Form' : 'Preview Form') + '</button>' + '<button type="button" class="btn secondary sm" onclick="pushToCloudDB(false)" title="Sync all student logins to Cloud DB now">☁ Sync Cloud</button>' + '<button type="button" class="btn primary sm" onclick="addStuOpen=!addStuOpen;stuErr=\'\';R()">' + (addStuOpen ? 'Hide Form' : '+ Add Student') + '</button>' + '</div>' +
       '</div>' +
       renderBatchFilterBar(acct) +
       '<div class="inline-row mb-12" style="gap:8px">' +
@@ -9707,6 +10206,21 @@ function renderSettingsTab(acct, isSensei) {
   const langLabel = (LOCALE.lang || 'en').toUpperCase() + (LOCALE.countryCode ? (' · ' + LOCALE.countryCode) : '');
   const stu = !isSensei ? (acct.students || []).find(x => x.id === me.id) : null;
 
+  const feesToggleSection = isSensei ? (
+    '<div class="card">' +
+      '<div class="card-header" style="margin-bottom:0">' +
+        '<div>' +
+          '<div class="section-title">Tuition Fees Module (Optional)</div>' +
+          '<div class="section-sub">Teaching for free? Keep this OFF to hide all fee tabs &amp; student billing cards. Turn ON if your dojo collects monthly fees.</div>' +
+        '</div>' +
+        '<div class="inline-row" style="gap:8px">' +
+          '<span class="' + (isFeesEnabled(acct) ? 'pass-pill' : 'belt-pill') + '">' + (isFeesEnabled(acct) ? 'Paid Dojo · Fees ON' : 'Free Dojo · Fees OFF') + '</span>' +
+          '<button type="button" class="btn ' + (isFeesEnabled(acct) ? 'secondary' : 'primary') + ' sm" onclick="toggleFeesModule()">' + (isFeesEnabled(acct) ? 'Turn Fees OFF' : 'Enable Fees') + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>'
+  ) : '';
+
   const alarmSection = isSensei ? (
     '<div class="card">' +
       '<div class="card-header">' +
@@ -9745,6 +10259,7 @@ function renderSettingsTab(acct, isSensei) {
     '<div class="set-row">' +
       '<div><div class="set-row-title">Student &amp; Sensei Portal Links</div><div class="set-row-sub">Share the dedicated /student login link with your students.</div></div>' +
       '<div class="inline-row">' +
+        '<button type="button" class="btn gold sm" onclick="copyPortalLink(\'join\')">Copy /join Admission Link</button>' +
         '<button type="button" class="btn secondary sm" onclick="copyPortalLink(\'student\')">Copy /student Link</button>' +
         '<button type="button" class="btn ghost sm" onclick="copyPortalLink(\'admin\')">Copy /admin Link</button>' +
       '</div>' +
@@ -9817,6 +10332,7 @@ function renderSettingsTab(acct, isSensei) {
     '</div>' +
   '</div>' +
   // 4. Class Alarm (Sensei)
+  feesToggleSection +
   alarmSection +
   // 5. Cloud DB & Sync
   '<div class="card">' +
@@ -9908,12 +10424,14 @@ function renderStudentDash() {
 
   const tabs = [
     ['home', 'Overview', ''],
+    ['trn', 'Training', (acct.drills || []).length || ''],
     ['tst', 'Tests', (acct.tests || []).length || ''],
     ['lib', 'Library', (acct.library || []).length || ''],
     ['chat', 'Chat', acct.chat.length || ''],
     ['set', 'Settings', '']
   ];
 
+  if (tab === 'trn') return renderLoggedShell(acct, tabs, renderTrainingTab(acct, false));
   if (tab === 'tst') return renderLoggedShell(acct, tabs, renderTestsTab(acct, false));
   if (tab === 'lib') return renderLoggedShell(acct, tabs, renderLibraryTab(acct, false));
   if (tab === 'chat') return renderLoggedShell(acct, tabs, renderChatTab(acct, false));
@@ -9975,7 +10493,7 @@ function renderStudentDash() {
       '</div>' +
     '</div>' +
     renderStudentEngagementCard(acct, stu) +
-    renderStudentFeesCard(acct, stu) +
+    (isFeesEnabled(acct) ? renderStudentFeesCard(acct, stu) : '') +
     renderStudentBeltTimelineCard(acct, stu) +
     (acct.notices.length ? (
       '<div class="card">' +
@@ -13803,7 +14321,8 @@ function R() {
     if (PORTAL_LOCK === 'student') mode = 's';
     else if (PORTAL_LOCK === 'sensei' && !mode) mode = 't';
     let html = renderHeader();
-    if (PORTAL_LOCK === 'student') html += renderStudentLogin();
+    if (PORTAL_LOCK === 'join') html += renderPublicJoinForm();
+    else if (PORTAL_LOCK === 'student') html += renderStudentLogin();
     else if (mode === 'ta') html += renderArtPicker();
     else if (mode === 'tr') html += renderSenseiRegister();
     else if (mode === 't') html += renderSenseiLogin();

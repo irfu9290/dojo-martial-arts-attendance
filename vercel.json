@@ -6,6 +6,8 @@
     { "source": "/sensei", "destination": "/index.html" },
     { "source": "/sensei/(.*)", "destination": "/index.html" },
     { "source": "/student", "destination": "/index.html" },
-    { "source": "/student/(.*)", "destination": "/index.html" }
+    { "source": "/student/(.*)", "destination": "/index.html" },
+    { "source": "/join", "destination": "/index.html" },
+    { "source": "/join/(.*)", "destination": "/index.html" }
   ]
 }
