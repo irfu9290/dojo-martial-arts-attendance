@@ -3779,7 +3779,278 @@ body.light-mode .lb-row { background: #fffcf7; border-color: rgba(130,92,62,0.18
 .lb-rank.r2 { background: linear-gradient(135deg, #94a3b8, #cbd5e1); color: #0f172a; }
 .lb-rank.r3 { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; }
 
+/* === DOJO v20 WAVE 2: ROUND TIMER, BATCH PILLS, DIGITAL QR ID CARD & SCANNER === */
+.batch-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.batch-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.04);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.batch-chip:hover { border-color: rgba(224,179,84,0.45); }
+.batch-chip.active {
+  background: linear-gradient(135deg, rgba(220,38,38,0.85), rgba(180,83,9,0.85));
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(220,38,38,0.28);
+}
+body.light-mode .batch-chip { background: #fffaf2; border-color: rgba(130,92,62,0.24); color: #2b1d14; }
+body.light-mode .batch-chip.active { color: #fff; }
+
+/* Combat Round Timer Overlay */
+.rt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  background: radial-gradient(circle at 50% 25%, rgba(220,38,38,0.18), rgba(8,7,13,0.98) 65%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 18px;
+}
+.rt-overlay.phase-rest { background: radial-gradient(circle at 50% 25%, rgba(14,165,233,0.22), rgba(8,7,13,0.98) 65%); }
+.rt-overlay.phase-prep { background: radial-gradient(circle at 50% 25%, rgba(245,158,11,0.22), rgba(8,7,13,0.98) 65%); }
+.rt-overlay.phase-done { background: radial-gradient(circle at 50% 25%, rgba(34,197,94,0.22), rgba(8,7,13,0.98) 65%); }
+body.light-mode .rt-overlay { background: radial-gradient(circle at 50% 25%, rgba(220,38,38,0.12), rgba(250,245,236,0.98) 70%); color: #1f1712; }
+body.light-mode .rt-overlay.phase-rest { background: radial-gradient(circle at 50% 25%, rgba(14,165,233,0.15), rgba(245,248,252,0.98) 70%); }
+body.light-mode .rt-overlay.phase-prep { background: radial-gradient(circle at 50% 25%, rgba(245,158,11,0.16), rgba(255,250,240,0.98) 70%); }
+body.light-mode .rt-overlay.phase-done { background: radial-gradient(circle at 50% 25%, rgba(34,197,94,0.16), rgba(242,253,245,0.98) 70%); }
+.rt-shell {
+  width: 100%;
+  max-width: 720px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+.rt-phase-pill {
+  display: inline-block;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(220,38,38,0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(220,38,38,0.45);
+}
+.rt-overlay.phase-rest .rt-phase-pill { background: rgba(14,165,233,0.2); color: #7dd3fc; border-color: rgba(14,165,233,0.45); }
+.rt-overlay.phase-prep .rt-phase-pill { background: rgba(245,158,11,0.2); color: #fde68a; border-color: rgba(245,158,11,0.45); }
+.rt-overlay.phase-done .rt-phase-pill { background: rgba(34,197,94,0.2); color: #86efac; border-color: rgba(34,197,94,0.45); }
+body.light-mode .rt-phase-pill { color: #b91c1c; background: #fee2e2; }
+body.light-mode .rt-overlay.phase-rest .rt-phase-pill { color: #0369a1; background: #e0f2fe; }
+body.light-mode .rt-overlay.phase-prep .rt-phase-pill { color: #b45309; background: #fef3c7; }
+body.light-mode .rt-overlay.phase-done .rt-phase-pill { color: #15803d; background: #dcfce7; }
+.rt-clock {
+  font-size: clamp(64px, 16vw, 126px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-shadow: 0 8px 34px rgba(0,0,0,0.4);
+}
+.rt-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.rt-cfg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  text-align: left;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+}
+body.light-mode .rt-cfg-grid { background: rgba(255,255,255,0.8); border-color: rgba(130,92,62,0.2); }
+
+/* Digital QR Student ID Card Modal */
+.idcard-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2250;
+  background: rgba(7, 6, 12, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+.idcard-frame {
+  width: 100%;
+  max-width: 390px;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 2px solid rgba(224,179,84,0.68);
+  background: linear-gradient(160deg, #171320 0%, #0d0b14 100%);
+  color: #f8f5ef;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+}
+.idcard-top {
+  background: linear-gradient(135deg, #991b1b, #b45309);
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.idcard-body {
+  padding: 18px;
+  text-align: center;
+}
+.idcard-av {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #e0b354;
+  margin: 0 auto 10px;
+  display: block;
+}
+.idcard-qr-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: #ffffff;
+  border-radius: 16px;
+  margin: 12px auto 8px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+}
+.kiosk-qr-box {
+  border: 1px solid rgba(224,179,84,0.45);
+  border-radius: 16px;
+  padding: 12px;
+  background: rgba(0,0,0,0.35);
+  text-align: center;
+}
+.kiosk-qr-video {
+  width: 100%;
+  max-width: 360px;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #000;
+  border: 2px solid var(--gold);
+}
+
+/* === DOJO v21 WAVE 3: FEES TRACKER, BELT TIMELINE & CERTIFICATE STUDIO === */
+.fee-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.fee-kpi {
+  padding: 13px 14px;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.035);
+}
+body.light-mode .fee-kpi { background: #fffaf2; border-color: rgba(130,92,62,0.2); }
+.fee-kpi-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.fee-kpi-val { font-size: 22px; font-weight: 900; margin-top: 4px; line-height: 1.15; }
+.fee-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.028);
+  margin-bottom: 9px;
+}
+.fee-row.is-paid { border-color: rgba(34,197,94,0.34); background: rgba(34,197,94,0.06); }
+body.light-mode .fee-row { background: #fffcf7; border-color: rgba(130,92,62,0.2); }
+body.light-mode .fee-row.is-paid { background: #f0fdf4; border-color: #86efac; }
+
+/* Belt Journey Timeline */
+.belt-tl {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  padding-left: 18px;
+}
+.belt-tl::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--gold), rgba(220,38,38,0.4));
+}
+.belt-tl-item {
+  position: relative;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.03);
+}
+body.light-mode .belt-tl-item { background: #fffaf2; border-color: rgba(130,92,62,0.2); }
+.belt-tl-dot {
+  position: absolute;
+  left: -17px;
+  top: 14px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+}
+
+/* Certificate Studio Modal */
+.cert-modal-box {
+  width: 100%;
+  max-width: 560px;
+  border-radius: 22px;
+  border: 1.5px solid rgba(224,179,84,0.55);
+  background: #14111d;
+  color: var(--text);
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+}
+body.light-mode .cert-modal-box {
+  background: #fffcf7;
+  color: #2b1d14;
+  border-color: #b45309;
+}
+.cert-preview-card {
+  border: 2px double rgba(224,179,84,0.7);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 0%, rgba(224,179,84,0.14), rgba(0,0,0,0.22));
+  margin: 12px 0;
+}
+body.light-mode .cert-preview-card {
+  background: radial-gradient(circle at 50% 0%, #fef3c7, #fffaf0);
+  border-color: #b45309;
+}
+
 </style>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </head>
 <body>
 <div class="dojo-bg-stage" aria-hidden="true">
@@ -4780,6 +5051,820 @@ function testEligText(stats) {
   return 'Needs +' + stats.shortfallPct + '% · Attend ' + stats.classesNeeded + ' ' + (stats.classesNeeded === 1 ? 'class' : 'classes') + ' without absence to join belt tests';
 }
 
+
+
+// === DOJO v21 WAVE 3: FEES TRACKER, PDF RECEIPTS, BELT PROMOTION & CERTIFICATES ===
+let feeMonth = '';
+let feeFilter = 'all';
+let feePayMethod = 'Cash';
+let certStuId = null;
+let certType = 'belt';
+let certCustomNote = '';
+
+function curFeeMonth() {
+  if (!feeMonth) feeMonth = todayStr().slice(0, 7);
+  return feeMonth;
+}
+function fmtYearMonth(ym) {
+  const parts = String(ym || curFeeMonth()).split('-');
+  const y = parts[0] || '';
+  const m = Math.max(1, Math.min(12, Number(parts[1]) || 1));
+  return (MN[m - 1] || '') + ' ' + y;
+}
+function getFeeCfg(acct) {
+  return {
+    amount: (acct && acct.feeAmount != null && !isNaN(Number(acct.feeAmount))) ? Number(acct.feeAmount) : 500,
+    currency: (acct && acct.feeCurrency) ? String(acct.feeCurrency) : '₹'
+  };
+}
+function getFeeRec(acct, ym, stuId) {
+  if (!acct || !acct.fees || !acct.fees[ym]) return null;
+  return acct.fees[ym][stuId] || null;
+}
+function getPendingFeeCount(acct, ym) {
+  if (!acct || !acct.students || !acct.students.length) return 0;
+  const m = ym || curFeeMonth();
+  return acct.students.filter(s => {
+    const r = getFeeRec(acct, m, s.id);
+    return !(r && r.paid);
+  }).length;
+}
+function updateFeeDefaults() {
+  const acct = S(); if (!acct) return;
+  const amtEl = document.getElementById('fee_def_amt');
+  const curEl = document.getElementById('fee_def_cur');
+  if (amtEl) acct.feeAmount = Math.max(0, Number(amtEl.value) || 0);
+  if (curEl) acct.feeCurrency = curEl.value || '₹';
+  saveDB(true);
+  toast('Default fee settings updated');
+  R();
+}
+function toggleFeePaid(stuId) {
+  const acct = S(); if (!acct) return;
+  const s = (acct.students || []).find(x => x.id === stuId);
+  if (!s) return;
+  const ym = curFeeMonth();
+  if (!acct.fees) acct.fees = {};
+  if (!acct.fees[ym]) acct.fees[ym] = {};
+  const existing = acct.fees[ym][stuId];
+  const cfg = getFeeCfg(acct);
+  if (existing && existing.paid) {
+    delete acct.fees[ym][stuId];
+    toast(s.name + ' marked Pending for ' + fmtYearMonth(ym));
+  } else {
+    const rNo = 'DOJO-' + ym.replace('-', '') + '-' + String(Math.floor(1000 + Math.random() * 9000));
+    acct.fees[ym][stuId] = {
+      paid: true,
+      amount: cfg.amount,
+      currency: cfg.currency,
+      method: feePayMethod || 'Cash',
+      paidAt: todayStr(),
+      receiptNo: rNo
+    };
+    pushNotif(acct, s.id, 'fees', 'Fee Receipt Issued · ' + fmtYearMonth(ym), 'Payment of ' + cfg.currency + cfg.amount + ' received (' + (feePayMethod || 'Cash') + '). Receipt #' + rNo, 'home');
+    toast('Payment recorded · Receipt #' + rNo);
+  }
+  saveDB(true);
+  R();
+}
+
+function openFeeGmailReminder(stuId, ym, isReceipt) {
+  const acct = S(); if (!acct) return;
+  const s = (acct.students || []).find(x => x.id === stuId);
+  if (!s) return;
+  if (!s.em) { toast('No email address saved for ' + s.name); return; }
+  const m = ym || curFeeMonth();
+  const cfg = getFeeCfg(acct);
+  const rec = getFeeRec(acct, m, stuId);
+  const amtStr = (rec ? (rec.currency || cfg.currency) : cfg.currency) + (rec ? rec.amount : cfg.amount);
+  const dojoName = acct.teacher.dojo || 'DOJO';
+  const subj = isReceipt
+    ? ('Fee Receipt (' + fmtYearMonth(m) + ') · ' + dojoName)
+    : ('Monthly Fee Reminder (' + fmtYearMonth(m) + ') · ' + dojoName);
+  const body = isReceipt
+    ? ('Hello ' + s.name + ',\n\nThank you for your ' + fmtYearMonth(m) + ' training fee payment at ' + dojoName + '.\n\nAmount Paid: ' + amtStr + '\nMethod: ' + (rec?.method || 'Cash') + '\nReceipt No: ' + (rec?.receiptNo || '-') + '\nDate: ' + fmtDate(rec?.paidAt || todayStr()) + '\n\nBest regards,\nSensei ' + (acct.teacher.name || ''))
+    : ('Hello ' + s.name + ',\n\nThis is a friendly reminder that your ' + fmtYearMonth(m) + ' martial arts training fee (' + amtStr + ') at ' + dojoName + ' is currently pending.\n\nPlease settle it at your convenience during the next class.\n\nBest regards,\nSensei ' + (acct.teacher.name || ''));
+  window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(s.em) + '&su=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body), '_blank', 'noopener');
+}
+
+function printFeeReceipt(stuId, ym) {
+  const acct = S(); if (!acct) return;
+  const s = (acct.students || []).find(x => x.id === stuId);
+  const m = ym || curFeeMonth();
+  const rec = getFeeRec(acct, m, stuId);
+  if (!s || !rec || !rec.paid) { toast('Mark fee as Paid first to generate receipt'); return; }
+  const cfg = getFeeCfg(acct);
+  const cur = rec.currency || cfg.currency;
+  const html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Receipt ' + esc(rec.receiptNo) + '</title>' +
+    '<style>body{margin:0;padding:30px;font-family:system-ui,-apple-system,sans-serif;background:#f8f5ef;color:#1f1712;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.box{max-width:620px;margin:0 auto;background:#fff;border:2px solid #b45309;border-radius:16px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,0.08)}' +
+    '.hdr{background:linear-gradient(135deg,#991b1b,#b45309);color:#fff;padding:22px 26px;display:flex;justify-content:space-between;align-items:center}' +
+    '.bd{padding:24px 26px}.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #efe7da;font-size:14px}' +
+    '.stamp{display:inline-block;padding:6px 16px;border:2px solid #15803d;color:#15803d;font-weight:900;border-radius:8px;letter-spacing:0.12em;transform:rotate(-4deg);margin-top:16px}' +
+    '.ft{padding:16px 26px;background:#faf6ee;border-top:1px solid #efe7da;display:flex;justify-content:space-between;font-size:12px;color:#6b4f3a}</style></head><body>' +
+    '<div class="box"><div class="hdr"><div><div style="font-size:22px;font-weight:900">' + esc(acct.teacher.dojo || 'DOJO') + '</div><div style="font-size:12px;opacity:0.9">' + esc(acct.teacher.art) + ' · OFFICIAL FEE RECEIPT</div></div>' +
+    '<div style="text-align:right"><div style="font-size:11px;opacity:0.85">RECEIPT NO</div><div style="font-weight:900;font-size:15px">' + esc(rec.receiptNo || '-') + '</div></div></div>' +
+    '<div class="bd">' +
+    '<div class="row"><span>Student Name</span><strong>' + esc(s.name) + '</strong></div>' +
+    '<div class="row"><span>Belt &amp; Batch</span><strong>' + esc(s.belt || 'White') + ' Belt · ' + esc(s.batch || 'Evening Batch') + '</strong></div>' +
+    '<div class="row"><span>Fee Period</span><strong>' + esc(fmtYearMonth(m)) + '</strong></div>' +
+    '<div class="row"><span>Payment Date</span><strong>' + esc(fmtDate(rec.paidAt || todayStr())) + '</strong></div>' +
+    '<div class="row"><span>Payment Method</span><strong>' + esc(rec.method || 'Cash') + '</strong></div>' +
+    '<div class="row" style="font-size:18px;border-bottom:none;padding-top:14px"><span>Total Amount Paid</span><strong style="color:#15803d">' + esc(cur + rec.amount) + '</strong></div>' +
+    '<div style="text-align:right"><span class="stamp">✓ PAID</span></div>' +
+    '</div><div class="ft"><span>Authorized by: Sensei ' + esc(acct.teacher.name || '') + '</span><span>Thank you for training with discipline!</span></div></div></body></html>';
+  try {
+    let ifr = document.getElementById('dojo_print_iframe');
+    if (!ifr) {
+      ifr = document.createElement('iframe');
+      ifr.id = 'dojo_print_iframe';
+      ifr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+      document.body.appendChild(ifr);
+    }
+    const doc = ifr.contentWindow.document;
+    doc.open(); doc.write(html); doc.close();
+    setTimeout(() => { try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch (_) {} }, 350);
+  } catch (_) {
+    toast('Print preview unavailable');
+  }
+}
+
+function renderFeesTab(acct) {
+  const ym = curFeeMonth();
+  const cfg = getFeeCfg(acct);
+  const stus = (acct.students || []).filter(studentMatchesBatch);
+  let collected = 0, pendingAmt = 0, paidCnt = 0, pendCnt = 0;
+  stus.forEach(s => {
+    const r = getFeeRec(acct, ym, s.id);
+    if (r && r.paid) { paidCnt++; collected += Number(r.amount || cfg.amount); }
+    else { pendCnt++; pendingAmt += Number(cfg.amount); }
+  });
+  const filtered = stus.filter(s => {
+    const r = getFeeRec(acct, ym, s.id);
+    const isPaid = Boolean(r && r.paid);
+    if (feeFilter === 'paid') return isPaid;
+    if (feeFilter === 'pending') return !isPaid;
+    return true;
+  });
+
+  return '<div class="card">' +
+    '<div class="card-header">' +
+      '<div>' +
+        '<div class="section-title">Monthly Fees &amp; Receipts · ' + esc(fmtYearMonth(ym)) + '</div>' +
+        '<div class="section-sub">Track tuition payments, issue instant printable PDF receipts, and send 1-click Gmail reminders.</div>' +
+      '</div>' +
+      '<div class="inline-row" style="gap:8px">' +
+        '<input type="month" class="input" style="width:auto;padding:7px 11px;font-size:13px" value="' + esc(ym) + '" onchange="if(this.value){feeMonth=this.value;R()}">' +
+      '</div>' +
+    '</div>' +
+    '<div class="fee-kpi-grid">' +
+      '<div class="fee-kpi"><div class="fee-kpi-lbl">Collected</div><div class="fee-kpi-val" style="color:var(--green)">' + esc(cfg.currency + collected) + '</div></div>' +
+      '<div class="fee-kpi"><div class="fee-kpi-lbl">Pending Dues</div><div class="fee-kpi-val" style="color:var(--crimson-bright)">' + esc(cfg.currency + pendingAmt) + '</div></div>' +
+      '<div class="fee-kpi"><div class="fee-kpi-lbl">Paid Students</div><div class="fee-kpi-val" style="color:var(--gold)">' + paidCnt + ' / ' + stus.length + '</div></div>' +
+      '<div class="fee-kpi"><div class="fee-kpi-lbl">Unpaid</div><div class="fee-kpi-val" style="color:var(--amber)">' + pendCnt + '</div></div>' +
+    '</div>' +
+    '<div class="form-row mb-12">' +
+      '<div class="field"><label>Default Monthly Fee</label><div class="inline-row" style="gap:6px">' +
+        '<select id="fee_def_cur" class="input" style="width:82px">' +
+          ['₹', '$', '€', '£', 'AED', 'SAR'].map(c => '<option value="' + c + '"' + (cfg.currency === c ? ' selected' : '') + '>' + c + '</option>').join('') +
+        '</select>' +
+        '<input id="fee_def_amt" type="number" min="0" class="input" style="flex:1" value="' + cfg.amount + '">' +
+        '<button type="button" class="btn secondary sm" onclick="updateFeeDefaults()">Save</button>' +
+      '</div></div>' +
+      '<div class="field"><label>Payment Method (for new entries)</label>' +
+        '<select class="input" onchange="feePayMethod=this.value">' +
+          ['Cash', 'UPI / QR', 'Bank Transfer', 'Card'].map(m => '<option value="' + m + '"' + (feePayMethod === m ? ' selected' : '') + '>' + m + '</option>').join('') +
+        '</select>' +
+      '</div>' +
+    '</div>' +
+    renderBatchFilterBar(acct) +
+    '<div class="inline-row mb-12" style="gap:7px">' +
+      [['all', 'All (' + stus.length + ')'], ['paid', 'Paid (' + paidCnt + ')'], ['pending', 'Pending (' + pendCnt + ')']].map(f =>
+        '<button type="button" class="pill-btn' + (feeFilter === f[0] ? ' active' : '') + '" onclick="feeFilter=\'' + f[0] + '\';R()">' + f[1] + '</button>'
+      ).join('') +
+    '</div>' +
+    (filtered.length ? filtered.map(s => {
+      const rec = getFeeRec(acct, ym, s.id);
+      const isPaid = Boolean(rec && rec.paid);
+      const bc = beltColor(s.belt);
+      return '<div class="fee-row' + (isPaid ? ' is-paid' : '') + '">' +
+        '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
+          '<img class="stu-av-sm" src="' + getUserAvatar(acct, 's', s.id) + '" alt="' + esc(s.name) + '">' +
+          '<div>' +
+            '<div style="font-weight:800;font-size:14px">' + esc(s.name) + ' <span class="belt-pill" style="font-size:11px;margin-left:4px"><span class="belt-swatch" style="background:' + bc + '"></span>' + esc(s.belt || 'White') + '</span></div>' +
+            '<div class="small muted">' + (isPaid
+              ? ('✓ Paid ' + esc((rec.currency || cfg.currency) + rec.amount) + ' via ' + esc(rec.method || 'Cash') + ' · ' + fmtDate(rec.paidAt) + ' · #' + esc(rec.receiptNo || ''))
+              : ('Pending ' + esc(cfg.currency + cfg.amount) + ' · ' + esc(s.batch || 'Evening Batch'))) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="inline-row" style="gap:6px">' +
+          (isPaid ? '<button type="button" class="btn gold xs" onclick="printFeeReceipt(\'' + s.id + '\',\'' + ym + '\')">📄 PDF Receipt</button>' : '') +
+          (s.em ? '<button type="button" class="btn gmail xs" onclick="openFeeGmailReminder(\'' + s.id + '\',\'' + ym + '\',' + (isPaid ? 'true' : 'false') + ')">' + (isPaid ? 'Email Receipt' : 'Gmail Reminder') + '</button>' : '') +
+          '<button type="button" class="btn ' + (isPaid ? 'ghost' : 'success') + ' xs" onclick="toggleFeePaid(\'' + s.id + '\')">' + (isPaid ? 'Undo Paid' : '✓ Mark Paid') + '</button>' +
+        '</div>' +
+      '</div>';
+    }).join('') : '<div class="empty">No students match this filter.</div>') +
+  '</div>';
+}
+
+function renderStudentFeesCard(acct, stu) {
+  const ym = curFeeMonth();
+  const cfg = getFeeCfg(acct);
+  const rec = getFeeRec(acct, ym, stu.id);
+  const isPaid = Boolean(rec && rec.paid);
+  return '<div class="card">' +
+    '<div class="flex-between" style="flex-wrap:wrap;gap:10px">' +
+      '<div>' +
+        '<div class="section-title" style="font-size:16.5px">Tuition Fee Status · ' + esc(fmtYearMonth(ym)) + '</div>' +
+        '<div class="small muted">' + (isPaid
+          ? ('Paid ' + esc((rec.currency || cfg.currency) + rec.amount) + ' on ' + fmtDate(rec.paidAt) + ' · Receipt #' + esc(rec.receiptNo || ''))
+          : ('Current month fee (' + esc(cfg.currency + cfg.amount) + ') is pending — pay Sensei at your next class.')) + '</div>' +
+      '</div>' +
+      '<div class="inline-row" style="gap:8px">' +
+        '<span class="' + (isPaid ? 'pass-pill' : 'pend-pill') + '">' + (isPaid ? '✓ Paid' : 'Pending') + '</span>' +
+        (isPaid ? '<button type="button" class="btn gold sm" onclick="printFeeReceipt(\'' + stu.id + '\',\'' + ym + '\')">📄 Download Receipt</button>' : '') +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+// === OFFICIAL BELT PROMOTION, TIMELINE & PRINTABLE CERTIFICATE PDF ===
+function getBeltHistory(stu) {
+  if (Array.isArray(stu.beltHistory) && stu.beltHistory.length) return stu.beltHistory;
+  return [{ belt: stu.belt || 'White', date: todayStr(), certId: 'DOJO-INIT', note: 'Current Registered Rank' }];
+}
+function openCertModal(stuId) {
+  certStuId = stuId;
+  certType = 'belt';
+  certCustomNote = '';
+  R();
+}
+function closeCertModal() {
+  certStuId = null;
+  R();
+}
+function promoteStudentBelt(stuId) {
+  const acct = S(); if (!acct) return;
+  const s = (acct.students || []).find(x => x.id === stuId);
+  if (!s) return;
+  const sel = document.getElementById('cert_promote_belt');
+  const newBelt = sel ? sel.value : s.belt;
+  if (!newBelt) return;
+  const cid = 'CERT-' + new Date().getFullYear() + '-' + String(Math.floor(10000 + Math.random() * 90000));
+  if (!Array.isArray(s.beltHistory)) s.beltHistory = getBeltHistory(s);
+  s.belt = newBelt;
+  s.beltHistory.unshift({ belt: newBelt, date: todayStr(), certId: cid, note: 'Official Belt Promotion by Sensei ' + (acct.teacher.name || '') });
+  pushNotif(acct, s.id, 'belt', 'Congratulations! Promoted to ' + newBelt + ' Belt', 'Sensei promoted you to ' + newBelt + ' Belt. Download your official certificate in the Student Portal!', 'home');
+  saveDB(true);
+  toast(s.name + ' promoted to ' + newBelt + ' Belt!');
+  R();
+}
+
+function printBeltCertificate(stuId) {
+  const acct = S(); if (!acct) return;
+  const s = (acct.students || []).find(x => x.id === stuId);
+  if (!s) return;
+  const hist = getBeltHistory(s);
+  const latest = hist[0] || {};
+  const certId = latest.certId || ('CERT-' + new Date().getFullYear() + '-' + String(Math.floor(10000 + Math.random() * 90000)));
+  const bc = beltColor(s.belt);
+  const typeTitles = {
+    belt: 'CERTIFICATE OF BELT RANK PROMOTION',
+    attendance: 'CERTIFICATE OF ATTENDANCE EXCELLENCE',
+    discipline: 'CERTIFICATE OF DOJO DISCIPLINE & SPIRIT',
+    tournament: 'CERTIFICATE OF TOURNAMENT ACHIEVEMENT'
+  };
+  const heading = typeTitles[certType] || typeTitles.belt;
+  const awardLine = certType === 'belt'
+    ? ('has demonstrated technical mastery, perseverance, and dojo etiquette to earn the rank of <strong>' + esc(s.belt || 'White') + ' Belt</strong> in <strong>' + esc(acct.teacher.art) + '</strong>.')
+    : (certCustomNote ? esc(certCustomNote) : ('is hereby recognized for outstanding dedication, consistency, and martial spirit in <strong>' + esc(acct.teacher.art) + '</strong>.'));
+
+  const html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + esc(s.name) + ' - Official Certificate</title>' +
+    '<style>@page{size:A4 landscape;margin:10mm}body{margin:0;padding:18px;font-family:Georgia,"Times New Roman",serif;background:#faf5ea;color:#1c140d;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.cert{max-width:1020px;margin:0 auto;background:linear-gradient(180deg,#fffdf8,#f8efe0);border:8px double #b45309;padding:34px 44px;text-align:center;position:relative;box-shadow:0 14px 40px rgba(0,0,0,0.12)}' +
+    '.inner{border:1.5px solid rgba(180,83,9,0.45);padding:26px 34px}' +
+    '.dojo{font-size:15px;letter-spacing:0.22em;text-transform:uppercase;color:#991b1b;font-weight:700;font-family:system-ui,sans-serif}' +
+    '.ttl{font-size:28px;font-weight:900;letter-spacing:0.08em;color:#78350f;margin:10px 0 18px}' +
+    '.name{font-size:44px;font-weight:900;color:#1a120b;margin:10px 0;border-bottom:2px solid #d97706;display:inline-block;padding:0 28px 6px}' +
+    '.belt-bar{display:inline-flex;align-items:center;gap:10px;padding:7px 20px;border-radius:99px;background:#1a1412;color:#f8f4ec;font-family:system-ui,sans-serif;font-size:13px;font-weight:800;margin:14px 0}' +
+    '.sw{width:14px;height:14px;border-radius:50%;background:' + bc + ';border:2px solid #fff}' +
+    '.desc{font-size:17px;line-height:1.65;max-width:740px;margin:10px auto 26px;color:#3d2b1f}' +
+    '.sigs{display:flex;justify-content:space-between;align-items:flex-end;margin-top:30px;padding:0 24px;font-family:system-ui,sans-serif}' +
+    '.sig-line{width:220px;border-top:1.5px solid #78350f;padding-top:6px;font-size:13px;font-weight:700;color:#4a3525}' +
+    '</style></head><body><div class="cert"><div class="inner">' +
+    '<div class="dojo">' + esc(acct.teacher.dojo || 'DOJO') + ' · ' + esc(acct.teacher.art) + '</div>' +
+    '<div class="ttl">' + heading + '</div>' +
+    '<div style="font-size:15px;font-style:italic;color:#6b4f3a">This certificate is proudly presented to</div>' +
+    '<div class="name">' + esc(s.name) + '</div><br>' +
+    '<div class="belt-bar"><span class="sw"></span>' + esc(s.belt || 'White') + ' Belt · ' + esc(s.batch || 'Evening Batch') + '</div>' +
+    '<div class="desc">' + awardLine + '</div>' +
+    '<div class="sigs">' +
+      '<div class="sig-line">Date: ' + esc(fmtDate(todayStr())) + '<div style="font-size:11px;font-weight:500;color:#7c6350">Certificate ID: ' + esc(certId) + '</div></div>' +
+      '<div style="font-size:28px;color:#b45309">🥋</div>' +
+      '<div class="sig-line">Sensei ' + esc(acct.teacher.name || '') + '<div style="font-size:11px;font-weight:500;color:#7c6350">Chief Instructor · ' + esc(acct.teacher.dojo || 'DOJO') + '</div></div>' +
+    '</div></div></div></body></html>';
+  try {
+    let ifr = document.getElementById('dojo_print_iframe');
+    if (!ifr) {
+      ifr = document.createElement('iframe');
+      ifr.id = 'dojo_print_iframe';
+      ifr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+      document.body.appendChild(ifr);
+    }
+    const doc = ifr.contentWindow.document;
+    doc.open(); doc.write(html); doc.close();
+    setTimeout(() => { try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch (_) {} }, 350);
+  } catch (_) {
+    toast('Print preview unavailable');
+  }
+}
+
+function renderCertModal(acct) {
+  if (!certStuId) return '';
+  const s = (acct.students || []).find(x => x.id === certStuId);
+  if (!s) return '';
+  const isSensei = me && me.role === 't';
+  const hist = getBeltHistory(s);
+  const bc = beltColor(s.belt);
+  return '<div class="idcard-overlay" onclick="closeCertModal()">' +
+    '<div class="cert-modal-box" onclick="event.stopPropagation()">' +
+      '<div class="flex-between mb-12">' +
+        '<div>' +
+          '<div style="font-size:18px;font-weight:900">Official Certificate &amp; Belt Promotion</div>' +
+          '<div class="small muted">' + esc(s.name) + ' · Current Rank: ' + esc(s.belt || 'White') + ' Belt</div>' +
+        '</div>' +
+        '<button type="button" class="btn ghost xs" onclick="closeCertModal()">✕</button>' +
+      '</div>' +
+      (isSensei ? (
+        '<div class="form-row">' +
+          '<div class="field"><label>Certificate Type</label><select class="input" onchange="certType=this.value;R()">' +
+            [['belt', 'Belt Rank Promotion'], ['attendance', 'Attendance Excellence'], ['discipline', 'Best Discipline & Spirit'], ['tournament', 'Tournament Achievement']].map(o =>
+              '<option value="' + o[0] + '"' + (certType === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'
+            ).join('') +
+          '</select></div>' +
+          '<div class="field"><label>Promote to New Belt (Optional)</label><div class="inline-row" style="gap:6px">' +
+            '<select id="cert_promote_belt" class="input" style="flex:1">' + BELTS.map(b => '<option value="' + b[0] + '"' + (s.belt === b[0] ? ' selected' : '') + '>' + b[0] + ' Belt</option>').join('') + '</select>' +
+            '<button type="button" class="btn success sm" onclick="promoteStudentBelt(\'' + s.id + '\')">Promote</button>' +
+          '</div></div>' +
+        '</div>' +
+        (certType !== 'belt' ? '<div class="field"><label>Custom Citation Note (Optional)</label><input class="input" placeholder="e.g. Gold Medalist in District Kata Championship" value="' + esc(certCustomNote) + '" oninput="certCustomNote=this.value"></div>' : '')
+      ) : '') +
+      '<div class="cert-preview-card">' +
+        '<div style="font-size:11px;font-weight:800;letter-spacing:0.14em;color:var(--gold);text-transform:uppercase">' + esc(acct.teacher.dojo || 'DOJO') + ' · ' + esc(acct.teacher.art) + '</div>' +
+        '<div style="font-size:21px;font-weight:900;margin:6px 0">' + esc(s.name) + '</div>' +
+        '<span class="belt-pill"><span class="belt-swatch" style="background:' + bc + '"></span>' + esc(s.belt || 'White') + ' Belt</span>' +
+        '<div class="small muted" style="margin-top:8px">Signed by Sensei ' + esc(acct.teacher.name || '') + ' · A4 Landscape Printable PDF</div>' +
+      '</div>' +
+      '<div class="inline-row" style="justify-content:center;gap:8px;margin-bottom:14px">' +
+        '<button type="button" class="btn gold" onclick="printBeltCertificate(\'' + s.id + '\')">🖨 Print / Save Official Certificate PDF</button>' +
+        '<button type="button" class="btn secondary" onclick="closeCertModal()">Close</button>' +
+      '</div>' +
+      '<div style="font-weight:800;font-size:13px;margin-bottom:8px">Belt Journey Timeline (' + hist.length + ')</div>' +
+      '<div class="belt-tl">' +
+        hist.slice(0, 6).map(h =>
+          '<div class="belt-tl-item">' +
+            '<span class="belt-tl-dot" style="background:' + beltColor(h.belt) + '"></span>' +
+            '<div class="flex-between"><strong>' + esc(h.belt) + ' Belt</strong><span class="small muted">' + esc(fmtDate(h.date)) + '</span></div>' +
+            '<div class="small muted">' + esc(h.note || '') + ' · ID: ' + esc(h.certId || '-') + '</div>' +
+          '</div>'
+        ).join('') +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderStudentBeltTimelineCard(acct, stu) {
+  const hist = getBeltHistory(stu);
+  return '<div class="card">' +
+    '<div class="card-header">' +
+      '<div>' +
+        '<div class="section-title" style="font-size:16.5px">Belt Journey &amp; Certificates</div>' +
+        '<div class="section-sub">Your official rank progression history at ' + esc(acct.teacher.dojo || 'DOJO') + '.</div>' +
+      '</div>' +
+      '<button type="button" class="btn gold sm" onclick="openCertModal(\'' + stu.id + '\')">🏅 Official Certificate PDF</button>' +
+    '</div>' +
+    '<div class="belt-tl">' +
+      hist.slice(0, 6).map(h =>
+        '<div class="belt-tl-item">' +
+          '<span class="belt-tl-dot" style="background:' + beltColor(h.belt) + '"></span>' +
+          '<div class="flex-between"><strong>' + esc(h.belt) + ' Belt</strong><span class="small muted">' + esc(fmtDate(h.date)) + '</span></div>' +
+          '<div class="small muted">' + esc(h.note || '') + ' · ID: ' + esc(h.certId || '-') + '</div>' +
+        '</div>'
+      ).join('') +
+    '</div>' +
+  '</div>';
+}
+
+// === DOJO v20 WAVE 2: BATCH MANAGEMENT, COMBAT ROUND TIMER & QR STUDENT ID CARDS ===
+const DEFAULT_BATCHES = ['Morning Batch', 'Evening Batch', 'Junior Batch', 'Senior Batch'];
+let activeBatch = 'All';
+let idCardStuId = null;
+
+// QR Scanner state inside Kiosk
+let qrScanActive = false;
+let qrScanStream = null;
+let qrScanRaf = null;
+let qrScanMsg = '';
+
+function getDojoBatches(acct) {
+  if (!acct) return DEFAULT_BATCHES.slice();
+  if (!Array.isArray(acct.batches) || !acct.batches.length) acct.batches = DEFAULT_BATCHES.slice();
+  return acct.batches;
+}
+function setActiveBatch(b) {
+  activeBatch = b || 'All';
+  R();
+}
+function addCustomBatch() {
+  const acct = S(); if (!acct) return;
+  const inp = document.getElementById('new_batch_inp');
+  const val = (inp ? inp.value : '').trim();
+  if (!val) { toast('Enter a batch name first'); return; }
+  const list = getDojoBatches(acct);
+  if (list.some(x => x.toLowerCase() === val.toLowerCase())) { toast('Batch already exists'); return; }
+  list.push(val);
+  acct.batches = list;
+  saveDB(true);
+  toast('Batch "' + val + '" added');
+  R();
+}
+function studentMatchesBatch(s) {
+  if (!activeBatch || activeBatch === 'All') return true;
+  return (s.batch || 'Evening Batch') === activeBatch;
+}
+function renderBatchFilterBar(acct) {
+  const batches = getDojoBatches(acct);
+  const all = ['All'].concat(batches);
+  return '<div class="batch-bar">' +
+    all.map(b => {
+      const cnt = b === 'All' ? (acct.students || []).length : (acct.students || []).filter(s => (s.batch || 'Evening Batch') === b).length;
+      return '<button type="button" class="batch-chip' + (activeBatch === b ? ' active' : '') + '" onclick="setActiveBatch(\'' + esc(b).replace(/'/g, "\\'") + '\')">' + esc(b) + ' (' + cnt + ')</button>';
+    }).join('') +
+  '</div>';
+}
+
+// === MAT-SIDE COMBAT ROUND TIMER ===
+let rtOpen = false;
+let rtWorkSec = 120;
+let rtRestSec = 30;
+let rtPrepSec = 5;
+let rtTotalRounds = 5;
+let rtRound = 1;
+let rtPhase = 'prep';
+let rtRemain = 5;
+let rtRunning = false;
+let rtSoundOn = true;
+let rtInterval = null;
+
+function playTimerGong(type) {
+  if (!rtSoundOn) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const now = ctx.currentTime;
+    const playTone = (freq, start, dur, wave, vol) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = wave || 'triangle';
+      osc.frequency.setValueAtTime(freq, now + start);
+      g.gain.setValueAtTime(0.001, now + start);
+      g.gain.exponentialRampToValueAtTime(vol || 0.22, now + start + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now + start); osc.stop(now + start + dur + 0.02);
+    };
+    if (type === 'start') {
+      playTone(220, 0, 0.55, 'sawtooth', 0.16);
+      playTone(440, 0, 0.65, 'triangle', 0.22);
+      playTone(880, 0.02, 0.45, 'sine', 0.12);
+    } else if (type === 'warn') {
+      playTone(760, 0, 0.11, 'square', 0.14);
+      playTone(760, 0.16, 0.11, 'square', 0.14);
+    } else if (type === 'rest') {
+      playTone(392, 0, 0.35, 'sine', 0.2);
+      playTone(293.66, 0.18, 0.45, 'sine', 0.18);
+    } else if (type === 'done') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => playTone(f, idx * 0.1, 0.5, 'triangle', 0.2));
+    } else {
+      playTone(620, 0, 0.08, 'sine', 0.1);
+    }
+  } catch (_) {}
+}
+
+function fmtMMSS(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+function rtStopLoop() {
+  if (rtInterval) { clearInterval(rtInterval); rtInterval = null; }
+  rtRunning = false;
+}
+function openRoundTimer() {
+  rtOpen = true;
+  if (!rtRunning && rtPhase === 'done') rtReset();
+  R();
+}
+function closeRoundTimer() {
+  rtStopLoop();
+  rtOpen = false;
+  R();
+}
+function rtApplyPreset(work, rest, rounds) {
+  rtStopLoop();
+  rtWorkSec = work;
+  rtRestSec = rest;
+  rtTotalRounds = rounds;
+  rtRound = 1;
+  rtPhase = rtPrepSec > 0 ? 'prep' : 'work';
+  rtRemain = rtPrepSec > 0 ? rtPrepSec : rtWorkSec;
+  R();
+}
+function rtReset() {
+  rtStopLoop();
+  rtRound = 1;
+  rtPhase = rtPrepSec > 0 ? 'prep' : 'work';
+  rtRemain = rtPrepSec > 0 ? rtPrepSec : rtWorkSec;
+  R();
+}
+function rtAdvancePhase() {
+  if (rtPhase === 'prep') {
+    rtPhase = 'work';
+    rtRemain = rtWorkSec;
+    playTimerGong('start');
+  } else if (rtPhase === 'work') {
+    if (rtRound >= rtTotalRounds) {
+      rtPhase = 'done';
+      rtRemain = 0;
+      rtStopLoop();
+      playTimerGong('done');
+    } else if (rtRestSec > 0) {
+      rtPhase = 'rest';
+      rtRemain = rtRestSec;
+      playTimerGong('rest');
+    } else {
+      rtRound++;
+      rtPhase = 'work';
+      rtRemain = rtWorkSec;
+      playTimerGong('start');
+    }
+  } else if (rtPhase === 'rest') {
+    rtRound++;
+    rtPhase = 'work';
+    rtRemain = rtWorkSec;
+    playTimerGong('start');
+  }
+}
+function rtSkipPhase() {
+  if (rtPhase === 'done') { rtReset(); return; }
+  rtAdvancePhase();
+  R();
+}
+function rtStartPause() {
+  if (rtPhase === 'done') rtReset();
+  if (rtRunning) {
+    rtStopLoop();
+    R();
+    return;
+  }
+  rtRunning = true;
+  if (rtPhase === 'work' && rtRemain === rtWorkSec) playTimerGong('start');
+  rtStopLoop();
+  rtRunning = true;
+  rtInterval = setInterval(() => {
+    rtRemain--;
+    if (rtPhase === 'work' && rtRemain === 10) playTimerGong('warn');
+    if (rtPhase === 'prep' && rtRemain > 0 && rtRemain <= 3) playTimerGong('tick');
+    if (rtRemain <= 0) rtAdvancePhase();
+    const clk = document.getElementById('rt_clock_val');
+    if (clk) {
+      clk.textContent = fmtMMSS(rtRemain);
+      const pill = document.getElementById('rt_phase_lbl');
+      const rnd = document.getElementById('rt_round_lbl');
+      const ov = document.getElementById('rt_overlay_el');
+      if (pill) pill.textContent = rtPhase === 'prep' ? 'GET READY' : rtPhase === 'work' ? 'HAJIME · FIGHT' : rtPhase === 'rest' ? 'YAME · REST' : 'SESSION COMPLETE';
+      if (rnd) rnd.textContent = 'Round ' + rtRound + ' of ' + rtTotalRounds;
+      if (ov) ov.className = 'rt-overlay phase-' + rtPhase;
+      if (!rtRunning) R();
+    } else {
+      rtStopLoop();
+    }
+  }, 1000);
+  R();
+}
+
+function renderRoundTimerModal(acct) {
+  if (!rtOpen) return '';
+  const phaseLabel = rtPhase === 'prep' ? 'GET READY' : rtPhase === 'work' ? 'HAJIME · FIGHT' : rtPhase === 'rest' ? 'YAME · REST' : 'SESSION COMPLETE';
+  return '<div id="rt_overlay_el" class="rt-overlay phase-' + rtPhase + '">' +
+    '<div class="rt-shell">' +
+      '<div class="flex-between" style="flex-wrap:wrap;gap:10px">' +
+        '<div style="display:flex;align-items:center;gap:10px;text-align:left">' +
+          emb(acct.teacher.glyph, acct.teacher.art, 42, acct.teacher.customLogo) +
+          '<div>' +
+            '<div style="font-size:18px;font-weight:900">Mat-Side Combat Round Timer</div>' +
+            '<div class="small muted">' + esc(acct.teacher.dojo || 'DOJO') + ' · ' + esc(acct.teacher.art) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="inline-row" style="gap:6px">' +
+          '<button type="button" class="btn secondary sm" onclick="rtSoundOn=!rtSoundOn;R()">' + (rtSoundOn ? '🔔 Gong ON' : '🔇 Muted') + '</button>' +
+          '<button type="button" class="btn ghost sm" onclick="closeRoundTimer()">✕ Close</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="margin-top:8px"><span id="rt_phase_lbl" class="rt-phase-pill">' + phaseLabel + '</span></div>' +
+      '<div id="rt_clock_val" class="rt-clock">' + fmtMMSS(rtRemain) + '</div>' +
+      '<div id="rt_round_lbl" style="font-size:18px;font-weight:800;color:var(--gold)">Round ' + rtRound + ' of ' + rtTotalRounds + '</div>' +
+      '<div class="inline-row" style="justify-content:center;gap:10px;margin:6px 0">' +
+        '<button type="button" class="btn ' + (rtRunning ? 'secondary' : 'primary') + '" style="min-width:140px;font-size:16px;padding:13px 22px" onclick="rtStartPause()">' + (rtRunning ? '⏸ Pause' : (rtPhase === 'done' ? '↻ Restart' : '▶ Start')) + '</button>' +
+        '<button type="button" class="btn secondary" onclick="rtSkipPhase()">⏭ Next Phase</button>' +
+        '<button type="button" class="btn ghost" onclick="rtReset()">↺ Reset</button>' +
+      '</div>' +
+      '<div class="rt-preset-row">' +
+        '<button type="button" class="batch-chip" onclick="rtApplyPreset(120,30,5)">Kumite 2:00 / 0:30 × 5</button>' +
+        '<button type="button" class="batch-chip" onclick="rtApplyPreset(180,45,4)">Kata Drill 3:00 / 0:45 × 4</button>' +
+        '<button type="button" class="batch-chip" onclick="rtApplyPreset(45,15,10)">HIIT 0:45 / 0:15 × 10</button>' +
+        '<button type="button" class="batch-chip" onclick="rtApplyPreset(180,60,3)">Bout 3:00 / 1:00 × 3</button>' +
+      '</div>' +
+      '<div class="rt-cfg-grid">' +
+        '<div class="field" style="margin:0"><label>Round (sec)</label><input type="number" min="10" max="900" class="input" value="' + rtWorkSec + '" onchange="rtWorkSec=Math.max(10,Number(this.value)||120);rtReset()"></div>' +
+        '<div class="field" style="margin:0"><label>Rest (sec)</label><input type="number" min="0" max="300" class="input" value="' + rtRestSec + '" onchange="rtRestSec=Math.max(0,Number(this.value)||0);rtReset()"></div>' +
+        '<div class="field" style="margin:0"><label>Rounds</label><input type="number" min="1" max="30" class="input" value="' + rtTotalRounds + '" onchange="rtTotalRounds=Math.max(1,Number(this.value)||5);rtReset()"></div>' +
+        '<div class="field" style="margin:0"><label>Prep (sec)</label><input type="number" min="0" max="30" class="input" value="' + rtPrepSec + '" onchange="rtPrepSec=Math.max(0,Number(this.value)||0);rtReset()"></div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+// === DIGITAL QR STUDENT ID CARD & CAMERA QR SCANNER ===
+function makeQrSvg(text, size) {
+  const sz = size || 148;
+  try {
+    if (typeof window.qrcode === 'function') {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      const cnt = qr.getModuleCount();
+      const cell = sz / cnt;
+      let rects = '';
+      for (let r = 0; r < cnt; r++) {
+        for (let c = 0; c < cnt; c++) {
+          if (qr.isDark(r, c)) {
+            rects += '<rect x="' + (c * cell).toFixed(2) + '" y="' + (r * cell).toFixed(2) + '" width="' + (cell + 0.15).toFixed(2) + '" height="' + (cell + 0.15).toFixed(2) + '" fill="#111"/>';
+          }
+        }
+      }
+      return '<svg xmlns="http://www.w3.org/2000/svg" width="' + sz + '" height="' + sz + '" viewBox="0 0 ' + sz + ' ' + sz + '"><rect width="' + sz + '" height="' + sz + '" fill="#fff"/>' + rects + '</svg>';
+    }
+  } catch (_) {}
+  return '<div style="width:' + sz + 'px;height:' + sz + 'px;display:flex;align-items:center;justify-content:center;color:#111;font-size:11px;font-weight:800;text-align:center;padding:8px">' + esc(text) + '</div>';
+}
+
+function openStudentIdCard(stuId) {
+  idCardStuId = stuId;
+  R();
+}
+function closeStudentIdCard() {
+  idCardStuId = null;
+  R();
+}
+function printStudentIdCard(stuId) {
+  const acct = S(); if (!acct) return;
+  const s = (acct.students || []).find(x => x.id === stuId);
+  if (!s) return;
+  const payload = 'DOJO:' + s.id + ':' + (s.pass || '');
+  const qrSvg = makeQrSvg(payload, 150);
+  const bc = beltColor(s.belt);
+  const html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + esc(s.name) + ' - Dojo ID Card</title>' +
+    '<style>body{margin:0;padding:24px;font-family:system-ui,sans-serif;background:#f5f2eb;display:flex;justify-content:center;align-items:center;min-height:90vh}' +
+    '.card{width:340px;border-radius:20px;overflow:hidden;border:2px solid #b45309;background:#14111c;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,0.22);-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.top{background:linear-gradient(135deg,#991b1b,#b45309);padding:14px 16px;display:flex;align-items:center;gap:10px}' +
+    '.body{padding:18px;text-align:center}.av{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #e0b354}' +
+    '.qr{display:inline-block;padding:10px;background:#fff;border-radius:14px;margin:12px 0 6px}' +
+    '.belt{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,0.1);font-size:12px;font-weight:700;margin-top:6px}' +
+    '.sw{width:10px;height:10px;border-radius:50%;display:inline-block;background:' + bc + '}</style></head><body>' +
+    '<div class="card"><div class="top"><div style="font-weight:900;font-size:17px">' + esc(acct.teacher.dojo || 'DOJO') + '<div style="font-size:11px;font-weight:600;opacity:0.9">' + esc(acct.teacher.art) + ' · OFFICIAL STUDENT ID</div></div></div>' +
+    '<div class="body"><img class="av" src="' + getUserAvatar(acct, 's', s.id) + '">' +
+    '<div style="font-size:20px;font-weight:900;margin-top:6px">' + esc(s.name) + '</div>' +
+    '<div class="belt"><span class="sw"></span>' + esc(s.belt || 'White') + ' Belt · ' + esc(s.batch || 'Evening Batch') + '</div>' +
+    '<div class="qr">' + qrSvg + '</div>' +
+    '<div style="font-size:12px;opacity:0.85">Passcode: <strong>' + esc(s.pass || '-') + '</strong>' + (s.place ? ' · ' + esc(s.place) : '') + '</div>' +
+    '<div style="font-size:10.5px;opacity:0.65;margin-top:8px">Sensei: ' + esc(acct.teacher.name || '') + ' · Scan at Dojo Kiosk for Instant Check-In</div>' +
+    '</div></div></body></html>';
+  try {
+    let ifr = document.getElementById('dojo_print_iframe');
+    if (!ifr) {
+      ifr = document.createElement('iframe');
+      ifr.id = 'dojo_print_iframe';
+      ifr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+      document.body.appendChild(ifr);
+    }
+    const doc = ifr.contentWindow.document;
+    doc.open(); doc.write(html); doc.close();
+    setTimeout(() => { try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch (_) {} }, 350);
+  } catch (_) {
+    toast('Print preview unavailable in this browser');
+  }
+}
+
+function renderStudentIdCardModal(acct) {
+  if (!idCardStuId) return '';
+  const s = (acct.students || []).find(x => x.id === idCardStuId);
+  if (!s) return '';
+  const payload = 'DOJO:' + s.id + ':' + (s.pass || '');
+  const bc = beltColor(s.belt);
+  return '<div class="idcard-overlay" onclick="closeStudentIdCard()">' +
+    '<div class="idcard-frame" onclick="event.stopPropagation()">' +
+      '<div class="idcard-top">' +
+        emb(acct.teacher.glyph, acct.teacher.art, 42, acct.teacher.customLogo) +
+        '<div style="text-align:left;flex:1">' +
+          '<div style="font-weight:900;font-size:16.5px;line-height:1.15">' + esc(acct.teacher.dojo || 'DOJO') + '</div>' +
+          '<div style="font-size:11px;opacity:0.9;font-weight:700;letter-spacing:0.06em;text-transform:uppercase">' + esc(acct.teacher.art) + ' · Student ID</div>' +
+        '</div>' +
+        '<button type="button" class="btn ghost xs" style="color:#fff" onclick="closeStudentIdCard()">✕</button>' +
+      '</div>' +
+      '<div class="idcard-body">' +
+        '<img class="idcard-av" src="' + getUserAvatar(acct, 's', s.id) + '" alt="' + esc(s.name) + '">' +
+        '<div style="font-size:21px;font-weight:900">' + esc(s.name) + '</div>' +
+        '<div class="inline-row" style="justify-content:center;margin-top:6px">' +
+          '<span class="belt-pill"><span class="belt-swatch" style="background:' + bc + '"></span>' + esc(s.belt || 'White') + ' Belt</span>' +
+          '<span class="belt-pill">' + esc(s.batch || 'Evening Batch') + '</span>' +
+        '</div>' +
+        '<div class="idcard-qr-box">' + makeQrSvg(payload, 152) + '</div>' +
+        '<div class="small muted">Passcode: <strong style="color:#fff">' + esc(s.pass || '-') + '</strong>' + (s.place ? ' · ' + esc(s.place) : '') + '</div>' +
+        '<div class="small muted" style="font-size:11px;margin-top:4px">Show this QR code at the Dojo Kiosk for 1-second check-in</div>' +
+        '<div class="inline-row" style="justify-content:center;gap:8px;margin-top:14px">' +
+          '<button type="button" class="btn gold sm" onclick="printStudentIdCard(\'' + s.id + '\')">🖨 Print / Save PDF Card</button>' +
+          '<button type="button" class="btn secondary sm" onclick="closeStudentIdCard()">Close</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function stopKioskQrScanner() {
+  qrScanActive = false;
+  if (qrScanRaf) { cancelAnimationFrame(qrScanRaf); qrScanRaf = null; }
+  if (qrScanStream) {
+    try { qrScanStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+    qrScanStream = null;
+  }
+}
+async function startKioskQrScanner() {
+  if (qrScanActive) { stopKioskQrScanner(); R(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    qrScanMsg = 'Camera not available on this device. Use 1-Tap cards or Passcode above.';
+    R(); return;
+  }
+  qrScanActive = true;
+  qrScanMsg = 'Opening camera... point at Student QR ID Card';
+  R();
+  try {
+    qrScanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const vid = document.getElementById('kiosk_qr_vid');
+    if (vid) {
+      vid.srcObject = qrScanStream;
+      await vid.play();
+    }
+    if (typeof window.BarcodeDetector !== 'function') {
+      qrScanMsg = 'Live camera ready (your browser lacks native BarcodeDetector — use Chrome on Android for auto-scan, or tap student card below).';
+      R(); return;
+    }
+    const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+    qrScanMsg = 'Scanning... hold Student QR ID Card in front of camera';
+    const scanStep = async () => {
+      if (!qrScanActive) return;
+      const v = document.getElementById('kiosk_qr_vid');
+      if (v && v.readyState >= 2) {
+        try {
+          const codes = await detector.detect(v);
+          if (codes && codes.length) {
+            const raw = String(codes[0].rawValue || '').trim();
+            const acct = S();
+            let matched = null;
+            if (raw.startsWith('DOJO:')) {
+              const parts = raw.split(':');
+              matched = (acct.students || []).find(s => s.id === parts[1] || (parts[2] && String(s.pass) === parts[2]));
+            } else {
+              matched = (acct.students || []).find(s => String(s.pass) === raw || s.name.toLowerCase() === raw.toLowerCase());
+            }
+            if (matched) {
+              stopKioskQrScanner();
+              kioskCheckInStudent(matched.id, 'present');
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+      qrScanRaf = requestAnimationFrame(scanStep);
+    };
+    qrScanRaf = requestAnimationFrame(scanStep);
+  } catch (e) {
+    stopKioskQrScanner();
+    qrScanMsg = 'Camera permission denied or unavailable. Use 1-Tap cards or Passcode.';
+    R();
+  }
+}
+
 // === DOJO v19: ADAPTIVE PLATFORM UI, ENGAGEMENT ENGINE, AWOL RADAR & KIOSK MODE ===
 const PLATFORM_STYLE_KEY = 'dojo_platform_style_v1';
 let kioskOpen = false;
@@ -4917,6 +6002,7 @@ function openKioskModal() {
   R();
 }
 function closeKioskModal() {
+  stopKioskQrScanner();
   kioskOpen = false;
   R();
 }
@@ -4939,7 +6025,7 @@ function kioskCheckInStudent(stuId, modeType) {
     kioskLastCheckin = { name: s.name, status: 'Present', belt: s.belt || 'White', at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
   }
   playKioskChime();
-  saveAndSync();
+  saveDB(true);
   R();
 }
 function kioskPinSubmit() {
@@ -4948,7 +6034,7 @@ function kioskPinSubmit() {
   if (!q) return;
   const acct = S();
   const match = (acct.students || []).find(s =>
-    (s.pw && String(s.pw).trim().toLowerCase() === q) ||
+    (s.pass && String(s.pass).trim().toLowerCase() === q) ||
     (s.name && s.name.trim().toLowerCase() === q)
   );
   if (match) {
@@ -4963,12 +6049,12 @@ function renderKioskModal(acct) {
   if (!kioskOpen) return '';
   const dayRec = (acct.att && acct.att[date]) || {};
   const q = (kioskQuery || '').trim().toLowerCase();
-  const list = (acct.students || []).filter(s =>
+  const list = (acct.students || []).filter(s => studentMatchesBatch(s) && (
     !q ||
     (s.name || '').toLowerCase().indexOf(q) !== -1 ||
-    (s.pw && String(s.pw).toLowerCase().indexOf(q) !== -1) ||
+    (s.pass && String(s.pass).toLowerCase().indexOf(q) !== -1) ||
     (s.belt || '').toLowerCase().indexOf(q) !== -1
-  );
+  ));
   const checkedCnt = (acct.students || []).filter(s => dayRec[s.id] === 'P' || dayRec[s.id] === 'O').length;
   return '<div class="kiosk-overlay">' +
     '<div class="kiosk-shell">' +
@@ -4980,7 +6066,7 @@ function renderKioskModal(acct) {
             '<div class="small muted">' + esc(acct.teacher.dojo || 'DOJO') + ' · ' + fmtDate(date) + ' · <strong>' + checkedCnt + ' / ' + (acct.students || []).length + '</strong> checked in</div>' +
           '</div>' +
         '</div>' +
-        '<button type="button" class="btn secondary sm" onclick="closeKioskModal()">✕ Exit Kiosk</button>' +
+        '<div class="inline-row" style="gap:6px"><button type="button" class="btn ' + (qrScanActive ? 'danger' : 'gold') + ' sm" onclick="startKioskQrScanner()">' + (qrScanActive ? '⏹ Stop QR Scan' : '📷 Scan QR ID') + '</button><button type="button" class="btn secondary sm" onclick="closeKioskModal()">✕ Exit Kiosk</button></div>' +
       '</div>' +
       (kioskLastCheckin ? (
         '<div class="kiosk-banner">' +
@@ -4992,6 +6078,8 @@ function renderKioskModal(acct) {
         '<input id="kiosk_search_inp" class="input" style="flex:1;font-size:15px;padding:12px 14px" placeholder="Tap your card below, or enter your Name / 4-digit Passcode..." value="' + esc(kioskQuery) + '" oninput="kioskQuery=this.value;R()" onkeydown="if(event.key===\'Enter\')kioskPinSubmit()">' +
         '<button type="button" class="btn primary" onclick="kioskPinSubmit()">Check In</button>' +
       '</div>' +
+      renderBatchFilterBar(acct) +
+      (qrScanActive || qrScanMsg ? ('<div class="kiosk-qr-box">' + (qrScanActive ? '<video id="kiosk_qr_vid" class="kiosk-qr-video" playsinline muted></video>' : '') + '<div class="small muted" style="margin-top:6px">' + esc(qrScanMsg || 'Hold Student QR ID Card in front of camera') + '</div></div>') : '') +
       '<div class="kiosk-grid">' +
         (list.length ? list.map(s => {
           const st = dayRec[s.id] || '';
@@ -5663,6 +6751,7 @@ function renderSenseiDash() {
     ['att', tr('tabAtt'), ''],
     ['ana', tr('tabAna'), ''],
     ['stu', tr('tabStu'), acct.students.length],
+    ['fee', 'Fees', getPendingFeeCount(acct) || ''],
     ['sch', tr('tabSch'), ''],
     ['lib', tr('tabLib'), (acct.library || []).length || ''],
     ['tst', tr('tabTst'), (acct.tests || []).length || ''],
@@ -5674,6 +6763,7 @@ function renderSenseiDash() {
   if (tab === 'att') body = renderAttTab(acct);
   else if (tab === 'ana') body = renderAnalyticsTab(acct);
   else if (tab === 'stu') body = renderStuTab(acct);
+  else if (tab === 'fee') body = renderFeesTab(acct);
   else if (tab === 'sch') body = renderSchTab(acct);
   else if (tab === 'not') body = renderNotTab(acct);
   else if (tab === 'chat') body = renderChatTab(acct, true);
@@ -6179,7 +7269,8 @@ function renderAttTab(acct) {
   if (!acct.students.length) {
     list = '<div class="empty">No students enrolled yet.<div class="mt-12"><button class="btn primary sm" onclick="tab=\'stu\';addStuOpen=true;R()">+ Add First Student</button></div></div>';
   } else {
-    list = acct.students.map(s => {
+    const batchStus = acct.students.filter(studentMatchesBatch);
+    list = !batchStus.length ? '<div class="empty">No students in ' + esc(activeBatch) + '.</div>' : batchStus.map(s => {
       const st = dayRec[s.id] || '';
       const stats = calcStats(acct, s.id);
       const remKey = date + '|' + s.id;
@@ -6344,12 +7435,13 @@ function renderAttTab(acct) {
       '</div>' +
       '<div class="inline-row">' +
         '<input type="date" class="input" style="width:auto;padding:7px 11px;font-size:13px" value="' + esc(date) + '" onchange="if(this.value){date=this.value;R()}">' +
+        '<button type="button" class="btn secondary sm" onclick="openRoundTimer()">⏱ Round Timer</button>' +
         (showAttendanceSystem && acct.students.length ? '<button type="button" class="btn gold sm" onclick="openKioskModal()">Kiosk Check-In</button>' : '') +
         (showAttendanceSystem && acct.students.length ? '<button type="button" class="btn success sm" onclick="markAllPresent()">✓ All Present</button>' : '') +
       '</div>' +
     '</div>' +
     chips +
-    (showAttendanceSystem ? (kpis + list) : (
+    (showAttendanceSystem ? (renderBatchFilterBar(acct) + kpis + list) : (
       '<div class="rest-day-card">' +
         '<div style="font-size:28px;margin-bottom:6px">📅</div>' +
         '<div style="font-weight:800;font-size:15.5px;margin-bottom:4px">No Martial Arts Class Scheduled on ' + fmtDate(date) + '</div>' +
@@ -6363,7 +7455,8 @@ function renderAttTab(acct) {
 // 2. Students Tab (Email Only — Real Email Validation, No OTP Required for Students)
 function renderStuTab(acct) {
   const q = stuSearch.trim().toLowerCase();
-  const list = acct.students.filter(s => !q || s.name.toLowerCase().indexOf(q) > -1 || (s.place || '').toLowerCase().indexOf(q) > -1 || (s.belt || '').toLowerCase().indexOf(q) > -1);
+  const batches = getDojoBatches(acct);
+  const list = acct.students.filter(s => studentMatchesBatch(s) && (!q || s.name.toLowerCase().indexOf(q) > -1 || (s.place || '').toLowerCase().indexOf(q) > -1 || (s.belt || '').toLowerCase().indexOf(q) > -1 || (s.batch || '').toLowerCase().indexOf(q) > -1));
 
   let addForm = addStuOpen ? (
     '<div class="card" style="border-color:rgba(224,179,84,0.35)">' +
@@ -6383,7 +7476,10 @@ function renderStuTab(acct) {
         '<div class="field"><label>Belt Rank</label><select class="input" id="ns_belt">' + BELTS.map(b => '<option value="' + b[0] + '">' + b[0] + ' Belt</option>').join('') + '</select></div>' +
         '<div class="field"><label>Place / Town</label><input class="input" id="ns_place" placeholder="e.g. Tirur"></div>' +
       '</div>' +
-      '<div class="field"><label>Gmail / Email Address *</label><input class="input" id="ns_em" placeholder="student@gmail.com"></div>' +
+      '<div class="form-row">' +
+        '<div class="field"><label>Gmail / Email Address *</label><input class="input" id="ns_em" placeholder="student@gmail.com"></div>' +
+        '<div class="field"><label>Training Batch</label><select class="input" id="ns_batch">' + batches.map(b => '<option value="' + esc(b) + '">' + esc(b) + '</option>').join('') + '</select></div>' +
+      '</div>' +
       '<button type="button" class="btn primary" ' + (busy ? 'disabled' : '') + ' onclick="addStudent()">' + (busy ? 'Verifying Email...' : 'Verify &amp; Save Student') + '</button>' +
     '</div>'
   ) : '';
@@ -6402,7 +7498,10 @@ function renderStuTab(acct) {
           '<div class="field"><label>Belt</label><select class="input" id="es_belt">' + BELTS.map(b => '<option value="' + b[0] + '"' + (s.belt === b[0] ? ' selected' : '') + '>' + b[0] + ' Belt</option>').join('') + '</select></div>' +
           '<div class="field"><label>Place</label><input class="input" id="es_place" value="' + esc(s.place || '') + '"></div>' +
         '</div>' +
-        '<div class="field"><label>Gmail / Email Address *</label><input class="input" id="es_em" value="' + esc(s.em || '') + '"></div>' +
+        '<div class="form-row">' +
+          '<div class="field"><label>Gmail / Email Address *</label><input class="input" id="es_em" value="' + esc(s.em || '') + '"></div>' +
+          '<div class="field"><label>Training Batch</label><select class="input" id="es_batch">' + batches.map(b => '<option value="' + esc(b) + '"' + ((s.batch || 'Evening Batch') === b ? ' selected' : '') + '>' + esc(b) + '</option>').join('') + '</select></div>' +
+        '</div>' +
         '<div class="inline-row">' +
           '<button type="button" class="btn primary sm" ' + (busy ? 'disabled' : '') + ' onclick="saveEditStu(\'' + s.id + '\')">' + (busy ? 'Verifying...' : 'Verify &amp; Update') + '</button>' +
           '<button type="button" class="btn ghost sm" onclick="editStuId=null;stuErr=\'\';R()">Cancel</button>' +
@@ -6420,6 +7519,8 @@ function renderStuTab(acct) {
           '<span class="pct-pill ' + pctClass(stats.pct) + '">' + stats.pct + '% AY</span>' +
         '</div>' +
         '<div class="inline-row">' +
+          '<button type="button" class="btn gold xs" onclick="openStudentIdCard(\'' + s.id + '\')">QR ID Card</button>' +
+          '<button type="button" class="btn secondary xs" onclick="openCertModal(\'' + s.id + '\')">Certificate</button>' +
           '<button type="button" class="btn primary xs" onclick="openStudentReport(\'' + s.id + '\')">Detailed Report</button>' +
           (s.em ? '<a class="btn gmail xs" target="_blank" rel="noopener" href="' + gmailUrl({ to: s.em, subject: (acct.teacher.dojo || 'DOJO') + ' Message', body: greeting }) + '">Gmail</a>' : '') +
           '<button type="button" class="btn secondary xs" onclick="editStuId=\'' + s.id + '\';delStuId=null;stuErr=\'\';R()">Edit</button>' +
@@ -6429,7 +7530,7 @@ function renderStuTab(acct) {
         '</div>' +
       '</div>' +
       '<div class="small muted mt-8">' +
-        'Pass: <strong style="color:var(--text)">' + esc(s.pass) + '</strong>' +
+        'Batch: <strong style="color:var(--gold)">' + esc(s.batch || 'Evening Batch') + '</strong> · Pass: <strong style="color:var(--text)">' + esc(s.pass) + '</strong>' +
         (s.place ? ' · ' + esc(s.place) : '') +
         (s.em ? ' · Email: <strong style="color:var(--text)">' + esc(s.em) + '</strong> <span style="color:var(--green)">' + (s.emv ? '✓ domain verified' : '✓ checked') + '</span>' : '') +
         ' · Medical: ' + stats.o.M + '/' + stats.al + ' (' + stats.mp + '%)' +
@@ -6446,7 +7547,12 @@ function renderStuTab(acct) {
         '</div>' +
         '<div class="inline-row"><button type="button" class="btn secondary sm" onclick="pushToCloudDB(false)" title="Sync all student logins to Cloud DB now">☁ Sync Cloud</button>' + '<button type="button" class="btn primary sm" onclick="addStuOpen=!addStuOpen;stuErr=\'\';R()">' + (addStuOpen ? 'Hide Form' : '+ Add Student') + '</button>' + '</div>' +
       '</div>' +
-      '<div class="field"><input class="input" placeholder="Search by name, belt, or place..." value="' + esc(stuSearch) + '" oninput="stuSearch=this.value;R()"></div>' +
+      renderBatchFilterBar(acct) +
+      '<div class="inline-row mb-12" style="gap:8px">' +
+        '<input class="input" style="flex:1" placeholder="Search by name, belt, batch, or place..." value="' + esc(stuSearch) + '" oninput="stuSearch=this.value;R()">' +
+        '<input id="new_batch_inp" class="input" style="width:170px" placeholder="New batch name...">' +
+        '<button type="button" class="btn secondary sm" onclick="addCustomBatch()">+ Batch</button>' +
+      '</div>' +
       cards +
     '</div>';
 }
@@ -6455,7 +7561,7 @@ function renderStuTab(acct) {
 function renderSchTab(acct) {
   const upcoming = classDates(acct).filter(c => c.d >= todayStr()).slice(0, 8);
   return '<div class="card">' +
-    '<div class="section-title">Weekly Training Days</div>' +
+    '<div class="flex-between" style="flex-wrap:wrap;gap:8px"><div class="section-title">Weekly Training Days</div><button type="button" class="btn gold sm" onclick="openRoundTimer()">⏱ Mat-Side Round Timer</button></div>' +
     '<div class="section-sub mb-12">Toggle regular dojo days and customize start times per day.</div>' +
     '<div class="week-grid">' +
       DN.map((d, i) => {
@@ -8833,6 +9939,8 @@ function renderStudentDash() {
             '<div class="section-title" style="font-size:24px">' + esc(stu.name) + '</div>' +
           '<div class="inline-row mt-8">' +
             '<span class="belt-pill"><span class="belt-swatch" style="background:' + bc + '"></span>' + esc(stu.belt || 'White') + ' Belt</span>' +
+            '<span class="belt-pill">' + esc(stu.batch || 'Evening Batch') + '</span>' +
+            '<button type="button" class="btn gold xs" onclick="openStudentIdCard(\'' + stu.id + '\')">🪪 My QR ID Card</button>' +
             (stu.place ? '<span class="small muted">' + esc(stu.place) + '</span>' : '') +
           '</div>' +
           '</div>' +
@@ -8867,6 +9975,8 @@ function renderStudentDash() {
       '</div>' +
     '</div>' +
     renderStudentEngagementCard(acct, stu) +
+    renderStudentFeesCard(acct, stu) +
+    renderStudentBeltTimelineCard(acct, stu) +
     (acct.notices.length ? (
       '<div class="card">' +
         '<div class="section-title mb-12">Sensei Notices</div>' +
@@ -10081,9 +11191,10 @@ function setRem(stuId, val) {
 function markAllPresent() {
   const acct = S(); if (!acct) return;
   if (!acct.att[date]) acct.att[date] = {};
-  acct.students.forEach(s => { acct.att[date][s.id] = 'P'; });
+  const targets = acct.students.filter(studentMatchesBatch);
+  targets.forEach(s => { acct.att[date][s.id] = 'P'; });
   pushNotif(acct, 'all', 'attendance', 'Attendance Marked: Present', 'Sensei marked today\'s class (' + fmtDate(date) + ') as Present.', 'home');
-  saveDB(); toast('All students marked Present'); R();
+  saveDB(true); toast((activeBatch === 'All' ? 'All students' : activeBatch) + ' marked Present'); R();
 }
 
 async function addStudent() {
@@ -10093,6 +11204,7 @@ async function addStudent() {
   const belt = document.getElementById('ns_belt')?.value || 'White';
   const place = (document.getElementById('ns_place')?.value || '').trim();
   const rawEm = (document.getElementById('ns_em')?.value || '').trim();
+  const batch = document.getElementById('ns_batch')?.value || 'Evening Batch';
 
   if (!name || !pass) { stuErr = 'Student name and login password are required.'; R(); return; }
 
@@ -10103,7 +11215,7 @@ async function addStudent() {
 
   acct.students.push({
     id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-    name, pass, belt, place, em: emRes.email, emv: !!emRes.mxVerified
+    name, pass, belt, place, batch, em: emRes.email, emv: !!emRes.mxVerified
   });
   saveDB(true);
   addStuOpen = false;
@@ -10121,6 +11233,7 @@ async function saveEditStu(id) {
   const belt = document.getElementById('es_belt')?.value || s.belt;
   const place = (document.getElementById('es_place')?.value || '').trim();
   const rawEm = (document.getElementById('es_em')?.value || '').trim();
+  const batch = document.getElementById('es_batch')?.value || s.batch || 'Evening Batch';
 
   if (!name || !pass) { stuErr = 'Name and password cannot be empty.'; R(); return; }
 
@@ -10129,7 +11242,7 @@ async function saveEditStu(id) {
   busy = false;
   if (!emRes.ok) { stuErr = 'Email: ' + emRes.err; R(); return; }
 
-  s.name = name; s.pass = pass; s.belt = belt; s.place = place;
+  s.name = name; s.pass = pass; s.belt = belt; s.place = place; s.batch = batch;
   s.em = emRes.email; s.emv = !!emRes.mxVerified;
   saveDB(true);
   editStuId = null; stuErr = '';
@@ -12669,7 +13782,7 @@ function renderLoggedShell(acct, tabs, bodyHtml) {
       '</button>' +
     '</nav>';
 
-  return desktopChrome + mobileBar + sidebar + '<main class="dojo-main">' + bodyHtml + '</main>' + bottomNav;
+  return desktopChrome + mobileBar + sidebar + '<main class="dojo-main">' + bodyHtml + '</main>' + bottomNav + renderRoundTimerModal(acct) + renderStudentIdCardModal(acct) + renderCertModal(acct);
 }
 
 // === MASTER RENDER ===
