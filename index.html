@@ -4146,6 +4146,60 @@ body.light-mode .medal-box { background: #fffaf2; border-color: rgba(130,92,62,0
 }
 body.light-mode .fit-pill { background: #fffaf2; border-color: rgba(130,92,62,0.18); }
 
+/* === DOJO v23 WAVE 5: LESSON PLANNER, GEAR TRACKER, WAIVER & BACKUP/CSV === */
+.lp-card {
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  margin-bottom: 10px;
+}
+body.light-mode .lp-card { background: #fffcf7; border-color: rgba(130,92,62,0.2); }
+.lp-block-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.lp-block {
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: rgba(255,255,255,0.035);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+body.light-mode .lp-block { background: #fffaf2; border-color: rgba(130,92,62,0.18); }
+.lp-block-lbl { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold); margin-bottom: 3px; }
+body.light-mode .lp-block-lbl { color: #b45309; }
+
+.gear-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 13px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.028);
+  margin-bottom: 8px;
+}
+body.light-mode .gear-row { background: #fffcf7; border-color: rgba(130,92,62,0.2); }
+
+.waiver-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(224,179,84,0.35);
+  background: rgba(224,179,84,0.07);
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+body.light-mode .waiver-box { background: #fffbeb; border-color: #f59e0b; color: #2b1d14; }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </head>
@@ -5159,6 +5213,127 @@ function testEligText(stats) {
 
 
 
+
+// === DOJO v23 WAVE 5: LESSON PLANNER, GEAR TRACKER, CSV EXPORT & JSON BACKUP ===
+function addLessonPlan() {
+  const acct = S(); if (!acct) return;
+  const topic = (document.getElementById('lp_topic')?.value || '').trim();
+  const batch = document.getElementById('lp_batch')?.value || 'All';
+  const dt = document.getElementById('lp_date')?.value || todayStr();
+  const warmup = (document.getElementById('lp_warm')?.value || '').trim();
+  const mainTech = (document.getElementById('lp_main')?.value || '').trim();
+  const sparring = (document.getElementById('lp_spar')?.value || '').trim();
+  if (!topic) { toast('Enter a lesson focus topic'); return; }
+  if (!Array.isArray(acct.lessonPlans)) acct.lessonPlans = [];
+  acct.lessonPlans.unshift({ id: 'lp_' + Date.now(), date: dt, batch, topic, warmup, mainTech, sparring });
+  saveDB(true);
+  toast('Class Lesson Plan saved');
+  R();
+}
+function delLessonPlan(id) {
+  const acct = S(); if (!acct || !Array.isArray(acct.lessonPlans)) return;
+  acct.lessonPlans = acct.lessonPlans.filter(x => x.id !== id);
+  saveDB(true);
+  R();
+}
+function assignLessonAsDrill(id) {
+  const acct = S(); if (!acct || !Array.isArray(acct.lessonPlans)) return;
+  const lp = acct.lessonPlans.find(x => x.id === id);
+  if (!lp) return;
+  if (!Array.isArray(acct.drills)) acct.drills = [];
+  acct.drills.unshift({
+    id: 'dr_' + Date.now(),
+    title: lp.topic + (lp.mainTech ? (' — ' + lp.mainTech) : ''),
+    reps: 'Home revision (15–20 mins)',
+    batch: lp.batch || 'All',
+    at: todayStr()
+  });
+  pushNotif(acct, 'all', 'drills', 'Class Revision Homework Assigned', lp.topic + ' — practice at home and tick off in Training!', 'trn');
+  saveDB(true);
+  toast('Assigned to Daily Practice Drills!');
+  trnSubTab = 'drills';
+  R();
+}
+
+function updateStudentGear(stuId, field, val) {
+  const acct = S(); if (!acct) return;
+  const s = (acct.students || []).find(x => x.id === stuId);
+  if (!s) return;
+  if (!s.gear) s.gear = { giSize: 'M', status: 'Ready', pads: 'Complete' };
+  s.gear[field] = val;
+  saveDB(true);
+  toast('Updated gear info for ' + s.name);
+  R();
+}
+
+function downloadFileBlob(filename, content, mime) {
+  try {
+    const blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (_) {} }, 200);
+  } catch (_) {
+    toast('Download blocked by browser');
+  }
+}
+
+function exportDojoAttendanceCsv() {
+  const acct = S(); if (!acct) return;
+  const csvEsc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const rows = [['Name', 'Belt', 'Batch', 'Place', 'Email', 'Present', 'Official', 'Late', 'Absent', 'Medical', 'AY %', 'Belt Test Eligible', 'Active Streak', 'Total Classes']];
+  (acct.students || []).forEach(s => {
+    const st = calcStats(acct, s.id);
+    const eng = calcEngagement(acct, s.id);
+    rows.push([
+      s.name, s.belt || 'White', s.batch || 'Evening Batch', s.place || '', s.em || '',
+      st.o.P, st.o.O, st.o.L, st.o.A, st.o.M, st.pct + '%', st.eligible ? 'Yes' : 'No',
+      eng.currentStreak, eng.totalAttended
+    ]);
+  });
+  const csv = rows.map(r => r.map(csvEsc).join(',')).join('\n');
+  const fname = (acct.teacher.dojo || 'dojo').toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_attendance_' + todayStr() + '.csv';
+  downloadFileBlob(fname, '\uFEFF' + csv, 'text/csv;charset=utf-8');
+  toast('Exported CSV: ' + fname);
+}
+
+function exportDojoJsonBackup() {
+  const acct = S(); if (!acct) return;
+  const payload = JSON.stringify({ exportedAt: new Date().toISOString(), app: 'DOJO_v23', account: acct }, null, 2);
+  const fname = (acct.teacher.dojo || 'dojo').toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_backup_' + todayStr() + '.json';
+  downloadFileBlob(fname, payload, 'application/json;charset=utf-8');
+  toast('Downloaded Dojo JSON Backup');
+}
+
+function triggerDojoJsonRestore(fileInput) {
+  const file = fileInput && fileInput.files && fileInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      const inc = parsed.account || parsed;
+      if (!inc || !inc.teacher || !Array.isArray(inc.students)) {
+        toast('Invalid DOJO backup file');
+        return;
+      }
+      const acct = S(); if (!acct) return;
+      const keepId = acct.id;
+      Object.assign(acct, normalizeAcct(inc));
+      acct.id = keepId;
+      saveDB(true);
+      toast('Dojo data restored (' + acct.students.length + ' students)!');
+      R();
+    } catch (_) {
+      toast('Could not read backup JSON file');
+    }
+  };
+  reader.readAsText(file);
+}
+
 // === DOJO v22 WAVE 4: OPTIONAL FEES TOGGLE, ONLINE ADMISSION FORM, DAILY DRILLS, FITNESS & TOURNAMENTS ===
 let trnSubTab = 'drills'; // drills | fitness | tournaments
 let joinPreviewOpen = false;
@@ -5204,6 +5379,11 @@ function submitPublicAdmission(targetId) {
   }
   if (!em || em.indexOf('@') === -1 || em.indexOf('.') === -1) {
     joinSubmitErr = 'Please enter a valid Gmail / Email address.';
+    R(); return;
+  }
+  const waiverChk = document.getElementById('ja_waiver');
+  if (waiverChk && !waiverChk.checked) {
+    joinSubmitErr = 'Please accept the Dojo Etiquette & Safety Pledge before submitting.';
     R(); return;
   }
   if (!Array.isArray(acct.applications)) acct.applications = [];
@@ -5288,6 +5468,7 @@ function renderPublicJoinForm(previewAcct) {
         '<div class="field"><label>Current Belt Rank</label><select class="input" id="ja_belt">' + BELTS.map(b => '<option value="' + b[0] + '">' + b[0] + ' Belt</option>').join('') + '</select></div>' +
       '</div>' +
       '<div class="field"><label>Age / Experience Note (Optional)</label><input class="input" id="ja_note" placeholder="e.g. Age 14, beginner"></div>' +
+      '<label class="waiver-box"><input type="checkbox" id="ja_waiver" style="margin-top:2px;width:16px;height:16px;accent-color:var(--gold)"><span><strong>Dojo Etiquette &amp; Safety Pledge:</strong> I agree to train respectfully, follow Sensei\'s safety instructions, and uphold martial arts discipline on and off the mat.</span></label>' +
       '<button type="button" class="btn primary" style="width:100%" onclick="submitPublicAdmission(\'' + acct.id + '\')">Submit Admission Application</button>'
     )) +
   '</div>';
@@ -5409,7 +5590,7 @@ function renderTrainingTab(acct, isSensei) {
 
   const subTabs =
     '<div class="trn-subtabs">' +
-      [['drills', 'Daily Practice Drills (' + visDrills.length + ')'], ['fitness', 'Fitness Benchmarks'], ['tournaments', 'Tournaments & Medals']].map(x =>
+      [['drills', 'Daily Practice (' + visDrills.length + ')'], ['lessons', 'Lesson Plans'], ['gear', 'Gear & Uniforms'], ['fitness', 'Fitness'], ['tournaments', 'Tournaments']].map(x =>
         '<button type="button" class="pill-btn' + (trnSubTab === x[0] ? ' active' : '') + '" onclick="trnSubTab=\'' + x[0] + '\';R()">' + x[1] + '</button>'
       ).join('') +
     '</div>';
@@ -5463,6 +5644,82 @@ function renderTrainingTab(acct, isSensei) {
       }).join('') : '<div class="empty">No daily practice drills assigned yet.</div>') +
     '</div>';
     content = senseiForm + listHtml;
+  } else if (trnSubTab === 'lessons') {
+    const plans = Array.isArray(acct.lessonPlans) ? acct.lessonPlans : [];
+    const senseiForm = isSensei ? (
+      '<div class="card">' +
+        '<div class="section-title">Plan a Mat Session</div>' +
+        '<div class="section-sub mb-12">Structure your warm-up, Kihon/Kata focus, and Kumite drills before class starts.</div>' +
+        '<div class="form-row">' +
+          '<div class="field"><label>Session Focus / Topic *</label><input id="lp_topic" class="input" placeholder="e.g. Heian Nidan + Counter-Punching"></div>' +
+          '<div class="field"><label>Date</label><input id="lp_date" type="date" class="input" value="' + td + '"></div>' +
+          '<div class="field"><label>Batch</label><select id="lp_batch" class="input">' + batches.map(b => '<option value="' + esc(b) + '">' + esc(b === 'All' ? 'All Batches' : b) + '</option>').join('') + '</select></div>' +
+        '</div>' +
+        '<div class="form-row">' +
+          '<div class="field"><label>Warm-up &amp; Mobility</label><input id="lp_warm" class="input" placeholder="e.g. 10m dynamic stretch, 30 jumping jacks"></div>' +
+          '<div class="field"><label>Kihon / Kata Focus</label><input id="lp_main" class="input" placeholder="e.g. Gyaku-Zuki combos, Heian Nidan"></div>' +
+          '<div class="field"><label>Kumite / Conditioning</label><input id="lp_spar" class="input" placeholder="e.g. 3×2min light sparring + cool-down"></div>' +
+        '</div>' +
+        '<div class="inline-row" style="gap:8px">' +
+          '<button type="button" class="btn primary sm" onclick="addLessonPlan()">+ Save Lesson Plan</button>' +
+          '<button type="button" class="btn gold sm" onclick="openRoundTimer()">⏱ Open Round Timer</button>' +
+        '</div>' +
+      '</div>'
+    ) : '';
+    const listHtml = '<div class="card">' +
+      '<div class="section-title mb-12">Saved Class Lesson Plans (' + plans.length + ')</div>' +
+      (plans.length ? plans.map(lp =>
+        '<div class="lp-card">' +
+          '<div class="flex-between" style="flex-wrap:wrap;gap:8px">' +
+            '<div><div style="font-weight:900;font-size:15px">' + esc(lp.topic) + '</div><div class="small muted">' + fmtDate(lp.date) + ' · ' + esc(lp.batch === 'All' ? 'All Batches' : lp.batch) + '</div></div>' +
+            (isSensei ? ('<div class="inline-row" style="gap:6px"><button type="button" class="btn secondary xs" onclick="assignLessonAsDrill(\'' + lp.id + '\')">→ Assign as Homework</button><button type="button" class="btn ghost xs" onclick="delLessonPlan(\'' + lp.id + '\')">Remove</button></div>') : '') +
+          '</div>' +
+          '<div class="lp-block-grid">' +
+            (lp.warmup ? '<div class="lp-block"><div class="lp-block-lbl">Warm-Up</div>' + esc(lp.warmup) + '</div>' : '') +
+            (lp.mainTech ? '<div class="lp-block"><div class="lp-block-lbl">Kihon / Kata</div>' + esc(lp.mainTech) + '</div>' : '') +
+            (lp.sparring ? '<div class="lp-block"><div class="lp-block-lbl">Kumite / Drills</div>' + esc(lp.sparring) + '</div>' : '') +
+          '</div>' +
+        '</div>'
+      ).join('') : '<div class="empty">No class lesson plans saved yet.</div>') +
+    '</div>';
+    content = senseiForm + listHtml;
+  } else if (trnSubTab === 'gear') {
+    const targetStus = isSensei ? (acct.students || []).filter(studentMatchesBatch) : (stuSelf ? [stuSelf] : []);
+    const needOrderCnt = (acct.students || []).filter(s => s.gear && (s.gear.status === 'Needs Gi' || s.gear.status === 'Needs Belt' || s.gear.status === 'Ordered')).length;
+    content = '<div class="card">' +
+      '<div class="card-header">' +
+        '<div>' +
+          '<div class="section-title">Dojo Uniform (Gi) &amp; Belt Gear Tracker</div>' +
+          '<div class="section-sub">Track student Gi sizes, sparring pads, and upcoming belt/uniform orders — even for free dojos.</div>' +
+        '</div>' +
+        (isSensei ? '<span class="' + (needOrderCnt ? 'pend-pill' : 'pass-pill') + '">' + (needOrderCnt ? (needOrderCnt + ' Pending Order' + (needOrderCnt > 1 ? 's' : '')) : 'All Gear Ready') + '</span>' : '') +
+      '</div>' +
+      (isSensei ? renderBatchFilterBar(acct) : '') +
+      (targetStus.length ? targetStus.map(s => {
+        const g = s.gear || { giSize: 'M', status: 'Ready', pads: 'Complete' };
+        return '<div class="gear-row">' +
+          '<div style="display:flex;align-items:center;gap:10px">' +
+            '<img class="stu-av-sm" src="' + getUserAvatar(acct, 's', s.id) + '" alt="' + esc(s.name) + '">' +
+            '<div><div style="font-weight:800;font-size:14px">' + esc(s.name) + '</div><div class="small muted">' + esc(s.belt || 'White') + ' Belt · ' + esc(s.batch || 'Evening Batch') + '</div></div>' +
+          '</div>' +
+          (isSensei ? (
+            '<div class="inline-row" style="gap:6px;flex-wrap:wrap">' +
+              '<select class="input" style="width:auto;padding:5px 8px;font-size:12px" onchange="updateStudentGear(\'' + s.id + '\',\'giSize\',this.value)" title="Gi Size">' +
+                ['Kids 120cm', 'Kids 140cm', 'XS', 'S', 'M', 'L', 'XL', 'XXL'].map(sz => '<option value="' + sz + '"' + (g.giSize === sz ? ' selected' : '') + '>Gi: ' + sz + '</option>').join('') +
+              '</select>' +
+              '<select class="input" style="width:auto;padding:5px 8px;font-size:12px" onchange="updateStudentGear(\'' + s.id + '\',\'pads\',this.value)" title="Sparring Pads">' +
+                ['Complete', 'Gloves Only', 'Needs Pads', 'Not Required'].map(p => '<option value="' + p + '"' + (g.pads === p ? ' selected' : '') + '>Gear: ' + p + '</option>').join('') +
+              '</select>' +
+              '<select class="input" style="width:auto;padding:5px 8px;font-size:12px" onchange="updateStudentGear(\'' + s.id + '\',\'status\',this.value)" title="Order Status">' +
+                ['Ready', 'Needs Gi', 'Needs Belt', 'Ordered'].map(st => '<option value="' + st + '"' + (g.status === st ? ' selected' : '') + '>' + st + '</option>').join('') +
+              '</select>' +
+            '</div>'
+          ) : (
+            '<div class="inline-row" style="gap:6px"><span class="belt-pill">Gi Size: ' + esc(g.giSize) + '</span><span class="belt-pill">Pads: ' + esc(g.pads) + '</span><span class="' + (g.status === 'Ready' ? 'pass-pill' : 'pend-pill') + '">' + esc(g.status) + '</span></div>'
+          )) +
+        '</div>';
+      }).join('') : '<div class="empty">No students found in this batch.</div>') +
+    '</div>';
   } else if (trnSubTab === 'fitness') {
     const allFit = Array.isArray(acct.fitness) ? acct.fitness : [];
     const visFit = isSensei ? allFit : allFit.filter(f => f.stuId === me.id);
@@ -10206,6 +10463,22 @@ function renderSettingsTab(acct, isSensei) {
   const langLabel = (LOCALE.lang || 'en').toUpperCase() + (LOCALE.countryCode ? (' · ' + LOCALE.countryCode) : '');
   const stu = !isSensei ? (acct.students || []).find(x => x.id === me.id) : null;
 
+  const backupExportSection = isSensei ? (
+    '<div class="card">' +
+      '<div class="card-header" style="margin-bottom:8px">' +
+        '<div>' +
+          '<div class="section-title">Data Backup &amp; Excel/CSV Export</div>' +
+          '<div class="section-sub">Download your complete roster &amp; attendance sheet for Excel/Sheets, or save/restore a full JSON backup anytime.</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="inline-row" style="gap:8px;flex-wrap:wrap">' +
+        '<button type="button" class="btn gold sm" onclick="exportDojoAttendanceCsv()">📊 Export Attendance CSV</button>' +
+        '<button type="button" class="btn primary sm" onclick="exportDojoJsonBackup()">💾 Download Full Backup (.json)</button>' +
+        '<label class="btn secondary sm" style="cursor:pointer;margin:0">📂 Restore JSON Backup<input type="file" accept=".json,application/json" style="display:none" onchange="triggerDojoJsonRestore(this)"></label>' +
+      '</div>' +
+    '</div>'
+  ) : '';
+
   const feesToggleSection = isSensei ? (
     '<div class="card">' +
       '<div class="card-header" style="margin-bottom:0">' +
@@ -10333,6 +10606,7 @@ function renderSettingsTab(acct, isSensei) {
   '</div>' +
   // 4. Class Alarm (Sensei)
   feesToggleSection +
+  backupExportSection +
   alarmSection +
   // 5. Cloud DB & Sync
   '<div class="card">' +
